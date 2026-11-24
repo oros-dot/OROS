@@ -12,70 +12,317 @@
 <link rel="icon" type="image/png" id="oros-favicon" href="">
 
 <script>
+// Icona dell'app, nella scheda del browser e sulla schermata Home di iPhone
+// e iPad: una navicella disegnata come quelle che volano nella Home, con
+// scafo a tre toni, ogiva d'oro, oblo' col pilota, luci di via, ugello
+// cromato e getto a strati, in diagonale su un fondo di stelle. Lungo lo
+// scafo la scritta OROS in oro, come il logo della Home.
 (function(){
-  var c = document.createElement('canvas');
-  c.width = c.height = 180;
-  var ctx = c.getContext('2d');
-  // Safari iOS può negare il context 2D sotto pressione di memoria: senza
-  // questa guardia l'intero blocco si interrompe con un TypeError.
-  if (!ctx) return;
-  var cx = 90, cy = 100;
+  var TAU = Math.PI * 2;
+  var INK = 'rgba(6,10,24,0.6)';
+  function rgbDi(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function rgba(h, a) { var q = rgbDi(h); return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + a + ')'; }
+  function tono(h, k) {
+    var q = rgbDi(h), t = k > 0 ? 255 : 0, m = Math.abs(k);
+    return 'rgb(' + Math.round(q[0] + (t - q[0]) * m) + ',' + Math.round(q[1] + (t - q[1]) * m) + ',' + Math.round(q[2] + (t - q[2]) * m) + ')';
+  }
 
-  // Background. roundRect manca sui browser meno recenti: si ripiega sul
-  // rettangolo pieno invece di interrompere il blocco con un TypeError.
-  ctx.fillStyle = '#0a0e1a';
-  ctx.beginPath();
-  if (typeof ctx.roundRect === 'function') ctx.roundRect(0, 0, 180, 180, 32);
-  else ctx.rect(0, 0, 180, 180);
-  ctx.fill();
+  function disegna() {
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = 180;
+    var c = cv.getContext('2d');
+    // Safari iOS può negare il context 2D sotto pressione di memoria: senza
+    // questa guardia l'intero blocco si interrompe con un TypeError.
+    if (!c) return '';
+    function lin(x0, y0, x1, y1, st) {
+      var g = c.createLinearGradient(x0, y0, x1, y1);
+      for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]);
+      return g;
+    }
+    function rad(x0, y0, r0, x1, y1, r1, st) {
+      var g = c.createRadialGradient(x0, y0, r0, x1, y1, r1);
+      for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]);
+      return g;
+    }
+    // roundRect manca sui browser meno recenti: si ripiega sul rettangolo
+    // pieno invece di interrompere il blocco con un TypeError.
+    function quadro(x, y, w, h, r) {
+      c.beginPath();
+      if (typeof c.roundRect === 'function') c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h);
+    }
 
-  // Stars
-  var stars = [[20,18,3,'#f0b429'],[140,30,2,'#fff'],[30,140,2,'#fff'],[155,120,3,'#f0b429'],[90,15,2,'#fff'],[160,60,2,'#f0b429'],[12,90,2,'#fff'],[155,155,2,'#fff']];
-  stars.forEach(function(s){
-    ctx.beginPath(); ctx.arc(s[0],s[1],s[2],0,Math.PI*2);
-    ctx.fillStyle=s[3]; ctx.globalAlpha=0.8; ctx.fill(); ctx.globalAlpha=1;
-  });
+    // ── Fondo: spazio profondo con due nebulose, come la Home
+    c.save();
+    quadro(0, 0, 180, 180, 34);
+    c.clip();
+    c.fillStyle = rad(84, 78, 0, 90, 90, 135, [[0, '#17213d'], [0.45, '#0c1326'], [1, '#04070f']]);
+    c.fillRect(0, 0, 180, 180);
+    c.fillStyle = rad(36, 40, 0, 36, 40, 80, [[0, 'rgba(41,98,255,0.16)'], [1, 'rgba(41,98,255,0)']]);
+    c.fillRect(0, 0, 180, 180);
+    c.fillStyle = rad(150, 150, 0, 150, 150, 85, [[0, 'rgba(206,147,216,0.14)'], [1, 'rgba(206,147,216,0)']]);
+    c.fillRect(0, 0, 180, 180);
 
-  // Exhaust flame
-  ctx.shadowColor='#ff6b00'; ctx.shadowBlur=20;
-  ctx.fillStyle='rgba(255,107,0,0.5)'; ctx.beginPath(); ctx.ellipse(cx,cy+50,22,30,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='rgba(255,215,0,0.9)'; ctx.beginPath(); ctx.ellipse(cx,cy+42,13,20,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,1)'; ctx.beginPath(); ctx.ellipse(cx,cy+34,6,10,0,0,Math.PI*2); ctx.fill();
-  ctx.shadowBlur=0;
+    // stelle, qualcuna d'oro
+    var stelle = [[14,22,1.1,'#fff',.85],[33,12,.8,'#fff',.6],[58,26,1.3,'#f0b429',.9],[96,10,.9,'#fff',.7],[122,22,.7,'#fff',.55],
+                  [164,14,1.2,'#fff',.8],[171,48,.8,'#f0b429',.75],[150,70,.6,'#fff',.5],[168,98,1,'#fff',.7],[160,128,.7,'#fff',.55],
+                  [12,64,.7,'#fff',.6],[24,92,1.1,'#fff',.75],[8,126,.8,'#f0b429',.7],[30,150,.9,'#fff',.6],[56,170,.7,'#fff',.5],
+                  [90,166,1.1,'#fff',.7],[118,172,.7,'#fff',.55],[140,160,1.2,'#f0b429',.8],[46,52,.6,'#fff',.5],[132,44,.9,'#fff',.65],
+                  [72,140,.6,'#fff',.45],[100,40,.55,'#fff',.4],[20,170,.6,'#fff',.45],[175,170,.7,'#fff',.5]];
+    for (var i = 0; i < stelle.length; i++) {
+      var s = stelle[i];
+      c.globalAlpha = s[4]; c.fillStyle = s[3];
+      c.beginPath(); c.arc(s[0], s[1], s[2], 0, TAU); c.fill();
+    }
+    c.globalAlpha = 1;
+    // due stelle a croce che brillano
+    function croce(x, y, r, col) {
+      c.save(); c.translate(x, y);
+      c.fillStyle = rad(0, 0, 0, 0, 0, r * 1.3, [[0, rgba(col, 0.5)], [1, rgba(col, 0)]]);
+      c.beginPath(); c.arc(0, 0, r * 1.3, 0, TAU); c.fill();
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(0, -r); c.quadraticCurveTo(0, 0, r, 0); c.quadraticCurveTo(0, 0, 0, r);
+      c.quadraticCurveTo(0, 0, -r, 0); c.quadraticCurveTo(0, 0, 0, -r); c.fill();
+      c.restore();
+    }
+    croce(158, 152, 5.5, '#ffffff');
+    croce(120, 24, 4, '#ffe082');
 
-  // Main body
-  ctx.shadowColor='#4fc3f7'; ctx.shadowBlur=10;
-  ctx.fillStyle='#4fc3f7'; ctx.beginPath(); ctx.ellipse(cx,cy-10,38,50,0,0,Math.PI*2); ctx.fill();
-  // Highlight
-  ctx.fillStyle='rgba(129,212,250,0.5)'; ctx.beginPath(); ctx.ellipse(cx-12,cy-20,18,28,0,0,Math.PI*2); ctx.fill();
-  ctx.shadowBlur=0;
+    // pianeta con anelli in alto a sinistra, discreto
+    (function () {
+      var x = 36, y = 40, r = 12.5, col = '#7e57c2';
+      c.save();
+      c.globalAlpha = 0.85;
+      c.fillStyle = rad(x, y, r * 0.9, x, y, r * 1.6, [[0, rgba(col, 0.25)], [1, rgba(col, 0)]]);
+      c.beginPath(); c.arc(x, y, r * 1.6, 0, TAU); c.fill();
+      function anello(da, a) {
+        c.strokeStyle = rgba('#b39ddb', 0.7); c.lineWidth = 2.6;
+        c.beginPath(); c.ellipse(x, y, r * 1.85, r * 0.52, -0.42, da, a); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,0.3)'; c.lineWidth = 0.8;
+        c.beginPath(); c.ellipse(x, y, r * 1.6, r * 0.43, -0.42, da, a); c.stroke();
+      }
+      anello(Math.PI, TAU);
+      c.save();
+      c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+      c.fillStyle = col; c.fillRect(x - r, y - r, r * 2, r * 2);
+      c.save(); c.translate(x, y); c.rotate(-0.42);
+      c.fillStyle = 'rgba(255,255,255,0.13)'; c.fillRect(-r * 1.2, -r * 0.45, r * 2.4, r * 0.18);
+      c.fillStyle = 'rgba(0,0,0,0.16)'; c.fillRect(-r * 1.2, 0, r * 2.4, r * 0.22);
+      c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(-r * 1.2, r * 0.42, r * 2.4, r * 0.14);
+      c.restore();
+      c.fillStyle = rad(x - r * 0.45, y - r * 0.5, r * 0.1, x - r * 0.2, y - r * 0.2, r * 1.25,
+                        [[0, 'rgba(255,255,255,0.4)'], [0.5, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,0)']]);
+      c.fillRect(x - r, y - r, r * 2, r * 2);
+      c.fillStyle = 'rgba(5,8,20,0.5)';
+      c.beginPath(); c.arc(x + r * 0.5, y + r * 0.35, r * 1.05, 0, TAU); c.fill();
+      c.restore();
+      anello(0, Math.PI);
+      c.restore();
+    })();
 
-  // Nose cone
-  ctx.fillStyle='#29b6f6'; ctx.beginPath(); ctx.ellipse(cx,cy-62,22,26,0,0,Math.PI*2); ctx.fill();
+    // ── Navicella: in diagonale, verso l'alto a destra
+    var K = 2.4;   // scala della navicella
+    var col = { c: '#4fc3f7', acc: '#ffcc02' };
+    col.dk = tono(col.c, -0.32); col.dk2 = tono(col.c, -0.58); col.lt = tono(col.c, 0.4);
+    c.save();
+    c.translate(96, 86);
+    c.rotate(0.74);
+    // scia: alone caldo che sfuma, linee di velocita' e qualche scintilla
+    c.save();
+    c.fillStyle = lin(0, 44, 0, 126, [[0, 'rgba(255,150,50,0.32)'], [0.45, 'rgba(255,107,0,0.10)'], [1, 'rgba(255,107,0,0)']]);
+    c.beginPath(); c.moveTo(-15, 44); c.quadraticCurveTo(-8, 100, 0, 130); c.quadraticCurveTo(8, 100, 15, 44); c.closePath(); c.fill();
+    c.lineCap = 'round';
+    var linee = [[-33, 32, 74, 0.22], [33, 38, 68, 0.18], [-21, 70, 108, 0.14], [23, 76, 104, 0.12]];
+    for (var li = 0; li < linee.length; li++) {
+      var L = linee[li];
+      c.strokeStyle = lin(0, L[1], 0, L[2], [[0, 'rgba(200,230,255,' + L[3] + ')'], [1, 'rgba(200,230,255,0)']]);
+      c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(L[0], L[1]); c.lineTo(L[0], L[2]); c.stroke();
+    }
+    var scint = [[-5, 82, 1.3, '#ffd54f'], [6, 92, 1, '#ffab40'], [-2, 104, 0.8, '#ffe082'], [9, 74, 0.9, '#fff3c4'], [-9, 96, 0.7, '#ffab40']];
+    for (var si = 0; si < scint.length; si++) {
+      var q = scint[si];
+      c.shadowColor = q[3]; c.shadowBlur = 4; c.fillStyle = q[3];
+      c.beginPath(); c.arc(q[0], q[1], q[2], 0, TAU); c.fill();
+    }
+    c.shadowBlur = 0;
+    c.restore();
+    c.scale(K, K);
 
-  // Cockpit dark
-  ctx.fillStyle='#1a2744'; ctx.beginPath(); ctx.ellipse(cx,cy-32,18,20,0,0,Math.PI*2); ctx.fill();
-  // Cockpit glass
-  ctx.fillStyle='rgba(77,208,225,0.85)'; ctx.beginPath(); ctx.ellipse(cx,cy-32,13,16,0,0,Math.PI*2); ctx.fill();
-  // Cockpit reflection
-  ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.ellipse(cx-5,cy-38,6,5,0,0,Math.PI*2); ctx.fill();
+    function corpo() {
+      c.beginPath();
+      c.moveTo(0, -28);
+      c.bezierCurveTo(9, -22, 12, -6, 10, 8);
+      c.quadraticCurveTo(9, 13, 6, 14);
+      c.lineTo(-6, 14);
+      c.quadraticCurveTo(-9, 13, -10, 8);
+      c.bezierCurveTo(-12, -6, -9, -22, 0, -28);
+      c.closePath();
+    }
+    function fiamma(w, len, colore) {
+      c.fillStyle = colore;
+      c.beginPath();
+      c.moveTo(-w, 14);
+      c.quadraticCurveTo(-w * 0.9, 14 + len * 0.55, 0, 14 + len);
+      c.quadraticCurveTo(w * 0.9, 14 + len * 0.55, w, 14);
+      c.closePath();
+      c.fill();
+    }
+    function luce(x, y, colore, r) {
+      c.save();
+      c.shadowColor = colore; c.shadowBlur = 6; c.fillStyle = colore;
+      c.beginPath(); c.arc(x, y, r || 1.25, 0, TAU); c.fill();
+      c.restore();
+    }
+    // bagliore caldo del motore
+    c.fillStyle = rad(0, 24, 0, 0, 24, 20, [[0, 'rgba(255,170,70,0.5)'], [0.5, 'rgba(255,120,40,0.16)'], [1, 'rgba(255,107,0,0)']]);
+    c.beginPath(); c.ellipse(0, 26, 13, 20, 0, 0, TAU); c.fill();
+    // getto: arancio, oro, bianco e azzurro alla base
+    c.save(); c.translate(0, 3);
+    c.shadowColor = '#ff6b00'; c.shadowBlur = 10;
+    fiamma(6.8, 24, 'rgba(255,107,0,0.72)');
+    fiamma(4.7, 18, 'rgba(255,215,0,0.94)');
+    c.shadowBlur = 0;
+    fiamma(2.5, 10.5, '#ffffff');
+    fiamma(1.6, 4.2, 'rgba(150,210,255,0.95)');
+    c.restore();
+    // ugello cromato
+    c.save(); c.translate(0, 12);
+    c.fillStyle = lin(-6.6, 0, 6.6, 0, [[0, '#cfd8dc'], [0.45, '#90a4ae'], [0.46, '#607d8b'], [1, '#37474f']]);
+    c.beginPath(); c.moveTo(-6.6, 0); c.lineTo(6.6, 0); c.lineTo(4.9, 5.6); c.lineTo(-4.9, 5.6); c.closePath(); c.fill();
+    c.strokeStyle = INK; c.lineWidth = 0.7; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = 0.5;
+    c.beginPath(); c.moveTo(-6, 2); c.lineTo(6, 2); c.stroke();
+    c.fillStyle = 'rgba(255,170,60,0.9)';
+    c.beginPath(); c.ellipse(0, 5.6, 4.1, 1.1, 0, 0, TAU); c.fill();
+    c.restore();
+    // alette: chiaroscuro netto, filo di luce sul bordo d'attacco, fascia d'accento
+    for (var sd = -1; sd <= 1; sd += 2) {
+      c.fillStyle = sd < 0 ? col.dk : col.dk2;
+      c.beginPath();
+      c.moveTo(9 * sd, -1);
+      c.quadraticCurveTo(22 * sd, 5, 21 * sd, 18);
+      c.lineTo(14 * sd, 15.5);
+      c.quadraticCurveTo(11 * sd, 10, 8 * sd, 9.5);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = INK; c.lineWidth = 0.8; c.stroke();
+      c.strokeStyle = rgba(col.c, 0.95); c.lineWidth = 1;
+      c.beginPath(); c.moveTo(9.6 * sd, 0.2); c.quadraticCurveTo(21 * sd, 5.8, 20.6 * sd, 16.5); c.stroke();
+      c.fillStyle = col.acc;
+      c.beginPath(); c.moveTo(14 * sd, 6); c.lineTo(17.2 * sd, 10.5); c.lineTo(15.8 * sd, 11.6); c.lineTo(12.8 * sd, 7.4); c.closePath(); c.fill();
+    }
+    // aletta ventrale, di taglio
+    c.fillStyle = col.dk2;
+    c.beginPath(); c.moveTo(-1.3, 6); c.lineTo(1.3, 6); c.lineTo(1, 19.5); c.lineTo(-1, 19.5); c.closePath(); c.fill();
+    c.strokeStyle = INK; c.lineWidth = 0.6; c.stroke();
+    luce(-20.6, 17.6, '#ff5252');
+    luce(20.6, 17.6, '#69f0ae');
+    // scafo a tre toni
+    c.save();
+    c.shadowColor = col.c; c.shadowBlur = 7;
+    corpo();
+    c.fillStyle = lin(-12, 0, 12, 0, [[0, col.lt], [0.26, col.lt], [0.27, col.c], [0.7, col.c], [0.71, col.dk], [1, col.dk]]);
+    c.fill();
+    c.restore();
+    c.save();
+    corpo(); c.clip();
+    // ogiva d'oro con anello cromato, piu' corta: lascia posto all'oblo'
+    c.fillStyle = lin(-12, 0, 12, 0, [[0, '#ffffff'], [0.27, col.acc], [0.7, col.acc], [0.71, tono(col.acc, -0.3)], [1, tono(col.acc, -0.3)]]);
+    c.fillRect(-13, -30, 26, 8);
+    c.fillStyle = 'rgba(255,255,255,0.8)'; c.fillRect(-13, -22.8, 26, 1.1);
+    c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(-13, -21.7, 26, 0.7);
+    // banda in fondo allo scafo, con i rivetti
+    c.fillStyle = col.dk2; c.fillRect(-13, 10.8, 26, 2.4);
+    c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(-13, 10.8, 26, 0.6);
+    c.fillStyle = 'rgba(0,0,0,0.3)';
+    for (var rv = -6; rv <= 6; rv += 3) { c.beginPath(); c.arc(rv, 12.2, 0.45, 0, TAU); c.fill(); }
+    // pannellature ai lati della scritta e rivetti sui fianchi
+    c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = 0.55;
+    c.beginPath();
+    c.moveTo(-6.6, -12); c.lineTo(-6.9, 9.5); c.moveTo(6.6, -12); c.lineTo(6.9, 9.5);
+    c.stroke();
+    c.fillStyle = 'rgba(0,0,0,0.28)';
+    for (rv = -8.4; rv <= 8.4; rv += 16.8) { c.beginPath(); c.arc(rv, -4, 0.45, 0, TAU); c.arc(rv, 2.6, 0.45, 0, TAU); c.fill(); }
+    // riflesso speculare lungo il fianco illuminato
+    c.fillStyle = 'rgba(255,255,255,0.30)';
+    c.beginPath(); c.ellipse(-8, -2, 1.2, 10, 0.06, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.1;
+    c.beginPath(); c.moveTo(-10, 8); c.bezierCurveTo(-12, -6, -9, -22, 0, -28); c.stroke();
+    c.restore();
+    // contorno a inchiostro, come nei cartoni
+    corpo(); c.strokeStyle = INK; c.lineWidth = 0.9; c.stroke();
+    // oblo' vicino alla punta: cornice cromata, vetro, pilota e riflessi
+    c.save(); c.translate(0, -17.1);
+    c.fillStyle = lin(-4.3, -4.3, 4.3, 4.3, [[0, '#eceff1'], [0.5, '#90a4ae'], [1, '#455a64']]);
+    c.beginPath(); c.arc(0, 0, 4.3, 0, TAU); c.fill();
+    c.strokeStyle = INK; c.lineWidth = 0.6; c.stroke();
+    c.fillStyle = rad(-1.1, -1.1, 0.4, 0, 0, 3.4, [[0, '#d6f7ff'], [0.6, '#4fa8d8'], [1, '#1f5f8f']]);
+    c.beginPath(); c.arc(0, 0, 3.3, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(8,20,40,0.42)';
+    c.beginPath(); c.arc(0.3, 1.45, 1.7, Math.PI, TAU); c.fill();
+    c.fillRect(-1.6, 1.45, 3.8, 1.75);
+    c.fillStyle = 'rgba(255,255,255,0.85)';
+    c.beginPath(); c.ellipse(-1.3, -1.45, 1.2, 0.8, -0.5, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.5)';
+    c.beginPath(); c.arc(1.45, 1.3, 0.45, 0, TAU); c.fill();
+    c.restore();
+    // antenna con luce in cima
+    c.strokeStyle = 'rgba(210,220,232,0.9)'; c.lineWidth = 0.6;
+    c.beginPath(); c.moveTo(0, -28); c.lineTo(0, -32); c.stroke();
+    luce(0, -32.6, '#ff8a80', 1.1);
 
-  // Fins
-  ctx.shadowColor='#0288d1'; ctx.shadowBlur=6;
-  ctx.fillStyle='#0288d1';
-  ctx.beginPath(); ctx.moveTo(cx-38,cy+5); ctx.lineTo(cx-72,cy+45); ctx.lineTo(cx-38,cy+40); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cx+38,cy+5); ctx.lineTo(cx+72,cy+45); ctx.lineTo(cx+38,cy+40); ctx.closePath(); ctx.fill();
-  ctx.shadowBlur=0;
+    // ── Scritta OROS lungo lo scafo, dalla coda verso la punta, in oro come
+    // il logo della Home: Inter extra-nera quando c'e', altrimenti il
+    // carattere di sistema. Lettere strette per starci in lunghezza.
+    c.save();
+    c.translate(0, -0.6);
+    c.rotate(-Math.PI / 2);
+    c.scale(1 / K, 1 / K);                 // si torna ai pixel: il testo non resta minuscolo
+    var PX = 20, STRETTE = 0.8, SPAZIO = 0.06 * PX;
+    c.font = '800 ' + PX + 'px Inter, "Helvetica Neue", Helvetica, Arial, sans-serif';
+    var lettere = ['O', 'R', 'O', 'S'], larg = [], tot = 0;
+    for (var k = 0; k < lettere.length; k++) { larg.push(c.measureText(lettere[k]).width); tot += larg[k]; }
+    tot += SPAZIO * (lettere.length - 1);
+    var mO = c.measureText('O');
+    var alto = (mO.actualBoundingBoxAscent > 0) ? mO.actualBoundingBoxAscent : PX * 0.73;
+    c.scale(STRETTE, 1);
+    var x0 = -tot / 2, base = alto / 2;
+    c.fillStyle = lin(-tot / 2, -alto / 2, tot / 2, alto / 2, [[0, '#f0b429'], [0.4, '#ffd700'], [0.6, '#f0b429'], [1, '#c8860a']]);
+    c.strokeStyle = 'rgba(6,10,24,0.78)'; c.lineWidth = 3.2; c.lineJoin = 'round';
+    var x = x0;
+    for (k = 0; k < lettere.length; k++) { c.strokeText(lettere[k], x, base); x += larg[k] + SPAZIO; }
+    c.shadowColor = 'rgba(240,180,41,0.45)'; c.shadowBlur = 4;
+    x = x0;
+    for (k = 0; k < lettere.length; k++) { c.fillText(lettere[k], x, base); x += larg[k] + SPAZIO; }
+    c.restore();
+    c.restore();
 
-  // Nozzle
-  ctx.fillStyle='#0277bd'; ctx.beginPath(); ctx.ellipse(cx,cy+26,20,10,0,0,Math.PI*2); ctx.fill();
+    c.restore();   // fine del ritaglio arrotondato
+    // filo di luce sul bordo
+    quadro(0.5, 0.5, 179, 179, 33.5);
+    c.strokeStyle = 'rgba(255,255,255,0.06)'; c.lineWidth = 1; c.stroke();
+    return cv.toDataURL('image/png');
+  }
 
-  // Set icon
-  var png = c.toDataURL('image/png');   // una sola codifica per entrambi i link
-  var link = document.getElementById('atos-icon');
-  if(link) link.href = png;
-  var fav = document.getElementById('oros-favicon');
-  if(fav) fav.href = png;
+  // Una sola codifica per entrambi i link
+  function imposta(png) {
+    if (!png) return;
+    var link = document.getElementById('atos-icon');
+    if(link) link.href = png;
+    var fav = document.getElementById('oros-favicon');
+    if(fav) fav.href = png;
+  }
+  imposta(disegna());
+  // Inter arriva da Google Fonts dopo questo script: appena c'e' la scritta
+  // si ridisegna col carattere della Home. Senza rete resta quello di sistema.
+  if (document.fonts && typeof document.fonts.load === 'function') {
+    window.addEventListener('load', function () {
+      document.fonts.load('800 20px Inter').then(function (f) {
+        if (f && f.length) imposta(disegna());
+      }, function () {});
+    });
+  }
 })();
 </script>
 
@@ -163,6 +410,45 @@ function debounce(fn, wait) {
     clearTimeout(t);
     t = setTimeout(function(){ fn.apply(ctx, args); }, wait || 250);
   };
+}
+
+// ── Pulsanti d'azione sotto i parametri di CSP, CC, BOT e Sup-Res MM ──
+// Ogni pulsante mostra solo il simbolo della pagina in cui porta o salva, con
+// lo stesso colore e la stessa forma della barra di navigazione. Il nome
+// compare solo tenendo il mouse fermo sopra (vedi .oros-az nel CSS).
+var OROS_AZ = {
+  cc:     { tip: 'Analizza come CC',
+            ico: '<svg width="14" height="13" viewBox="0 0 14 13" fill="none"><rect x="0.5" y="6.5" width="3" height="6" rx="0.6" fill="currentColor" opacity="0.75"/><rect x="5.5" y="3.5" width="3" height="9" rx="0.6" fill="currentColor" opacity="0.75"/><rect x="10.5" y="0.5" width="3" height="12" rx="0.6" fill="currentColor" opacity="0.75"/></svg>' },
+  storia: { tip: 'Salva in storico',
+            ico: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.8" stroke="currentColor" stroke-width="1.2" opacity="0.8"/><path d="M7 4V7.2L9.2 9.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></svg>' },
+  pf:     { tip: 'Salva in portafoglio',
+            ico: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2" opacity="0.85"/><path d="M4.5 4V3C4.5 1.9 5.4 1 6.5 1H7.5C8.6 1 9.5 1.9 9.5 3V4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/><line x1="1" y1="7.5" x2="13" y2="7.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/></svg>' }
+};
+// L'attributo onclick resta identico a prima: le funzioni di salvataggio
+// ritrovano il proprio pulsante cercandolo proprio per quell'attributo.
+function orosAzBtn(tipo, azione, id) {
+  var a = OROS_AZ[tipo];
+  return '<button type="button" class="oros-az oros-az-' + tipo + '"' + (id ? ' id="' + id + '"' : '') +
+         ' onclick="' + azione + '" data-tip="' + a.tip + '" aria-label="' + a.tip + '">' + a.ico + '</button>';
+}
+// Lo stesso simbolo dentro una frase (messaggi delle pagine vuote)
+function orosAzIco(tipo) {
+  return '<span class="oros-az-ico oros-az-' + tipo + '" aria-label="' + OROS_AZ[tipo].tip + '">' + OROS_AZ[tipo].ico + '</span>';
+}
+var OROS_AZ_OK = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.6 7.4l3 3 5.8-6.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Conferma sul pulsante appena usato: per un attimo il simbolo diventa una
+// spunta, poi torna com'era. Un secondo tocco ravvicinato non la blocca.
+function orosAzFlash(btn, ms) {
+  if (!btn) return;
+  if (btn._orosAzT) clearTimeout(btn._orosAzT);
+  else btn._orosAzOrig = btn.innerHTML;
+  btn.innerHTML = OROS_AZ_OK;
+  btn.classList.add('ok');
+  btn._orosAzT = setTimeout(function () {
+    btn.innerHTML = btn._orosAzOrig;
+    btn.classList.remove('ok');
+    btn._orosAzT = 0;
+  }, ms || 1500);
 }
 
 // goPage defined first — always available
@@ -446,6 +732,12 @@ function togglePswVisibility() {
   else { inp.type = 'password'; btn.textContent = '👁'; }
 }
 
+// Testo del bottone Accedi: cambia solo la scritta, cosi' colore ed effetto restano
+function orosLoginTxt(t) {
+  var s = document.getElementById('loginBtnTxt');
+  if (s) s.textContent = t;
+}
+
 function loginAttempt() {
   var brute = bruteGet();
   var errEl = document.getElementById('loginError');
@@ -469,7 +761,7 @@ function loginAttempt() {
     return;
   }
 
-  btn.textContent = '…';
+  orosLoginTxt('…');
   btn.disabled = true;
 
   var userHash = sha256(userVal);
@@ -480,10 +772,10 @@ function loginAttempt() {
   if (match) {
     bruteReset();
     sessionSet(match.displayName);
-    btn.textContent = '✓';
+    orosLoginTxt('✓');
     setTimeout(function() {
       showApp(match.displayName);
-      btn.textContent = 'Accedi →';
+      orosLoginTxt('Accedi');
       btn.disabled = false;
     }, 400);
   } else {
@@ -502,7 +794,7 @@ function loginAttempt() {
       var card = document.querySelector('#loginScreen > div > div:last-child');
       if (card) { card.style.animation = 'loginShake 0.4s ease'; setTimeout(function(){ card.style.animation=''; }, 400); }
     }
-    btn.textContent = 'Accedi →';
+    orosLoginTxt('Accedi');
     btn.disabled = false;
   }
 }
@@ -3175,14 +3467,8 @@ input[type="date"]::-webkit-date-and-time-value {
 /* Bottoni in alto a destra di Portafoglio e Appunti: stesso hover degli
    ingranaggi. !important serve a vincere sugli stili scritti nel tag.
    Solo dove c'e' un mouse: su iPhone l'hover resterebbe acceso dopo il tocco. */
-.pf-hdr-btn, .app-add, .sto-hov { transition: border-color .2s, color .2s, background .2s; }
+.pf-hdr-btn, .app-add { transition: border-color .2s, color .2s, background .2s; }
 @media (hover: hover) {
-  /* Filtri dello Storico: bordo nel colore del simbolo, azzurro dove non ce l'hanno */
-  .sto-hov:not(.storia-filter-active):hover {
-    border-color: var(--hc, #7aa3ff) !important;
-    color: var(--hc, #7aa3ff) !important;
-    background: var(--hb, rgba(122,163,255,.08)) !important;
-  }
   .pf-hdr-btn:hover, .app-add:hover {
     border-color: #7aa3ff !important;
     color: #7aa3ff !important;
@@ -3369,6 +3655,130 @@ input[type="date"]::-webkit-date-and-time-value {
   .app-add { padding: 8px 16px; font-size: 16px; }
 }
 
+/* ══════════════════════════════════════════════
+   LOGIN — Username e Password stanno dentro il campo
+   e sfumano appena si comincia a scrivere
+   ══════════════════════════════════════════════ */
+.login-fld { position: relative; }
+.login-ph {
+  position: absolute; left: 17px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; white-space: nowrap;
+  font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: rgba(120,123,134,0.9); text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  transition: opacity .25s ease;
+}
+.login-fld input:not(:placeholder-shown) ~ .login-ph { opacity: 0; }
+.login-fld input:-webkit-autofill ~ .login-ph { opacity: 0; }
+
+/* ══════════════════════════════════════════════
+   PULSANTI D'AZIONE sotto i parametri di CSP, CC, BOT e Sup-Res MM.
+   Una riga sola di simboli: ognuno e' l'icona della pagina in cui porta o
+   salva, nello stesso colore. Il nome compare solo col mouse fermo sopra.
+   ══════════════════════════════════════════════ */
+.field.oros-az-riga { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: 4px; }
+.oros-az {
+  --az: 120,123,134;
+  position: relative; flex: 0 0 auto; width: 44px; height: 32px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid rgba(var(--az), .22); border-radius: 6px;
+  color: rgb(var(--az)); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background .2s, border-color .2s;
+}
+.oros-az svg { display: block; width: 16px; height: 16px; opacity: .8; transition: opacity .2s; }
+.oros-az:active { background: rgba(var(--az), .1); }
+.oros-az.ok { border-color: rgba(var(--az), .55); }
+.oros-az.ok svg { opacity: 1; }
+.oros-az-cc     { --az: 240,180,41; }
+.oros-az-storia { --az: 120,123,134; }
+.oros-az-pf     { --az: 0,229,160; }
+.oros-az::after {
+  content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 7px); z-index: 30;
+  padding: 6px 11px; white-space: nowrap; pointer-events: none;
+  background: var(--tv-surf); border: 1px solid var(--tv-bord); border-radius: 7px;
+  box-shadow: 0 4px 14px var(--tv-shadow);
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; color: var(--tv-text);
+  opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .oros-az:hover { background: rgba(var(--az), .07); border-color: rgba(var(--az), .45); }
+  .oros-az:hover svg { opacity: 1; }
+  .oros-az:hover::after { opacity: 1; visibility: visible; transition-delay: .45s; }
+}
+@media (pointer: coarse) { .oros-az { width: 48px; height: 36px; } }
+.oros-az-ico { display: inline-flex; vertical-align: -3px; color: rgb(var(--az)); }
+.oros-az-ico svg { width: 14px; height: 14px; }
+
+/* ══════════════════════════════════════════════
+   STORICO — i filtri in un'unica tendina, a scelta multipla
+   ══════════════════════════════════════════════ */
+.sto-flt { position: relative; display: inline-flex; }
+.sto-flt-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 29px; min-width: 36px; padding: 0 10px; box-sizing: border-box;
+  border-radius: 6px; border: 1px solid var(--tv-bord); background: transparent; color: var(--tv-muted);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.sto-flt-btn.on { color: #7aa3ff; border-color: rgba(122,163,255,.5); }
+.sto-flt-sel { display: inline-flex; align-items: center; gap: 5px; }
+.sto-flt-sel:empty { display: none; }
+.sto-flt-sel svg { width: 11px; height: 11px; }
+.sto-flt-pop {
+  display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+  min-width: 190px; padding: 6px;
+  background: var(--tv-surf); border: 1px solid var(--tv-bord); border-radius: 9px;
+  box-shadow: 0 12px 32px var(--tv-shadow);
+}
+.sto-flt.open .sto-flt-pop { display: block; animation: fadeIn .15s ease; }
+.sto-flt-opt {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; text-align: left; white-space: nowrap;
+  border: none; border-radius: 6px; background: transparent; color: var(--tv-text);
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sto-flt-opt:hover { background: rgba(255,255,255,.05); }
+[data-theme="light"] .sto-flt-opt:hover { background: rgba(0,0,0,.045); }
+.sto-flt-opt svg { flex-shrink: 0; }
+.sto-flt-chk { position: relative; flex-shrink: 0; width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid var(--tv-bord); border-radius: 4px; }
+.sto-flt-opt.sel .sto-flt-chk { background: var(--tv-blue); border-color: var(--tv-blue); }
+.sto-flt-opt.sel .sto-flt-chk::after {
+  content: ''; position: absolute; left: 3.6px; top: 0.6px; width: 3.4px; height: 7.2px;
+  border: solid #fff; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg);
+}
+@media (pointer: coarse) { .sto-flt-opt { padding: 11px 12px; font-size: 13px; } }
+
+/* ══════════════════════════════════════════════
+   CONFRONTO CSP — somma in vista tabella: con la Σ accesa le colonne in
+   euro si toccano per sommarle, le altre si fanno da parte
+   ══════════════════════════════════════════════ */
+.compare-table.cmp-sommando th.cmp-th:not([data-sum]) { opacity: .4; cursor: default; }
+.compare-table.cmp-sommando tr.cmp-riga { cursor: default; }
+.compare-table.cmp-sommando td[data-sum] { cursor: pointer; }
+#pageCSP .compare-table th.cmp-sum-sel { color: #3d9bff; }
+#pageCSP .compare-table td.cmp-sum-sel { background: rgba(61,155,255,.12); box-shadow: inset 0 0 0 1px rgba(61,155,255,.35); }
+.compare-table tr.cmp-spenta > td.cmp-sum-sel { opacity: 1; filter: none; }
+.cmp-sum-v.oro { color: var(--tv-gold); }
+
+/* ══════════════════════════════════════════════
+   APPUNTI — emoji e immagini
+   ══════════════════════════════════════════════ */
+.app-rt img { display: block; max-width: 100%; height: auto; margin: 4px 0; border-radius: 6px; }
+.app-file { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.app-pop.app-pop-emo { width: min(320px, calc(100% - 16px)); padding: 6px 4px 4px 6px; }
+.app-pop.app-pop-emo.ap { display: flex; flex-direction: column; }
+.app-emo-cat { flex-shrink: 0; display: flex; gap: 1px; padding: 0 2px 6px 0; margin-bottom: 2px; border-bottom: 1px solid var(--tv-bord); }
+.app-emo-tab, .app-emo-b {
+  padding: 0; border: none; border-radius: 6px; background: transparent; cursor: pointer; line-height: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-emo-tab { flex: 1 1 0; min-width: 0; height: 30px; font-size: 16px; filter: grayscale(1); opacity: .55; transition: opacity .15s, filter .15s; }
+.app-emo-tab:hover { opacity: 1; filter: none; }
+.app-emo-g { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+.app-emo-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); padding-bottom: 6px; }
+.app-emo-b { height: 36px; font-size: 22px; }
+.app-emo-b:hover { background: rgba(255,255,255,.07); }
+[data-theme="light"] .app-emo-b:hover { background: rgba(0,0,0,.05); }
+
 </style>
 </head>
 <body>
@@ -3448,25 +3858,25 @@ input[type="date"]::-webkit-date-and-time-value {
     <!-- Login fields — no box, full transparency, navicelle visible behind -->
     <div style="padding:8px 0;max-width:280px;margin:0 auto;">
 
-      <!-- Username -->
-      <div style="margin-bottom:14px;">
-        <label style="display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(120,123,134,0.9);font-family:'Inter',sans-serif;margin-bottom:7px;text-shadow:0 1px 4px rgba(0,0,0,0.8);">Username</label>
-        <input id="loginUser" type="text" autocomplete="username" placeholder=""
+      <!-- Username: la parola sta dentro il campo e sfuma appena si scrive -->
+      <div class="login-fld" style="margin-bottom:14px;">
+        <input id="loginUser" type="text" autocomplete="username" placeholder=" " aria-label="Username"
           style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:13px 16px;color:#e2eaf8;font-family:'Inter',sans-serif;font-size:16px;font-weight:500;outline:none;transition:all 0.2s;box-sizing:border-box;"
           onfocus="this.style.borderColor='#2962ff';this.style.boxShadow='0 0 0 3px rgba(41,98,255,0.2)';this.style.background='rgba(255,255,255,0.08)'"
           onblur="this.style.borderColor='rgba(255,255,255,0.1)';this.style.boxShadow='none';this.style.background='rgba(255,255,255,0.04)'"
           onkeydown="if(event.key==='Enter')document.getElementById('loginPsw').focus()">
+        <span class="login-ph" aria-hidden="true">Username</span>
       </div>
 
       <!-- Password -->
       <div style="margin-bottom:8px;">
-        <label style="display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(120,123,134,0.9);font-family:'Inter',sans-serif;margin-bottom:7px;text-shadow:0 1px 4px rgba(0,0,0,0.8);">Password</label>
-        <div style="position:relative;">
-          <input id="loginPsw" type="password" autocomplete="current-password" placeholder=""
+        <div class="login-fld">
+          <input id="loginPsw" type="password" autocomplete="current-password" placeholder=" " aria-label="Password"
             style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:13px 44px 13px 16px;color:#e2eaf8;font-family:'Inter',sans-serif;font-size:16px;font-weight:500;outline:none;transition:all 0.2s;box-sizing:border-box;"
             onfocus="this.style.borderColor='#2962ff';this.style.boxShadow='0 0 0 3px rgba(41,98,255,0.2)';this.style.background='rgba(255,255,255,0.08)'"
             onblur="this.style.borderColor='rgba(255,255,255,0.1)';this.style.boxShadow='none';this.style.background='rgba(255,255,255,0.04)'"
             onkeydown="if(event.key==='Enter')loginAttempt()">
+          <span class="login-ph" aria-hidden="true">Password</span>
           <button onclick="togglePswVisibility()" tabindex="-1"
             style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#787b86;font-size:14px;padding:4px;line-height:1;"
             title="Mostra/nascondi password" id="pswToggleBtn">👁</button>
@@ -3483,7 +3893,7 @@ input[type="date"]::-webkit-date-and-time-value {
       <button onclick="loginAttempt()" id="loginBtn"
         style="width:100%;margin-top:20px;padding:13px;background:transparent;border:none;border-radius:10px;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;">
         <span style="display:inline-block;overflow:hidden;position:relative;vertical-align:middle;">
-          <span style="display:inline-block;background:linear-gradient(90deg,#c084fc,#818cf8,#60a5fa,#a78bfa,#e879f9,#c084fc,#818cf8,#60a5fa,#a78bfa);background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:galaxySlide 1.8s linear infinite;font-weight:800;letter-spacing:1px;white-space:nowrap;">Accedi &nbsp;&#8594;</span>
+          <span id="loginBtnTxt" style="display:inline-block;background:linear-gradient(90deg,#c084fc,#818cf8,#60a5fa,#a78bfa,#e879f9,#c084fc,#818cf8,#60a5fa,#a78bfa);background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:galaxySlide 1.8s linear infinite;font-weight:800;letter-spacing:1px;white-space:nowrap;">Accedi</span>
         </span>
       </button>
     </div>
@@ -4082,10 +4492,14 @@ input[type="date"]::-webkit-date-and-time-value {
       <button type="button" class="app-tb-b" data-cmd="insertOrderedList" title="Elenco numerato" aria-label="Elenco numerato"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.3 3.2 3.4 2.6v3.6" stroke-width="1.2"/><path d="M2.2 9.4c.2-.7 1.9-.8 1.9.1 0 .7-1.9 1.4-1.9 2.4h2" stroke-width="1.2"/><path d="M6.8 4.5h6.7M6.8 10.8h6.7" stroke-width="1.5"/></svg></button>
       <span class="app-tb-sep"></span>
       <button type="button" class="app-tb-b" data-cmd="removeFormat" title="Cancella formattazione" aria-label="Cancella formattazione"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 3.5h8M6.5 3.5V12"/><path d="M10 9.5l4 4M14 9.5l-4 4"/></svg></button>
+      <span class="app-tb-sep"></span>
+      <button type="button" class="app-tb-b" data-pop="emoji" title="Emoji" aria-label="Emoji"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.3"/><path d="M5.4 9.6c.6.9 1.5 1.4 2.6 1.4s2-.5 2.6-1.4"/><circle cx="5.9" cy="6.4" r=".6" fill="currentColor" stroke="none"/><circle cx="10.1" cy="6.4" r=".6" fill="currentColor" stroke="none"/></svg></button>
+      <button type="button" class="app-tb-b" data-img="1" title="Immagine" aria-label="Aggiungi immagine"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.6"/><circle cx="5.6" cy="6.3" r="1.2"/><path d="M2.2 12l3.6-3.4 2.6 2.4 2.2-2 3.2 3"/></svg></button>
     </div>
     <div class="app-testo app-rt" id="appTesto" contenteditable="true" spellcheck="true" autocapitalize="sentences" role="textbox" aria-multiline="true" aria-label="Testo dell'appunto"></div>
     <div class="app-ed-foot" id="appEdMod"></div>
     <div class="app-pop" id="appPop" role="menu"></div>
+    <input type="file" id="appImgFile" class="app-file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
   </div>
 </div>
 
@@ -4111,6 +4525,7 @@ var APP = {
   componendo: false, // composizione in corso (dettatura, accenti, suggerimenti di iOS)
   timer: null, timerRemoto: null, primoInput: 0, ultimoInput: 0,
   range: null, rafStato: 0,
+  tieniPop: false,   // la tavolozza delle emoji resta aperta mentre se ne inseriscono
   rimandati: {}      // id -> versione gia' rimandata al cloud in questa sessione
 };
 
@@ -4135,16 +4550,18 @@ function appTsDopo(prec) {
 // Ogni nota passa da qui prima di essere salvata, mostrata o accettata dal
 // cloud: restano solo i tag e gli stili che produce la barra di formattazione.
 var APP_TAG_OK  = { B:1, STRONG:1, I:1, EM:1, U:1, S:1, STRIKE:1, DEL:1, FONT:1, SPAN:1,
-                    DIV:1, P:1, BR:1, UL:1, OL:1, LI:1, BLOCKQUOTE:1, SUB:1, SUP:1 };
+                    DIV:1, P:1, BR:1, UL:1, OL:1, LI:1, BLOCKQUOTE:1, SUB:1, SUP:1, IMG:1 };
 var APP_TAG_VIA = { SCRIPT:1, STYLE:1, IFRAME:1, FRAME:1, FRAMESET:1, OBJECT:1, EMBED:1, APPLET:1,
                     SVG:1, MATH:1, TEMPLATE:1, LINK:1, META:1, BASE:1, HEAD:1, TITLE:1, NOSCRIPT:1,
-                    IMG:1, PICTURE:1, VIDEO:1, AUDIO:1, SOURCE:1, TRACK:1, CANVAS:1, MAP:1, AREA:1,
+                    PICTURE:1, VIDEO:1, AUDIO:1, SOURCE:1, TRACK:1, CANVAS:1, MAP:1, AREA:1,
                     FORM:1, INPUT:1, BUTTON:1, TEXTAREA:1, SELECT:1, OPTION:1, PARAM:1 };
 var APP_RE_COL  = /^(#[0-9a-f]{3,8}|rgba?\([\d.\s,%\/]{5,60}\)|[a-z]{3,20})$/i;
 var APP_RE_DIM  = /^(\d{1,3}(\.\d{1,3})?(px|pt|em|rem|%)|xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|-webkit-xxx-large|smaller|larger)$/i;
 var APP_RE_FAM  = /^[a-z0-9 ,'"\-]{1,120}$/i;
 var APP_RE_ALL  = /^(left|center|right|justify|start|end)$/i;
 var APP_RE_DECO = /^(none|underline|line-through|overline)(\s+(underline|line-through|overline))*$/i;
+// Immagini: solo dati incorporati, nei formati che escono dalla compressione
+var APP_RE_IMG  = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+=*$/;
 var APP_STILI = {
   'color': APP_RE_COL,
   'background-color': APP_RE_COL,
@@ -4172,6 +4589,10 @@ function appStile(s) {
 
 function appPulisciAttr(el, tag) {
   var tieni = {};
+  if (tag === 'IMG') {
+    var src = (el.getAttribute('src') || '').trim();
+    if (APP_RE_IMG.test(src)) tieni.src = src;
+  }
   if (tag === 'FONT') {
     var c = (el.getAttribute('color') || '').trim();
     var z = (el.getAttribute('size') || '').trim();
@@ -4184,7 +4605,7 @@ function appPulisciAttr(el, tag) {
     var a = (el.getAttribute('align') || '').trim().toLowerCase();
     if (a && APP_RE_ALL.test(a)) tieni.align = a;
   }
-  if (el.hasAttribute('style')) {
+  if (tag !== 'IMG' && el.hasAttribute('style')) {
     var st = appStile(el.getAttribute('style'));
     if (st) tieni.style = st;
   }
@@ -4206,6 +4627,7 @@ function appPulisciNodo(padre) {
     appPulisciNodo(n);
     if (!APP_TAG_OK[tag]) { appScarta(padre, n); return; }
     appPulisciAttr(n, tag);
+    if (tag === 'IMG' && !n.hasAttribute('src')) { padre.removeChild(n); return; }
     // Contenitori in linea rimasti senza attributi: non servono a niente
     if ((tag === 'SPAN' || tag === 'FONT') && !n.attributes.length) appScarta(padre, n);
   });
@@ -4221,6 +4643,7 @@ function appPulisci(html) {
 function appHtmlVuoto(html) {
   var t = document.createElement('template');
   t.innerHTML = String(html == null ? '' : html);
+  if (t.content.querySelector('img')) return false;   // una nota con sola immagine non e' vuota
   return t.content.textContent.replace(/[\s ​]/g, '') === '';
 }
 
@@ -4363,6 +4786,10 @@ function appRender() {
   }
   c.innerHTML = '<div class="app-griglia">' + vive.map(appCardHtml).join('') + '</div>';
   appRaf(appMarcaLunghe);
+  // Le immagini prendono la loro altezza solo una volta decodificate
+  Array.prototype.forEach.call(c.querySelectorAll('img'), function (im) {
+    if (!im.complete) im.addEventListener('load', function () { appRaf(appMarcaLunghe); });
+  });
 }
 
 function appOpenPage() { appRender(); }
@@ -4490,7 +4917,7 @@ function appSuInput() {
   var ora = Date.now();
   APP.ultimoInput = ora;
   APP.sporca = true;
-  appPopChiudi();
+  if (!APP.tieniPop) appPopChiudi();
   if (!APP.primoInput) APP.primoInput = ora;
   clearTimeout(APP.timer);
   var attesa = Math.max(0, Math.min(APP_RITARDO, APP_MAX_ATTESA - (ora - APP.primoInput)));
@@ -4800,7 +5227,43 @@ function appBarraColore(v) {
   if (b) b.setAttribute('fill', (v && v !== 'auto') ? v : 'currentColor');
 }
 
+// Tavolozza delle emoji, a categorie come sulla tastiera di iPhone
+var APP_EMOJI = [
+  ["Faccine", "😀", "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 😎 🤓 🧐 😕 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💋 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️ 🧡 💛 💚 💙 💜 🤎 🖤 🤍 💯 💢 💥 💫 💦 💨 💬 💭 💤"],
+  ["Persone", "👋", "👋 🤚 🖐️ ✋ 🖖 👌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦵 🦶 👂 👃 🧠 🦷 🦴 👀 👁️ 👅 👄 👶 🧒 👦 👧 🧑 👱 👨 🧔 👩 🧓 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🙇 🤦 🤷 👨‍💼 👩‍💼 👨‍💻 👩‍💻 👨‍🏫 👩‍🏫 👨‍🎓 👩‍🎓 👨‍⚕️ 👩‍⚕️ 👨‍🔬 👩‍🔬 👨‍🍳 👩‍🍳 👨‍🔧 👩‍🔧 👨‍✈️ 👩‍✈️ 👨‍🚀 👩‍🚀 👨‍⚖️ 👩‍⚖️ 👮 🕵️ 💂 👷 🤴 👸 👳 👲 🧕 🤵 👰 🤰 🤱 👼 🎅 🤶 🦸 🦹 🧙 🧚 🧛 🧜 🧝 🧞 🧟 💆 💇 🚶 🏃 💃 🕺 🕴️ 👯 🧖 🛀 🛌 👭 👫 👬 💏 💑 👪 👨‍👩‍👧‍👦 🗣️ 👤 👥 👣"],
+  ["Animali e natura", "🐻", "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐽 🐸 🐵 🐔 🐧 🐦 🐤 🐣 🐥 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🦟 🦗 🕷️ 🕸️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🦧 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🦮 🐈 🐓 🦃 🦚 🦜 🦢 🦩 🕊️ 🐇 🦝 🦨 🦡 🦦 🦥 🐁 🐀 🐿️ 🦔 🐾 🐉 🐲 🌵 🎄 🌲 🌳 🌴 🌱 🌿 ☘️ 🍀 🎍 🎋 🍃 🍂 🍁 🍄 🐚 🌾 💐 🌷 🌹 🥀 🌺 🌸 🌼 🌻 🌞 🌝 🌛 🌜 🌚 🌕 🌖 🌗 🌘 🌑 🌒 🌓 🌔 🌙 🌎 🌍 🌏 🪐 ⭐ 🌟 ✨ ⚡ ☄️ 🔥 🌪️ 🌈 ☀️ 🌤️ ⛅ 🌥️ ☁️ 🌦️ 🌧️ ⛈️ 🌩️ 🌨️ ❄️ ☃️ ⛄ 🌬️ 💧 ☔ ☂️ 🌊 🌫️"],
+  ["Cibo e bevande", "🍔", "🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌶️ 🌽 🥕 🧄 🧅 🥔 🍠 🥐 🥯 🍞 🥖 🥨 🧀 🥚 🍳 🧈 🥞 🧇 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🥙 🧆 🌮 🌯 🥗 🥘 🥫 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🦪 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🌰 🥜 🍯 🥛 🍼 ☕ 🍵 🧃 🥤 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🧉 🍾 🧊 🥄 🍴 🍽️ 🥣 🥡 🥢 🧂"],
+  ["Attività", "⚽", "⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛷 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🤾 🏌️ 🏇 🧘 🏄 🏊 🤽 🚣 🧗 🚵 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🏵️ 🎗️ 🎫 🎟️ 🎪 🤹 🎭 🩰 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🪕 🎻 🎲 ♟️ 🎯 🎳 🎮 🎰 🧩"],
+  ["Viaggi e luoghi", "🚗", "🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🚚 🚛 🚜 🦯 🦽 🦼 🛴 🚲 🛵 🏍️ 🛺 🚨 🚔 🚍 🚘 🚖 🚡 🚠 🚟 🚃 🚋 🚞 🚝 🚄 🚅 🚈 🚂 🚆 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩️ 💺 🛰️ 🚀 🛸 🚁 🛶 ⛵ 🚤 🛥️ 🛳️ ⛴️ 🚢 ⚓ ⛽ 🚧 🚦 🚥 🚏 🗺️ 🗿 🗽 🗼 🏰 🏯 🏟️ 🎡 🎢 🎠 ⛲ ⛱️ 🏖️ 🏝️ 🏜️ 🌋 ⛰️ 🏔️ 🗻 🏕️ ⛺ 🏠 🏡 🏘️ 🏚️ 🏗️ 🏭 🏢 🏬 🏣 🏤 🏥 🏦 🏨 🏪 🏫 🏩 💒 🏛️ ⛪ 🕌 🕍 🛕 🕋 ⛩️ 🛤️ 🛣️ 🗾 🎑 🏞️ 🌅 🌄 🌠 🎇 🎆 🌇 🌆 🏙️ 🌃 🌌 🌉 🌁"],
+  ["Oggetti", "💡", "⌚ 📱 📲 💻 ⌨️ 🖥️ 🖨️ 🖱️ 🖲️ 🕹️ 🗜️ 💽 💾 💿 📀 📼 📷 📸 📹 🎥 📽️ 🎞️ 📞 ☎️ 📟 📠 📺 📻 🎙️ 🎚️ 🎛️ 🧭 ⏱️ ⏲️ ⏰ 🕰️ ⌛ ⏳ 📡 🔋 🔌 💡 🔦 🕯️ 🪔 🧯 🛢️ 💸 💵 💴 💶 💷 💰 💳 💎 ⚖️ 🧰 🔧 🔨 ⚒️ 🛠️ ⛏️ 🔩 ⚙️ 🧱 ⛓️ 🧲 💣 🧨 🪓 🔪 🗡️ ⚔️ 🛡️ ⚰️ ⚱️ 🏺 🔮 📿 🧿 💈 ⚗️ 🔭 🔬 🕳️ 🩹 🩺 💊 💉 🩸 🧬 🦠 🧫 🧪 🌡️ 🧹 🧺 🧻 🚽 🚰 🚿 🛁 🧼 🪒 🧽 🧴 🛎️ 🔑 🗝️ 🚪 🪑 🛋️ 🛏️ 🧸 🖼️ 🛍️ 🛒 🎁 🎈 🎏 🎀 🎊 🎉 🎎 🏮 🎐 🧧 ✉️ 📩 📨 📧 📥 📤 📦 🏷️ 📪 📫 📬 📭 📮 📯 📜 📃 📄 📑 🧾 📊 📈 📉 🗒️ 🗓️ 📆 📅 🗑️ 📇 🗃️ 🗳️ 🗄️ 📋 📁 📂 🗂️ 🗞️ 📰 📓 📔 📒 📕 📗 📘 📙 📚 📖 🔖 🧷 🔗 📎 🖇️ 📐 📏 🧮 📌 📍 ✂️ 🖊️ 🖋️ ✒️ 🖌️ 🖍️ 📝 ✏️ 🔍 🔎 🔏 🔐 🔒 🔓"],
+  ["Simboli", "🔣", "☮️ ✝️ ☪️ 🕉️ ☸️ ✡️ 🔯 🕎 ☯️ ☦️ 🛐 ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ ☢️ ☣️ 📴 📳 ✴️ 🆚 💮 🅰️ 🅱️ 🆎 🆑 🅾️ 🆘 ❌ ⭕ 🛑 ⛔ 📛 🚫 ♨️ 🚷 🚯 🚳 🚱 🔞 📵 🚭 ❗ ❕ ❓ ❔ ‼️ ⁉️ 🔅 🔆 〽️ ⚠️ 🚸 🔱 ⚜️ 🔰 ♻️ ✅ 💹 ❇️ ✳️ ❎ 🌐 💠 Ⓜ️ 🌀 🏧 🚾 ♿ 🅿️ 🛂 🛃 🛄 🛅 🚹 🚺 🚼 🚻 🚮 🎦 📶 🔣 ℹ️ 🔤 🔡 🔠 🆖 🆗 🆙 🆒 🆕 🆓 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔢 #️⃣ *️⃣ ⏏️ ▶️ ⏸️ ⏯️ ⏹️ ⏺️ ⏭️ ⏮️ ⏩ ⏪ ⏫ ⏬ ◀️ 🔼 🔽 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↪️ ↩️ ⤴️ ⤵️ 🔀 🔁 🔂 🔄 🔃 🎵 🎶 ➕ ➖ ➗ ✖️ ♾️ 💲 💱 ™️ ©️ ®️ 〰️ ➰ ➿ 🔚 🔙 🔛 🔝 🔜 ✔️ ☑️ 🔘 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔺 🔻 🔸 🔹 🔶 🔷 🔳 🔲 ▪️ ▫️ ◾ ◽ ◼️ ◻️ 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ 🟫 🔈 🔇 🔉 🔊 🔔 🔕 📣 📢 🗯️ ♠️ ♣️ ♥️ ♦️ 🃏 🎴 🀄 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛"],
+  ["Bandiere", "🏳️", "🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏴‍☠️ 🇮🇹 🇪🇺 🇺🇸 🇬🇧 🇫🇷 🇩🇪 🇪🇸 🇵🇹 🇨🇭 🇦🇹 🇧🇪 🇳🇱 🇱🇺 🇮🇪 🇬🇷 🇸🇪 🇳🇴 🇩🇰 🇫🇮 🇮🇸 🇵🇱 🇨🇿 🇸🇰 🇭🇺 🇷🇴 🇧🇬 🇭🇷 🇸🇮 🇸🇲 🇻🇦 🇲🇹 🇨🇾 🇪🇪 🇱🇻 🇱🇹 🇺🇦 🇷🇺 🇹🇷 🇮🇱 🇨🇦 🇲🇽 🇧🇷 🇦🇷 🇨🇱 🇨🇴 🇵🇪 🇸🇻 🇯🇵 🇨🇳 🇭🇰 🇹🇼 🇰🇷 🇮🇳 🇸🇬 🇦🇺 🇳🇿 🇿🇦 🇦🇪 🇸🇦 🇶🇦 🇪🇬 🇲🇦"]
+];
+var APP_EMOJI_HTML = '';   // si compone una volta sola, alla prima apertura
+function appEmojiHtml() {
+  if (APP_EMOJI_HTML) return APP_EMOJI_HTML;
+  var schede = '', griglia = '';
+  APP_EMOJI.forEach(function (g, i) {
+    schede += '<button type="button" class="app-emo-tab" data-emo-sez="' + i + '" title="' + g[0] + '" aria-label="' + g[0] + '">' + g[1] + '</button>';
+    griglia += '<div class="app-pop-t" data-emo-t="' + i + '">' + g[0] + '</div><div class="app-emo-row">' +
+      g[2].split(' ').map(function (e) {
+        return '<button type="button" class="app-emo-b" data-cmd="insertText" data-val="' + e + '">' + e + '</button>';
+      }).join('') + '</div>';
+  });
+  APP_EMOJI_HTML = '<div class="app-emo-cat">' + schede + '</div><div class="app-emo-g">' + griglia + '</div>';
+  return APP_EMOJI_HTML;
+}
+
+// Tocco su una categoria: la griglia scorre fino al suo titolo
+function appEmojiVai(i) {
+  var pop = appEl('appPop');
+  var g = pop ? pop.querySelector('.app-emo-g') : null;
+  var t = g ? g.querySelector('[data-emo-t="' + i + '"]') : null;
+  if (g && t) g.scrollTop = t.offsetTop;
+}
+
 function appPopHtml(tipo) {
+  if (tipo === 'emoji') return appEmojiHtml();
   if (tipo === 'font') {
     return APP_FONT.map(function (f) {
       return '<button type="button" class="app-pop-opt" data-cmd="fontName" data-val="' + escapeAttr(f[1]) + '"' +
@@ -4831,12 +5294,24 @@ function appPopApri(tipo, btn) {
   if (pop.classList.contains('ap') && pop.getAttribute('data-tipo') === tipo) { appPopChiudi(); return; }
   pop.innerHTML = appPopHtml(tipo);
   pop.setAttribute('data-tipo', tipo);
+  pop.classList.toggle('app-pop-emo', tipo === 'emoji');
+  pop.style.maxHeight = '';
   pop.classList.add('ap');
   var rb = btn.getBoundingClientRect(), rc = card.getBoundingClientRect();
   var w = pop.offsetWidth || 200;
   var x = Math.max(8, Math.min(rb.left - rc.left, rc.width - w - 8));
   pop.style.left = Math.round(x) + 'px';
   pop.style.top = Math.round(rb.bottom - rc.top + 6) + 'px';
+  appPopAltezza();
+}
+
+// La tavolozza delle emoji non deve uscire dalla card: con la tastiera di
+// iPhone aperta lo spazio sotto la barra e' poco.
+function appPopAltezza() {
+  var pop = appEl('appPop'), card = appEl('appEd');
+  if (!pop || !card || !pop.classList.contains('ap') || pop.getAttribute('data-tipo') !== 'emoji') return;
+  var y = parseFloat(pop.style.top) || 0;
+  pop.style.maxHeight = Math.round(Math.max(140, Math.min(340, card.getBoundingClientRect().height - y - 10))) + 'px';
 }
 
 function appPopChiudi() {
@@ -4877,6 +5352,120 @@ function appIncolla(e) {
   appSuInput();
 }
 
+// ── Immagini ─────────────────────────────────────────────────────
+// Entrano nella nota come dati, ridotte e compresse qui sul dispositivo.
+// Tutte le note viaggiano verso il cloud in un unico documento, che non puo'
+// superare 1 MB: per questo ogni immagine ha un tetto, e l'insieme degli
+// appunti ne ha un altro con un margine di sicurezza.
+var APP_IMG_LATO = 1280;     // px del lato lungo dopo la riduzione
+var APP_IMG_MAX  = 160000;   // caratteri massimi di un'immagine compressa
+var APP_DOC_MAX  = 900000;   // caratteri massimi di tutti gli appunti insieme
+
+function appImgScegli() {
+  var f = appEl('appImgFile');
+  if (!f || !APP.aperta) return;
+  f.value = '';
+  f.click();
+}
+
+// Riduce e comprime in JPEG finche' l'immagine sta nel suo tetto. Il file si
+// legge come dati e non con un indirizzo blob:, che la CSP della pagina vieta.
+function appImgComprimi(file, fatto) {
+  var rd = new FileReader();
+  rd.onerror = function () { fatto(null); };
+  rd.onload = function () {
+    var img = new Image();
+    img.onerror = function () { fatto(null); };
+    img.onload = function () {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      var cv = document.createElement('canvas'), cx = cv.getContext('2d');
+      if (!w || !h || !cx) { fatto(null); return; }
+      var lato = APP_IMG_LATO, q = 0.82, out = null;
+      for (var i = 0; i < 10; i++) {
+        var k = Math.min(1, lato / Math.max(w, h));
+        cv.width = Math.max(1, Math.round(w * k));
+        cv.height = Math.max(1, Math.round(h * k));
+        cx.fillStyle = '#ffffff';            // le parti trasparenti non diventano nere
+        cx.fillRect(0, 0, cv.width, cv.height);
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        try { out = cv.toDataURL('image/jpeg', q); } catch (e) { out = null; }
+        if (!out || out.length <= APP_IMG_MAX) break;
+        if (q > 0.6) q -= 0.1; else lato = Math.round(lato * 0.8);
+      }
+      fatto((out && out.length <= APP_IMG_MAX && APP_RE_IMG.test(out)) ? out : null);
+    };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+// Caratteri che gli appunti occuperebbero nel cloud: le altre note come sono
+// salvate, quella aperta come si vede adesso nella card.
+function appPeso() {
+  var id = APP.aperta, ed = appEl('appTesto'), tot = 0;
+  APP.list.forEach(function (n) { if (n.id !== id) tot += JSON.stringify(appCopia(n)).length; });
+  return tot + (ed ? ed.innerHTML.length : 0) + 200;
+}
+
+// L'immagine va dove sta il cursore, in un suo blocco; se resta in fondo
+// sotto si lascia una riga vuota, per continuare a scrivere.
+function appImgMetti(src) {
+  var ed = appEl('appTesto');
+  if (!ed) return;
+  var r = (APP.range && ed.contains(APP.range.commonAncestorContainer)) ? APP.range.cloneRange() : appUltimaPosizione(ed);
+  r.deleteContents();
+  var blocco = document.createElement('div'), img = document.createElement('img');
+  img.setAttribute('src', src);
+  blocco.appendChild(img);
+  r.insertNode(blocco);
+  var dopo = blocco.nextSibling;
+  while (dopo && dopo.nodeType === 3 && !dopo.nodeValue) dopo = dopo.nextSibling;
+  var nr = document.createRange();
+  if (!dopo) {
+    var riga = document.createElement('div');
+    riga.appendChild(document.createElement('br'));
+    blocco.parentNode.insertBefore(riga, blocco.nextSibling);
+    nr.setStart(riga, 0);
+  } else {
+    nr.setStartAfter(blocco);
+  }
+  nr.collapse(true);
+  APP.range = nr.cloneRange();
+  try { var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(nr); } catch (e) {}
+  try { blocco.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+}
+
+// Una o piu' immagini, nell'ordine in cui sono state scelte
+function appImgAggiungi(files) {
+  var lista = Array.prototype.filter.call(files || [], function (f) { return f && (!f.type || /^image\//i.test(f.type)); });
+  var id = APP.aperta, i = 0, messe = 0, illeggibili = 0;
+  if (!id || !lista.length) return;
+  function fine(pieno) {
+    if (pieno) {
+      orosAlert('Spazio per le immagini esaurito. Gli appunti viaggiano verso il cloud in un unico documento, che non può superare 1 MB' +
+                (messe ? ': ' + (messe === 1 ? 'è entrata 1 immagine' : 'sono entrate ' + messe + ' immagini') + ', le altre no.' : '.') +
+                ' Per aggiungerne altre togline qualcuna da un appunto.');
+    } else if (illeggibili) {
+      orosAlert(illeggibili === 1 ? 'Un’immagine non si è potuta leggere: formato non supportato da questo browser.'
+                                  : illeggibili + ' immagini non si sono potute leggere: formato non supportato da questo browser.');
+    }
+  }
+  function prossima() {
+    if (APP.aperta !== id) return;              // card chiusa nel frattempo
+    if (i >= lista.length) { fine(false); return; }
+    appImgComprimi(lista[i++], function (src) {
+      if (APP.aperta !== id) return;
+      if (!src) { illeggibili++; prossima(); return; }
+      if (appPeso() + src.length > APP_DOC_MAX) { fine(true); return; }
+      appImgMetti(src);
+      messe++;
+      appSuInput();
+      prossima();
+    });
+  }
+  prossima();
+}
+
 // ── Tastiera di iPhone ───────────────────────────────────────────
 // La card aperta segue l'area visibile: con la tastiera aperta si accorcia
 // invece di finirci sotto, e barra e testo restano sempre a portata.
@@ -4891,6 +5480,7 @@ function appVv() {
   o.style.width = Math.round(vv.width) + 'px';
   o.style.height = Math.round(vv.height) + 'px';
   o.classList.toggle('tastiera', (window.innerHeight - vv.height) > 120);
+  appPopAltezza();
   appCaretInVista();
 }
 
@@ -4960,15 +5550,26 @@ function appSuTasto(e) {
     var p = b.getAttribute('data-pop');
     if (p) { appPopApri(p, b); return; }
     appPopChiudi();
+    if (b.hasAttribute('data-img')) { appImgScegli(); return; }
     var c = b.getAttribute('data-cmd');
     if (c) appCmd(c);
   });
   pop.addEventListener('click', function (e) {
     var b = bottone(e);
     if (!b) return;
+    var sez = b.getAttribute('data-emo-sez');
+    if (sez !== null) { appEmojiVai(sez); return; }
     var c = b.getAttribute('data-cmd'), v = b.getAttribute('data-val');
-    appPopChiudi();
-    if (c) appCmd(c, v);
+    // La tavolozza delle emoji resta aperta: se ne possono mettere piu' di fila
+    APP.tieniPop = (pop.getAttribute('data-tipo') === 'emoji');
+    if (!APP.tieniPop) appPopChiudi();
+    try { if (c) appCmd(c, v); } finally { APP.tieniPop = false; }
+  });
+  var fi = appEl('appImgFile');
+  if (fi) fi.addEventListener('change', function () {
+    var scelte = fi.files ? Array.prototype.slice.call(fi.files) : [];
+    fi.value = '';
+    appImgAggiungi(scelte);
   });
   tb.addEventListener('scroll', function () { appPopChiudi(); appTbFine(); }, { passive: true });
   ed.addEventListener('input', appSuInput);
@@ -5012,17 +5613,22 @@ appCarica();
     <div>
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;background:#7aa3ff;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Inter',sans-serif;">Storico Simulazioni</h2>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button id="storiaFilterAll"  onclick="storiaSetFilter('all')"  class="storia-filter-btn sto-hov storia-filter-active" style="padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:var(--tv-blue);color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;">Tutti</button>
-      <button id="storiaFilterCSP"  onclick="storiaSetFilter('csp')"  class="storia-filter-btn sto-hov" style="--hc:rgb(38,166,154);--hb:rgba(38,166,154,.08);padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:var(--tv-surf2);color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><svg width="10" height="13" viewBox="0 0 11 14" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;color:#26a69a;"><path d="M6.5 0.5L0.5 7.5H5.5L4.5 13.5L10.5 6.5H5.5L6.5 0.5Z" fill="currentColor" opacity="0.8"/></svg>CSP</button>
-      <button id="storiaFilterCC"   onclick="storiaSetFilter('cc')"   class="storia-filter-btn sto-hov" style="--hc:rgb(240,180,41);--hb:rgba(240,180,41,.08);padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:var(--tv-surf2);color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><svg width="11" height="11" viewBox="0 0 14 13" fill="none" style="flex-shrink:0;color:#f0b429"><rect x="0.5" y="6.5" width="3" height="6" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="5.5" y="3.5" width="3" height="9" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="10.5" y="0.5" width="3" height="12" rx="0.6" fill="currentColor" opacity="0.9"/></svg>CC</button>
-      <button id="storiaFilterCentro" onclick="storiaSetFilter('centro')" class="storia-filter-btn sto-hov" style="--hc:rgb(192,132,252);--hb:rgba(192,132,252,.08);padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:var(--tv-surf2);color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="flex-shrink:0;color:#c084fc"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3" opacity="0.85"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/></svg>Sup-Res MM</button>
-      <button id="storiaFilterBOT" onclick="storiaSetFilter('bot')" class="storia-filter-btn sto-hov" style="--hc:rgb(122,163,255);--hb:rgba(122,163,255,.08);padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:var(--tv-surf2);color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="flex-shrink:0;color:#7aa3ff"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><line x1="4" y1="10" x2="7.5" y2="10" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>BOT</button>
-      <button id="storiaFilterMeteo" onclick="storiaSetFilter('meteo')" class="storia-filter-btn sto-hov" style="--hc:rgb(56,189,248);--hb:rgba(56,189,248,.08);padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:var(--tv-surf2);color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="flex-shrink:0;color:#38bdf8"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2" opacity="0.85"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1" opacity="0.5"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1" opacity="0.5"/><circle cx="4.1" cy="4.1" r="1.8" fill="currentColor" opacity="0.9"/></svg>Outlook</button>
-      <button id="storiaFilterPf" onclick="storiaSetFilter('pf')" class="storia-filter-btn sto-hov" style="--hc:rgb(167,139,250);--hb:rgba(167,139,250,.08);padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:var(--tv-surf2);color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="flex-shrink:0;color:#a78bfa"><rect x="1" y="8.5" width="3.4" height="4.5" rx="0.7" fill="currentColor" opacity="0.75"/><rect x="5.3" y="5" width="3.4" height="8" rx="0.7" fill="currentColor" opacity="0.85"/><rect x="9.6" y="1" width="3.4" height="12" rx="0.7" fill="currentColor" opacity="0.95"/><circle cx="2.7" cy="5.4" r="1.35" stroke="currentColor" stroke-width="1.1" opacity="0.7"/></svg>Allocazione</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;">
       <button class="pf-hdr-btn" onclick="dataExport('storia')" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Esporta backup JSON">↓ Export</button>
       <button class="pf-hdr-btn" onclick="document.getElementById('storiaImportFile').click()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Importa backup JSON">↑ Import</button>
       <input type="file" id="storiaImportFile" accept="application/json,.json" style="display:none;" onchange="dataImport('storia', this)">
+      <div class="sto-flt" id="storiaFlt">
+        <button type="button" id="storiaFltBtn" class="pf-hdr-btn sto-flt-btn" onclick="storiaFltApri()" aria-haspopup="true" aria-expanded="false" title="Filtra" aria-label="Filtra"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1.5 2.2h11l-4.3 5.1v4.1l-2.4 1.3V7.3z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><span class="sto-flt-sel" id="storiaFltSel"></span></button>
+        <div class="sto-flt-pop" role="menu" aria-label="Filtra lo storico">
+          <button type="button" class="sto-flt-opt sel" data-f="all" role="menuitemcheckbox" aria-checked="true" onclick="storiaSetFilter('all')"><span class="sto-flt-chk"></span>Tutti</button>
+          <button type="button" class="sto-flt-opt" data-f="csp" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('csp')"><span class="sto-flt-chk"></span><svg width="10" height="13" viewBox="0 0 11 14" fill="none" style="color:#26a69a;"><path d="M6.5 0.5L0.5 7.5H5.5L4.5 13.5L10.5 6.5H5.5L6.5 0.5Z" fill="currentColor" opacity="0.8"/></svg>CSP</button>
+          <button type="button" class="sto-flt-opt" data-f="cc" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('cc')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 13" fill="none" style="color:#f0b429;"><rect x="0.5" y="6.5" width="3" height="6" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="5.5" y="3.5" width="3" height="9" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="10.5" y="0.5" width="3" height="12" rx="0.6" fill="currentColor" opacity="0.9"/></svg>CC</button>
+          <button type="button" class="sto-flt-opt" data-f="centro" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('centro')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="color:#c084fc;"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3" opacity="0.85"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/></svg>Sup-Res MM</button>
+          <button type="button" class="sto-flt-opt" data-f="bot" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('bot')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="color:#7aa3ff;"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><line x1="4" y1="10" x2="7.5" y2="10" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>BOT</button>
+          <button type="button" class="sto-flt-opt" data-f="meteo" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('meteo')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="color:#38bdf8;"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2" opacity="0.85"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1" opacity="0.5"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1" opacity="0.5"/><circle cx="4.1" cy="4.1" r="1.8" fill="currentColor" opacity="0.9"/></svg>Outlook</button>
+          <button type="button" class="sto-flt-opt" data-f="pf" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('pf')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="color:#a78bfa;"><rect x="1" y="8.5" width="3.4" height="4.5" rx="0.7" fill="currentColor" opacity="0.75"/><rect x="5.3" y="5" width="3.4" height="8" rx="0.7" fill="currentColor" opacity="0.85"/><rect x="9.6" y="1" width="3.4" height="12" rx="0.7" fill="currentColor" opacity="0.95"/><circle cx="2.7" cy="5.4" r="1.35" stroke="currentColor" stroke-width="1.1" opacity="0.7"/></svg>Allocazione</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -5093,14 +5699,7 @@ appCarica();
               placeholder="—">
           </div>
 
-          <div class="field full" style="margin-top:4px;">
-            <button onclick="salvacentroCorrente()" id="centroBtnSalva"
-              style="width:100%;padding:9px 12px;background:transparent;border:1px solid rgba(38,166,154,0.2);border-radius:6px;color:rgba(38,166,154,0.5);font-family:'Inter',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:4px;"
-              onmouseover="this.style.background='rgba(38,166,154,0.06)';this.style.borderColor='rgba(38,166,154,0.4)';this.style.color='rgba(38,166,154,0.85)'"
-              onmouseout="this.style.background='transparent';this.style.borderColor='rgba(38,166,154,0.2)';this.style.color='rgba(38,166,154,0.5)'">
-              💾 Salva storico
-            </button>
-          </div>
+          <div class="field full oros-az-riga" id="centroAzRiga"></div>
 
         </div>
       </div>
@@ -6131,7 +6730,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '59';
+var OROS_BUILD = '61';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -7113,9 +7712,9 @@ function cmpToggleHtml(pagina) {
   // Il comando di ordinamento esiste solo in vista card, a sinistra dei due
   // simboli di vista, che cosi' restano fermi quando si cambia vista.
   // La Σ sta ancora piu' a sinistra: allargandosi con la somma non sposta
-  // nessun altro simbolo.
+  // nessun altro simbolo. In vista tabella c'e' la Σ della tabella (CSP).
   return '<div class="cmp-view-group">' +
-    (m === 'card' ? cmpSommaHtml(pagina) + cmpOrdineHtml(pagina) : '') +
+    (m === 'card' ? cmpSommaHtml(pagina) + cmpOrdineHtml(pagina) : cmpTSommaHtml(pagina)) +
     btn('tabella', CMP_ICON_TAB,  'Tabella') +
     btn('card',    CMP_ICON_CARD, 'Card') +
   '</div>';
@@ -7140,7 +7739,7 @@ var CMP_SORT = { csp: { col: '', dir: 0 }, cc: { col: '', dir: 0 } };
 
 // Colonne della tabella, nell'ordine in cui compaiono.
 var CMP_COLONNE = {
-  csp: [['titolo', 'Titolo'], ['strike', 'Strike'], ['cash', 'Cash'],
+  csp: [['titolo', 'Titolo'], ['strike', 'Strike'], ['controvaloreTot', 'Controvalore'],
         ['premioLordo', 'Premio Lordo'], ['premioNetto', 'Premio Netto'],
         ['rendScadNetto', 'Rend. Scad. Netto'], ['rendAnnuoNetto', 'Rend. Annuo Netto'],
         ['ivhv', 'IV / HV']],
@@ -7160,9 +7759,17 @@ function cmpFreccia(pagina, col) {
 function cmpThHtml(pagina) {
   return CMP_COLONNE[pagina].map(function (c) {
     var f = cmpFreccia(pagina, c[0]);
-    return '<th class="cmp-th' + (f ? ' cmp-on' : '') + '" onclick="cmpSort(\'' + pagina + '\',\'' + c[0] + '\')">' + c[1] +
+    var s = cmpSommabile(pagina, c[0]);
+    return '<th class="cmp-th' + (f ? ' cmp-on' : '') + (s ? cmpTSel(pagina, c[0]) : '') + '"' + (s ? ' data-sum="' + c[0] + '"' : '') +
+           ' onclick="cmpThClick(\'' + pagina + '\',\'' + c[0] + '\')">' + c[1] +
            '<span class="cmp-ord">' + f + '</span></th>';
   }).join('');
+}
+
+// Tocco sull'intestazione: ordina, oppure somma la colonna se la Σ e' accesa
+function cmpThClick(pagina, col) {
+  if (cmpTSommaOn(pagina)) cmpTSommaCol(pagina, col);
+  else cmpSort(pagina, col);
 }
 
 // Righe del confronto, una per scheda nell'ordine delle schede. Una sola
@@ -7208,7 +7815,7 @@ function cmpValore(col, r) {
   var v;
   if (col === 'titolo') return String(r.ticker).toUpperCase();
   if (col === 'ivhv')   return cmpIvHvRango(r.res);
-  if (col === 'strike' || col === 'cash' || col === 'contratti') v = parseNum(r.tab.data[col]);
+  if (col === 'strike' || col === 'contratti') v = parseNum(r.tab.data[col]);
   else v = r.res ? r.res[col] : NaN;
   return (typeof v === 'number' && isFinite(v)) ? v : null;
 }
@@ -7398,6 +8005,118 @@ function cmpCardClick(el, pagina, id) {
   var v = cmpSommaValore(pagina);
   out.textContent = v.txt;
   out.classList.toggle('neg', v.neg);
+}
+
+// ══════════════════════
+// CONFRONTO — somma nella tabella (solo CSP)
+// Stessa Σ delle card, accanto al simbolo della tabella. Accesa, il tocco
+// non ordina e non spegne: l'intestazione di una colonna in euro la somma
+// tutta (un secondo tocco la toglie), il tocco su una cella aggiunge o toglie
+// quella cella. Si somma una colonna alla volta, euro con euro: una cella di
+// un'altra colonna ricomincia da capo. Nessun ridisegno al tocco: cambiano
+// le classi delle celle e il numero accanto alla Σ. Stato in memoria.
+// ══════════════════════
+var CMP_TSOMMA = { csp: { on: false, col: '', sel: {} } };
+var CMP_SOMMABILI = { csp: ['controvaloreTot', 'premioLordo', 'premioNetto'] };
+
+function cmpTSommaOn(pagina) {
+  return !!(CMP_TSOMMA[pagina] && CMP_TSOMMA[pagina].on);
+}
+
+function cmpSommabile(pagina, col) {
+  return !!CMP_SOMMABILI[pagina] && CMP_SOMMABILI[pagina].indexOf(col) >= 0;
+}
+
+// Classe di una cella (id della scheda) o dell'intestazione (senza id) scelta per la somma
+function cmpTSel(pagina, col, id) {
+  var st = CMP_TSOMMA[pagina];
+  if (!st || !st.on || st.col !== col) return '';
+  return (id == null || st.sel[id]) ? ' cmp-sum-sel' : '';
+}
+
+// Controvalore in migliaia come la sua colonna, premi coi centesimi
+function cmpTSommaValore(pagina) {
+  var st = CMP_TSOMMA[pagina], s = 0, n = 0;
+  if (st.col) cmpRisultati(pagina).forEach(function (r) {
+    var v = r.res ? r.res[st.col] : NaN;
+    if (st.sel[r.tab.id] && isFinite(v)) { s += v; n++; }
+  });
+  if (!n) return { txt: '\u2014', cls: '' };
+  var cv = (st.col === 'controvaloreTot');
+  return { txt: (s < 0 ? '\u2212' : '') + fmt(Math.abs(s), cv ? 0 : 2), cls: (cv ? ' oro' : '') + (s < 0 ? ' neg' : '') };
+}
+
+function cmpTSommaHtml(pagina) {
+  if (!CMP_TSOMMA[pagina]) return '';
+  var on = CMP_TSOMMA[pagina].on;
+  var et = on ? 'Chiudi la somma' : 'Somma le colonne';
+  var v = on ? cmpTSommaValore(pagina) : null;
+  return '<button type="button" class="cmp-view-btn cmp-sum-btn' + (on ? ' on' : '') + '" ' +
+         'onclick="cmpTSommaTgl(\'' + pagina + '\')" aria-pressed="' + (on ? 'true' : 'false') + '" ' +
+         'aria-label="' + et + '" title="' + et + '">' +
+         '<span class="cmp-sum-s">Σ</span>' +
+         (on ? '<span class="cmp-sum-v' + v.cls + '" data-cmp-tsum="' + pagina + '">' + v.txt + '</span>' : '') +
+         '</button>';
+}
+
+function cmpTSommaTgl(pagina) {
+  var st = CMP_TSOMMA[pagina];
+  if (!st) return;
+  st.on = !st.on;
+  st.col = ''; st.sel = {};
+  orosSenzaAnim('compareSection', renderCompare);
+}
+
+// Intestazione: la colonna intera; se lo era gia', niente
+function cmpTSommaCol(pagina, col) {
+  var st = CMP_TSOMMA[pagina];
+  if (!st || !cmpSommabile(pagina, col)) return;
+  var righe = cmpRisultati(pagina).filter(function (r) { return r.res && isFinite(r.res[col]); });
+  var tutte = st.col === col && righe.length > 0 && righe.every(function (r) { return st.sel[r.tab.id]; });
+  st.sel = {};
+  st.col = tutte ? '' : col;
+  if (!tutte) righe.forEach(function (r) { st.sel[r.tab.id] = true; });
+  cmpTSommaAggiorna(pagina);
+}
+
+// Cella: entra o esce dalla somma. Le celle senza numero non contano.
+function cmpTSommaCella(pagina, id, col) {
+  var st = CMP_TSOMMA[pagina];
+  if (!st || !cmpSommabile(pagina, col)) return;
+  var r = cmpRisultati(pagina).filter(function (x) { return x.tab.id === id; })[0];
+  if (!r || !r.res || !isFinite(r.res[col])) return;
+  if (st.col !== col) { st.col = col; st.sel = {}; }
+  if (st.sel[id]) delete st.sel[id];
+  else st.sel[id] = true;
+  if (!Object.keys(st.sel).length) st.col = '';
+  cmpTSommaAggiorna(pagina);
+}
+
+function cmpTSommaAggiorna(pagina) {
+  var sec = document.getElementById('compareSection');
+  var st = CMP_TSOMMA[pagina];
+  if (!sec || !st) return;
+  Array.prototype.forEach.call(sec.querySelectorAll('.compare-table [data-sum]'), function (el) {
+    var col = el.getAttribute('data-sum');
+    var tr = el.parentNode;
+    var on = st.on && st.col === col && (el.tagName === 'TH' || !!st.sel[tr.getAttribute('data-tab')]);
+    el.classList.toggle('cmp-sum-sel', on);
+  });
+  var out = sec.querySelector('[data-cmp-tsum="' + pagina + '"]');
+  if (!out) return;
+  var v = cmpTSommaValore(pagina);
+  out.textContent = v.txt;
+  out.className = 'cmp-sum-v' + v.cls;
+}
+
+// Riga del confronto CSP: senza somma spegne o riaccende come prima; con la
+// Σ accesa il tocco sceglie la cella da sommare.
+function cmpRigaClick(e, tr, pagina, id) {
+  if (cmpTestoSelezionato()) return;
+  if (!cmpTSommaOn(pagina)) { cmpCardTgl(tr, pagina, id); return; }
+  var td = (e && e.target && e.target.closest) ? e.target.closest('td') : null;
+  var col = td ? td.getAttribute('data-sum') : null;
+  if (col) cmpTSommaCella(pagina, id, col);
 }
 
 // Griglia di card: solo ticker e premio netto con la sua barra.
@@ -7894,6 +8613,21 @@ function orosApplyLot(tab, container, customKey, onUpdate){
   onUpdate(tab);
 }
 
+// Lotto di partenza della CSP quando il ticker non e' nella tabella dei
+// lotti: finito di scrivere il ticker, la tendina mostra 100. Un valore gia'
+// scelto, o il "valore libero", restano come sono.
+var OROS_LOTTO_DEFAULT = 100;
+function cspLottoDefault(tab, container) {
+  var d = tab.data;
+  if (!String(d.ticker || '').trim() || orosLookupLot(d.ticker)) return;
+  if (d._qtaCustom || parseNum(d.quantitaOpz) > 0) return;
+  var sel = container.querySelector('[data-field="quantitaOpz_sel"]');
+  if (!sel) return;
+  d.quantitaOpz = OROS_LOTTO_DEFAULT;
+  sel.value = String(OROS_LOTTO_DEFAULT);
+  updateOutputs(tab);
+}
+
 function renderPanels() {
   const container = document.getElementById('panelsContainer');
   const tab = tabs.find(t => t.id === activeTab);
@@ -7949,23 +8683,7 @@ function renderPanels() {
                 <input type="text" inputmode="decimal" placeholder="lordo per azione, es. 0,40" value="${escapeAttr(d.div)}" data-field="div">
               </div>
             </div>
-            <div class="field full" style="display:flex;gap:8px;margin-top:4px;">
-              <button onclick="goToCC()" style="flex:1;padding:8px 12px;background:transparent;border:1px solid rgba(240,180,41,0.2);border-radius:6px;color:rgba(240,180,41,0.5);font-family:'Inter',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:4px;"
-                onmouseover="this.style.background='rgba(240,180,41,0.06)';this.style.borderColor='rgba(240,180,41,0.4)';this.style.color='rgba(240,180,41,0.85)'"
-                onmouseout="this.style.background='transparent';this.style.borderColor='rgba(240,180,41,0.2)';this.style.color='rgba(240,180,41,0.5)'">
-                Analizza come CC <span style="font-size:9px;opacity:0.6;">→</span>
-              </button>
-              <button onclick="salvaCspCorrente()" style="flex:1;padding:8px 12px;background:transparent;border:1px solid rgba(38,166,154,0.2);border-radius:6px;color:rgba(38,166,154,0.5);font-family:'Inter',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:4px;"
-                onmouseover="this.style.background='rgba(38,166,154,0.06)';this.style.borderColor='rgba(38,166,154,0.4)';this.style.color='rgba(38,166,154,0.85)'"
-                onmouseout="this.style.background='transparent';this.style.borderColor='rgba(38,166,154,0.2)';this.style.color='rgba(38,166,154,0.5)'">
-                💾 Salva storico
-              </button>
-              <button onclick="aggiungiCspAPortafoglio()" style="flex:1;padding:8px 12px;background:transparent;border:1px solid rgba(122,163,255,0.2);border-radius:6px;color:rgba(122,163,255,0.5);font-family:'Inter',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:4px;"
-                onmouseover="this.style.background='rgba(122,163,255,0.06)';this.style.borderColor='rgba(122,163,255,0.4)';this.style.color='rgba(122,163,255,0.85)'"
-                onmouseout="this.style.background='transparent';this.style.borderColor='rgba(122,163,255,0.2)';this.style.color='rgba(122,163,255,0.5)'">
-                📁 Portafoglio
-              </button>
-            </div>
+            <div class="field full oros-az-riga">${orosAzBtn('cc', 'goToCC()')}${orosAzBtn('storia', 'salvaCspCorrente()')}${orosAzBtn('pf', 'aggiungiCspAPortafoglio()')}</div>
           </div>
         </div>
 
@@ -8044,6 +8762,12 @@ function renderPanels() {
     });
   });
 
+  // Ticker finito di scrivere (uscita dal campo o Invio): se non e' fra i
+  // lotti conosciuti, quantita' per opzione 100. Nessun ridisegno: il tocco
+  // che ha fatto uscire dal campo deve poter aprire subito la tendina.
+  const tkInp = container.querySelector('input[data-field="ticker"]');
+  if (tkInp) tkInp.addEventListener('change', () => cspLottoDefault(tab, container));
+
   // Bind quantità select
   const qtaSel = container.querySelector('[data-field="quantitaOpz_sel"]');
   if (qtaSel) {
@@ -8085,7 +8809,7 @@ function renderCompare() {
 
   const tabellaHtml = `
       <div class="panel" style="padding:0;overflow-x:auto;overflow-y:hidden">
-        <table class="compare-table">
+        <table class="compare-table${cmpTSommaOn('csp') ? ' cmp-sommando' : ''}">
           <thead>
             <tr>
               ${cmpThHtml('csp')}
@@ -8093,15 +8817,15 @@ function renderCompare() {
           </thead>
           <tbody>
             ${cmpOrdina('csp', results).map(r => `
-              <tr data-tab="${r.tab.id}" class="cmp-riga${CMP_SPENTE.csp[r.tab.id] ? ' cmp-spenta' : ''}" onclick="cmpRigaTgl(this,'csp','${r.tab.id}')">
+              <tr data-tab="${r.tab.id}" class="cmp-riga${CMP_SPENTE.csp[r.tab.id] ? ' cmp-spenta' : ''}" onclick="cmpRigaClick(event,this,'csp','${r.tab.id}')">
                 <td>
                   <span class="ticker-badge">${escapeHtml(r.ticker.toUpperCase())}</span>
                   ${r === best ? '<span class="best-badge">BEST</span>' : ''}
                 </td>
                 <td class="gold-val">${r.tab.data.strike ? '€' + fmtDec(parseNum(r.tab.data.strike), 3) : '—'}</td>
-                <td class="gold-val">${r.tab.data.cash ? '€' + fmtDec(parseNum(r.tab.data.cash), 0) : '—'}</td>
-                <td class="green-val">${r.res ? fmt(r.res.premioLordo) : '—'}</td>
-                <td class="green-val">${r.res ? fmt(r.res.premioNetto) : '—'}</td>
+                <td class="gold-val${cmpTSel('csp', 'controvaloreTot', r.tab.id)}" data-sum="controvaloreTot">${r.res ? fmt(r.res.controvaloreTot, 0) : '—'}</td>
+                <td class="green-val${cmpTSel('csp', 'premioLordo', r.tab.id)}" data-sum="premioLordo">${r.res ? fmt(r.res.premioLordo) : '—'}</td>
+                <td class="green-val${cmpTSel('csp', 'premioNetto', r.tab.id)}" data-sum="premioNetto">${r.res ? fmt(r.res.premioNetto) : '—'}</td>
                 <td class="green-val">${r.res ? fmtPct(r.res.rendScadNetto) : '—'}</td>
                 <td class="green-val" style="${r.res ? ('color:' + (orosRfColor(r.res.rendAnnuoNetto) || 'var(--tv-green)')) : ''}">${r.res ? fmtPct(r.res.rendAnnuoNetto) : '—'}</td>
                 ${vrpCompareCell(r.res)}
@@ -8663,18 +9387,7 @@ function ccRenderPanel() {
                 <input type="text" inputmode="decimal" placeholder="lordo per azione, es. 0,40" value="${escapeAttr(d.div)}" data-field="div">
               </div>
             </div>
-            <div class="field full" style="margin-top:4px;display:flex;gap:8px;">
-              <button onclick="salvaCcCorrente()" style="flex:1;padding:8px 12px;background:transparent;border:1px solid rgba(38,166,154,0.2);border-radius:6px;color:rgba(38,166,154,0.5);font-family:'Inter',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:4px;"
-                onmouseover="this.style.background='rgba(38,166,154,0.06)';this.style.borderColor='rgba(38,166,154,0.4)';this.style.color='rgba(38,166,154,0.85)'"
-                onmouseout="this.style.background='transparent';this.style.borderColor='rgba(38,166,154,0.2)';this.style.color='rgba(38,166,154,0.5)'">
-                💾 Salva storico
-              </button>
-              <button onclick="aggiungiCcAPortafoglio()" style="flex:1;padding:8px 12px;background:transparent;border:1px solid rgba(122,163,255,0.2);border-radius:6px;color:rgba(122,163,255,0.5);font-family:'Inter',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:4px;"
-                onmouseover="this.style.background='rgba(122,163,255,0.06)';this.style.borderColor='rgba(122,163,255,0.4)';this.style.color='rgba(122,163,255,0.85)'"
-                onmouseout="this.style.background='transparent';this.style.borderColor='rgba(122,163,255,0.2)';this.style.color='rgba(122,163,255,0.5)'">
-                📁 Portafoglio
-              </button>
-            </div>
+            <div class="field full oros-az-riga">${orosAzBtn('storia', 'salvaCcCorrente()')}${orosAzBtn('pf', 'aggiungiCcAPortafoglio()')}</div>
           </div>
         </div>
 
@@ -10460,7 +11173,7 @@ function ccDividendiCorrenti(tab) {
 // ══════════════════════════════════════
 
 var STORIA_KEY = 'oros_storia_v1';
-var storiaFilterCur = 'all';
+var storiaFiltri = [];   // tipi scelti nel filtro dello storico; vuoto = tutti
 var storiaModalCurrentId = null;
 
 function storiaLoad() {
@@ -10512,19 +11225,61 @@ function storiaDelete(id) {
   storiaSave(list);
 }
 
+// Filtro a scelta multipla: "Tutti" azzera, ogni altra voce si accende e si
+// spegne da sola. Spente tutte, si torna a vedere tutto.
 function storiaSetFilter(f) {
-  storiaFilterCur = f;
-  ['All','CSP','CC','Centro','BOT','Meteo','Pf'].forEach(function(n) {
-    var btn = document.getElementById('storiaFilter'+n);
-    if (!btn) return;
-    var active = (f === n.toLowerCase());
-    btn.style.background  = active ? 'var(--tv-blue)' : 'var(--tv-surf2)';
-    btn.style.color       = active ? '#fff' : 'var(--tv-muted)';
-    btn.style.borderColor = active ? 'var(--tv-blue)' : 'var(--tv-bord)';
-    btn.classList.toggle('storia-filter-active', active);
-  });
+  if (f === 'all') storiaFiltri = [];
+  else {
+    var i = storiaFiltri.indexOf(f);
+    if (i >= 0) storiaFiltri.splice(i, 1);
+    else storiaFiltri.push(f);
+  }
+  storiaFltSync();
   renderStoria();
 }
+
+// Spunte della tendina e, accanto al simbolo del filtro, quelli delle
+// pagine scelte: si vede che lo storico e' filtrato senza aprire la tendina.
+function storiaFltSync() {
+  var w = document.getElementById('storiaFlt');
+  if (!w) return;
+  var icone = '';
+  Array.prototype.forEach.call(w.querySelectorAll('.sto-flt-opt'), function (b) {
+    var f = b.getAttribute('data-f');
+    var on = (f === 'all') ? !storiaFiltri.length : storiaFiltri.indexOf(f) >= 0;
+    b.classList.toggle('sel', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    var s = (on && f !== 'all') ? b.querySelector('svg') : null;
+    if (s) icone += s.outerHTML;
+  });
+  var sel = document.getElementById('storiaFltSel');
+  if (sel) sel.innerHTML = icone;
+  var btn = document.getElementById('storiaFltBtn');
+  if (btn) btn.classList.toggle('on', storiaFiltri.length > 0);
+}
+
+function storiaFltApri() {
+  var w = document.getElementById('storiaFlt');
+  if (!w) return;
+  var apri = !w.classList.contains('open');
+  w.classList.toggle('open', apri);
+  var btn = document.getElementById('storiaFltBtn');
+  if (btn) btn.setAttribute('aria-expanded', apri ? 'true' : 'false');
+  var pop = w.querySelector('.sto-flt-pop');
+  if (!apri || !pop) return;
+  // Allineata al bordo destro del bottone; se cosi' uscirebbe dallo schermo, a sinistra
+  pop.style.left = ''; pop.style.right = '';
+  if (pop.getBoundingClientRect().left < 8) { pop.style.right = 'auto'; pop.style.left = '0'; }
+}
+
+// La tendina si chiude toccando altrove; le scelte al suo interno la lasciano aperta
+document.addEventListener('click', function (e) {
+  var w = document.getElementById('storiaFlt');
+  if (!w || !w.classList.contains('open') || w.contains(e.target)) return;
+  w.classList.remove('open');
+  var btn = document.getElementById('storiaFltBtn');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+});
 
 function fmtDate(iso) {
   var d = new Date(iso);
@@ -10936,15 +11691,8 @@ function salvaCspCorrente() {
   var res = getResults(tab);
   if (!res) { orosAlert('Inserisci i dati prima di salvare.'); return; }
   storiaAdd('csp', tab.data, res, '');
-  // Flash feedback
-  var btn = document.querySelector('#panelsContainer button[onclick="salvaCspCorrente()"]');
-  if (btn) {
-    var orig = btn.innerHTML;
-    btn.innerHTML = '✓ Salvato!';
-    btn.style.color = 'rgba(38,166,154,0.85)';
-    btn.style.borderColor = 'rgba(38,166,154,0.4)';
-    setTimeout(function(){ btn.innerHTML = orig; btn.style.color = 'rgba(38,166,154,0.5)'; btn.style.borderColor = 'rgba(38,166,154,0.2)'; }, 1500);
-  }
+  // Conferma sul pulsante
+  orosAzFlash(document.querySelector('#panelsContainer button[onclick="salvaCspCorrente()"]'));
 }
 
 // ── Called from CC page
@@ -10960,14 +11708,7 @@ function salvaCcCorrente() {
   var inputData = Object.assign({}, tab.data, divData ? { _dividendi: divData } : {});
   storiaAdd('cc', inputData, res, '');
 
-  var btn = document.querySelector('#ccPanelsContainer button[onclick="salvaCcCorrente()"]');
-  if (btn) {
-    var orig = btn.innerHTML;
-    btn.innerHTML = '✓ Salvato!';
-    btn.style.color = 'rgba(38,166,154,0.85)';
-    btn.style.borderColor = 'rgba(38,166,154,0.4)';
-    setTimeout(function(){ btn.innerHTML = orig; btn.style.color = 'rgba(38,166,154,0.5)'; btn.style.borderColor = 'rgba(38,166,154,0.2)'; }, 1500);
-  }
+  orosAzFlash(document.querySelector('#ccPanelsContainer button[onclick="salvaCcCorrente()"]'));
 }
 
 </script>
@@ -11205,10 +11946,7 @@ function botRenderPanel() {
               '<label>N° titoli<span class="tip"><span class="tip-i">i</span><span class="tip-box">Quantità di titoli. Multiplo di 1.000. Usa il punto come separatore delle migliaia (es. 40.000).</span></span></label>' +
               '<input type="text" inputmode="numeric" id="bot_qty" class="" placeholder="40.000" value="' + escapeAttr(d.qty||'') + '" oninput="botFmtThousands(this);botUpdateField(\'' + tab.id + '\',\'qty\',this.value)">' +
             '</div>' +
-            '<div class="field full" style="margin-top:4px;display:flex;gap:8px;">' +
-              '<button onclick="salvaBotCorrente()" id="botBtnSalva" style="flex:1;padding:9px 12px;background:transparent;border:1px solid rgba(38,166,154,0.2);border-radius:6px;color:rgba(38,166,154,0.5);font-family:\'Inter\',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:5px;" onmouseover="this.style.background=\'rgba(38,166,154,0.06)\';this.style.borderColor=\'rgba(38,166,154,0.4)\';this.style.color=\'rgba(38,166,154,0.85)\'" onmouseout="this.style.background=\'transparent\';this.style.borderColor=\'rgba(38,166,154,0.2)\';this.style.color=\'rgba(38,166,154,0.5)\'">💾 Salva storico</button>' +
-              '<button onclick="aggiungiBotAPortafoglio()" id="botBtnPortafoglio" style="flex:1;padding:9px 12px;background:transparent;border:1px solid rgba(122,163,255,0.2);border-radius:6px;color:rgba(122,163,255,0.5);font-family:\'Inter\',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:5px;" onmouseover="this.style.background=\'rgba(122,163,255,0.06)\';this.style.borderColor=\'rgba(122,163,255,0.4)\';this.style.color=\'rgba(122,163,255,0.85)\'" onmouseout="this.style.background=\'transparent\';this.style.borderColor=\'rgba(122,163,255,0.2)\';this.style.color=\'rgba(122,163,255,0.5)\'">📁 Portafoglio</button>' +
-            '</div>' +
+            '<div class="field full oros-az-riga">' + orosAzBtn('storia', 'salvaBotCorrente()', 'botBtnSalva') + orosAzBtn('pf', 'aggiungiBotAPortafoglio()', 'botBtnPortafoglio') + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="output-section">' +
@@ -11279,14 +12017,7 @@ function salvaBotCorrente() {
   if (!res && botVenditaStato(tab) === 'no') { orosAlert(BOT_VENDITA_MSG); return; }
   var ticker = (tab.data.ticker || '').trim();
   storiaAdd('bot', botDatiSalvati(tab, { ticker: ticker, price: tab.data.price, rimborso: String(BOT_RIMBORSO), qty: tab.data.qty, comm: String(BOT_COMM) }), res, ticker || 'BOT');
-  var btn = document.getElementById('botBtnSalva');
-  if (btn) {
-    var orig = btn.innerHTML;
-    btn.innerHTML = '✓ Salvato!';
-    btn.style.color = 'rgba(38,166,154,0.9)';
-    btn.style.borderColor = 'rgba(38,166,154,0.5)';
-    setTimeout(function() { btn.innerHTML = orig; btn.style.color = 'rgba(38,166,154,0.5)'; btn.style.borderColor = 'rgba(38,166,154,0.2)'; }, 1500);
-  }
+  orosAzFlash(document.getElementById('botBtnSalva'));
 }
 
 // Nel confronto BOT le righe sono le metriche e i titoli stanno in colonna:
@@ -11583,6 +12314,12 @@ document.getElementById('centroGearOverlay').addEventListener('click', function(
   if (e.target === this) this.style.display = 'none';
 });
 
+// Pulsante "Salva in storico" di Sup-Res MM, dallo stesso helper delle altre pagine
+(function () {
+  var r = document.getElementById('centroAzRiga');
+  if (r) r.innerHTML = orosAzBtn('storia', 'salvacentroCorrente()', 'centroBtnSalva');
+})();
+
 // ── Salva in storico
 function salvacentroCorrente() {
   var futCall   = centroParseNum(document.getElementById('fut_callSettle').value);
@@ -11614,18 +12351,7 @@ function salvacentroCorrente() {
   centroRenderHistory();
 
   // Feedback visivo sul bottone
-  var btn = document.getElementById('centroBtnSalva');
-  if (btn) {
-    var orig = btn.innerHTML;
-    btn.innerHTML = '✓ Salvato!';
-    btn.style.color = 'rgba(38,166,154,0.9)';
-    btn.style.borderColor = 'rgba(38,166,154,0.5)';
-    setTimeout(function() {
-      btn.innerHTML = orig;
-      btn.style.color = 'rgba(38,166,154,0.5)';
-      btn.style.borderColor = 'rgba(38,166,154,0.2)';
-    }, 1500);
-  }
+  orosAzFlash(document.getElementById('centroBtnSalva'));
 }
 
 // ── renderStoria — handles all entry types (CSP, CC, BOT, Centro)
@@ -11633,14 +12359,14 @@ function renderStoria() {
   var container = document.getElementById('storiaContainer');
   if (!container) return;
   var list = storiaLoad();
-  if (storiaFilterCur !== 'all') {
-    list = list.filter(function(e){ return e.tipo === storiaFilterCur; });
+  if (storiaFiltri.length) {
+    list = list.filter(function(e){ return storiaFiltri.indexOf(e.tipo) >= 0; });
   }
   if (list.length === 0) {
     container.innerHTML = '<div style="text-align:center;padding:60px 20px;color:var(--tv-muted);font-family:\'Inter\',sans-serif;font-size:13px;">' +
       '<div style="font-size:40px;margin-bottom:16px;">📭</div>' +
       '<div style="font-weight:600;margin-bottom:6px;">Nessuna simulazione salvata</div>' +
-      '<div style="font-size:12px;">Vai su CSP, CC o Centro del Foglio, inserisci i dati e premi 💾 Salva storico</div></div>';
+      '<div style="font-size:12px;">Vai su CSP, CC o Centro del Foglio, inserisci i dati e premi ' + orosAzIco('storia') + '</div></div>';
     return;
   }
 
@@ -14472,11 +15198,7 @@ function pfModalConfirm() {
   var btn = document.querySelector('#panelsContainer button[onclick="aggiungiCspAPortafoglio()"]') ||
             document.querySelector('#ccPanelsContainer button[onclick="aggiungiCcAPortafoglio()"]') ||
             document.getElementById('botBtnPortafoglio');
-  if (btn) {
-    var origHtml = btn.innerHTML;
-    btn.innerHTML = '✓ Aggiunto!';
-    setTimeout(function() { btn.innerHTML = origHtml; }, 1600);
-  }
+  orosAzFlash(btn, 1600);
 }
 
 // ── Chiama da CSP
@@ -14821,9 +15543,9 @@ function pfRenderChart(closedList) {
               var cumVal = item.parsed.y;
               var singVal = singles[idx];
               var cSign = cumVal >= 0 ? '+' : '−';
-              var cAbs  = Math.abs(cumVal).toFixed(2).replace('.', ',');
+              var cAbs  = fmtDec(Math.abs(cumVal), 2);
               var sSign = singVal >= 0 ? '+' : '−';
-              var sAbs  = Math.abs(singVal).toFixed(2).replace('.', ',');
+              var sAbs  = fmtDec(Math.abs(singVal), 2);
               return [
                 ' P&L: ' + sSign + '€' + sAbs,
                 ' P&L TOT: ' + cSign + '€' + cAbs
@@ -14880,13 +15602,13 @@ function pfRenderSummary(list) {
 
   var profitColor = totalProfit >= 0 ? '#26a69a' : 'var(--tv-red)';
   var profitSign  = totalProfit >= 0 ? '+' : '−';
-  var profitAbs   = Math.abs(totalProfit).toFixed(2).replace('.', ',');
+  var profitAbs   = fmtDec(Math.abs(totalProfit), 2);   // 12.345,67: punto delle migliaia, virgola dei decimali
 
   // Somma selezionati (modalità Σ)
   var sumValue = 0;
   list.forEach(function(e){ if (pfSumSelected[e.id]) sumValue += pfEntryNetProfit(e); });
   var sumSign  = sumValue >= 0 ? '+' : '−';
-  var sumAbs   = Math.abs(sumValue).toFixed(2).replace('.', ',');
+  var sumAbs   = fmtDec(Math.abs(sumValue), 2);
   var sumColor = sumValue >= 0 ? '#26a69a' : 'var(--tv-red)';
 
   function pill(label, value, color, clickFilter, isActive) {
@@ -14959,7 +15681,7 @@ function portafoglioRender(opts) {
       '<div style="text-align:center;padding:60px 20px;color:var(--tv-muted);font-family:\'Inter\',sans-serif;font-size:13px;">' +
         '<div style="font-size:40px;margin-bottom:16px;">📭</div>' +
         '<div style="font-weight:600;margin-bottom:6px;">Nessuna operazione in portafoglio</div>' +
-        '<div style="font-size:12px;">Vai su CSP, CC o BOT e premi 📁 Portafoglio per aggiungere un\'operazione</div>' +
+        '<div style="font-size:12px;">Vai su CSP, CC o BOT e premi ' + orosAzIco('pf') + ' per aggiungere un\'operazione</div>' +
       '</div>';
     return;
   }
