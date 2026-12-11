@@ -1710,54 +1710,112 @@ document.addEventListener('focusin', function(e) {
     .sidebar, #mobileBottomBar { display: none !important; }
     @page { margin: 0; size: A4; }
 
-    .pb-rpage { page-break-after: always; padding: 16mm 16mm 20mm; box-sizing: border-box; position: relative; min-height: 297mm; }
-    .pb-rpage:last-child { page-break-after: auto; }
+    /* ── report: impaginazione da private bank, A4, misure in mm ── */
+    #pbReport, #pbReport * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
+    #pbReport { font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+    .pb-rpage { page-break-after: always; break-after: page; padding: 13mm 15mm 18mm; position: relative; min-height: 297mm; background: #fff !important; }
+    .pb-rpage:last-child { page-break-after: auto; break-after: auto; }
+    #pbReport .rp-svg { display: block; overflow: visible; font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; }
 
     /* copertina */
-    .pb-rcover { background: #0e2a2f !important; color: #fff !important; padding: 0; min-height: 297mm; }
-    .pb-rcover * { color: #fff !important; }
-    .pb-rc-in { padding: 42mm 20mm 20mm; }
-    .pb-rc-logo { font-size: 13pt; font-weight: 900; letter-spacing: 7pt; color: #f0b429 !important; }
-    .pb-rc-rule { width: 22mm; height: 1.1mm; background: #f0b429; margin: 6mm 0 10mm; }
-    .pb-rc-t { font-size: 34pt; font-weight: 800; letter-spacing: -1pt; line-height: 1.05; }
-    .pb-rc-s { font-size: 11pt; opacity: .78; margin-top: 5mm; line-height: 1.6; font-weight: 300; }
-    .pb-rc-grid { display: flex; gap: 4mm; margin-top: 16mm; }
-    .pb-rc-box { flex: 1; border: .4pt solid rgba(255,255,255,.22); border-radius: 2.5mm; padding: 5mm 4mm; }
-    .pb-rc-bl { font-size: 6.8pt; letter-spacing: 1.1pt; text-transform: uppercase; opacity: .6; }
-    .pb-rc-bv { font-size: 15pt; font-weight: 800; margin-top: 1.5mm; color: #7fe3d4 !important; }
-    .pb-rc-foot { position: absolute; bottom: 18mm; left: 20mm; right: 20mm; font-size: 8pt; opacity: .55; border-top: .3pt solid rgba(255,255,255,.2); padding-top: 3mm; }
+    #pbReport .rp-cover { background: #0b1f3a !important; padding: 0; min-height: 297mm; overflow: hidden; }
+    #pbReport .rp-cover * { color: #fff !important; }
+    #pbReport .rp-cv-top { position: absolute; top: 16mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; align-items: baseline; border-bottom: .3pt solid rgba(255,255,255,.18); padding-bottom: 4mm; }
+    #pbReport .rp-cv-logo { font-size: 12pt; font-weight: 900; letter-spacing: 6pt; color: #c9a24a !important; }
+    #pbReport .rp-cv-date { font-size: 8.5pt; opacity: .7; letter-spacing: .5pt; }
+    #pbReport .rp-cv-art { position: absolute; top: 44mm; right: -14mm; opacity: .92; }
+    #pbReport .rp-cv-art .rp-svg path { stroke: #0b1f3a; stroke-width: .8; }
+    #pbReport .rp-cv-main { position: absolute; top: 74mm; left: 18mm; width: 104mm; }
+    #pbReport .rp-cv-k { font-size: 8pt; letter-spacing: 2.2pt; text-transform: uppercase; color: #c9a24a !important; font-weight: 700; }
+    #pbReport .rp-cv-t { font-size: 32pt; font-weight: 800; letter-spacing: -.8pt; line-height: 1.05; margin-top: 5mm; }
+    #pbReport .rp-cv-rule { width: 20mm; height: 1mm; background: #c9a24a !important; margin: 8mm 0 6mm; }
+    #pbReport .rp-cv-s { font-size: 10.5pt; line-height: 1.65; font-weight: 300; opacity: .85; }
+    #pbReport .rp-cv-kpi { position: absolute; top: 162mm; left: 18mm; right: 18mm; display: grid; grid-template-columns: repeat(4, 1fr); border-top: .3pt solid rgba(255,255,255,.18); border-bottom: .3pt solid rgba(255,255,255,.18); }
+    #pbReport .rp-cv-kpi div { padding: 5mm 4mm 5mm 0; }
+    #pbReport .rp-cv-kpi div + div { padding-left: 5mm; border-left: .3pt solid rgba(255,255,255,.18); }
+    #pbReport .rp-cv-kpi span { display: block; font-size: 6.5pt; letter-spacing: 1.2pt; text-transform: uppercase; opacity: .6; }
+    #pbReport .rp-cv-kpi b { display: block; font-size: 15pt; font-weight: 800; margin-top: 1.8mm; color: #e9d29a !important; }
+    #pbReport .rp-cv-idx { position: absolute; top: 200mm; left: 18mm; width: 96mm; }
+    #pbReport .rp-cv-idx-t { font-size: 6.5pt; letter-spacing: 1.6pt; text-transform: uppercase; opacity: .55; margin-bottom: 3mm; }
+    #pbReport .rp-cv-idx-r { display: flex; align-items: baseline; gap: 4mm; padding: 2.1mm 0; border-bottom: .3pt solid rgba(255,255,255,.12); font-size: 9pt; }
+    #pbReport .rp-cv-idx-r .n { color: #c9a24a !important; font-weight: 700; width: 7mm; }
+    #pbReport .rp-cv-idx-r .t { flex: 1; }
+    #pbReport .rp-cv-idx-r .p { opacity: .55; }
+    #pbReport .rp-cv-ft { position: absolute; bottom: 14mm; left: 18mm; right: 18mm; font-size: 7pt; opacity: .5; line-height: 1.5; }
 
-    /* pagine interne */
-    #pbReport .rhead { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.1pt solid #0e2a2f; padding-bottom: 3mm; margin-bottom: 7mm; }
-    #pbReport .rhead-l { font-size: 9pt; font-weight: 900; letter-spacing: 3pt; color: #0e2a2f !important; }
-    #pbReport .rhead-r { font-size: 8pt; color: #6b7280 !important; }
-    #pbReport h2 { font-size: 11.5pt; font-weight: 800; color: #0e2a2f !important; margin: 8mm 0 3mm; display: flex; align-items: center; gap: 3mm; }
-    #pbReport h2::before { content: ''; width: 2.6mm; height: 2.6mm; background: #f0b429; border-radius: .6mm; flex-shrink: 0; }
-    #pbReport h2:first-child { margin-top: 0; }
-    #pbReport p, #pbReport td, #pbReport th, #pbReport li { font-size: 9pt; line-height: 1.62; color: #14161d !important; }
-    #pbReport p { margin-bottom: 2.5mm; }
-    #pbReport table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; }
-    #pbReport th { text-align: left; font-size: 7pt; letter-spacing: .9pt; text-transform: uppercase; color: #fff !important; background: #0e2a2f !important; padding: 2.4mm 2.5mm; }
-    #pbReport th.rn, #pbReport td.rn { text-align: right; font-variant-numeric: tabular-nums; }
-    #pbReport td { padding: 2mm 2.5mm; border-bottom: .3pt solid #e8eaef; }
-    #pbReport tr:nth-child(even) td { background: #f6f8fa !important; }
-    #pbReport tr.rtot td { background: #eef3f2 !important; font-weight: 800; border-top: .8pt solid #0e2a2f; border-bottom: none; }
-    #pbReport .rkpis { display: flex; gap: 3mm; margin: 4mm 0 6mm; }
-    #pbReport .rkpi { flex: 1; border-left: 1.2mm solid #0e2a2f; background: #f6f8fa !important; border-radius: 0 2mm 2mm 0; padding: 3.5mm 4mm; }
-    #pbReport .rkpi.gold { border-left-color: #f0b429; }
-    #pbReport .rkpi.red { border-left-color: #c0453f; }
-    #pbReport .rkl { font-size: 6.8pt; letter-spacing: .9pt; text-transform: uppercase; color: #6b7280 !important; }
-    #pbReport .rkv { font-size: 15pt; font-weight: 800; color: #0e2a2f !important; margin-top: 1mm; }
-    #pbReport .rks { font-size: 7.2pt; color: #6b7280 !important; margin-top: .8mm; }
-    #pbReport .rbar { height: 3.4mm; background: #e8eaef; border-radius: .8mm; overflow: hidden; margin-top: 1.2mm; }
-    #pbReport .rbar span { display: block; height: 100%; background: #0e2a2f; }
-    #pbReport .rlegend { display: flex; align-items: center; gap: 2mm; margin-bottom: 1.7mm; font-size: 8.4pt; }
-    #pbReport .rdot { width: 3.2mm; height: 3.2mm; border-radius: .8mm; flex-shrink: 0; }
-    #pbReport .rnote { background: #fdf6e6 !important; border-left: 1.2mm solid #f0b429; border-radius: 0 2mm 2mm 0; padding: 3.5mm 4mm; margin: 4mm 0; font-size: 8.4pt; line-height: 1.6; }
-    #pbReport .rdisc { font-size: 7.6pt; line-height: 1.55; color: #6b7280 !important; }
-    #pbReport .rfoot { position: absolute; bottom: 12mm; left: 16mm; right: 16mm; display: flex; justify-content: space-between; font-size: 7.2pt; color: #9aa0ab !important; border-top: .3pt solid #e8eaef; padding-top: 2.5mm; }
-    #pbReport .rstack { display: flex; height: 7mm; border-radius: 1mm; overflow: hidden; margin: 2mm 0 4mm; }
-    #pbReport .rstack span { display: block; height: 100%; }
+    /* intestazione, sezione, piede */
+    #pbReport .rp-hd { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2.6mm; border-bottom: .3pt solid #d5dbe5; margin-bottom: 7mm; }
+    #pbReport .rp-hd-l { font-size: 8.5pt; font-weight: 900; letter-spacing: 3.2pt; color: #0b1f3a !important; }
+    #pbReport .rp-hd-l span { font-weight: 500; letter-spacing: .6pt; color: #6b7280 !important; margin-left: 2.5mm; font-size: 7.5pt; }
+    #pbReport .rp-hd-r { font-size: 7.5pt; color: #6b7280 !important; }
+    #pbReport .rp-sec { display: flex; align-items: flex-start; gap: 4mm; margin-bottom: 6mm; }
+    #pbReport .rp-sec-n { font-size: 24pt; font-weight: 300; line-height: .95; color: #c9a24a !important; letter-spacing: -.5pt; }
+    #pbReport .rp-sec-t { font-size: 17pt; font-weight: 800; color: #0b1f3a !important; letter-spacing: -.3pt; line-height: 1.1; }
+    #pbReport .rp-sec-s { font-size: 8.5pt; color: #6b7280 !important; margin-top: 1.2mm; }
+    #pbReport .rp-ft { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; display: flex; justify-content: space-between; font-size: 6.8pt; color: #9aa3b0 !important; border-top: .3pt solid #e3e7ee; padding-top: 2.4mm; }
+
+    /* indicatori, schede, legende */
+    #pbReport .rp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-bottom: 5mm; }
+    #pbReport .rp-kpi { background: #f4f6fa !important; border-top: 1mm solid #0b1f3a; border-radius: 0 0 1.6mm 1.6mm; padding: 3.4mm 3.6mm 3.6mm; }
+    #pbReport .rp-kl { font-size: 6.2pt; letter-spacing: .8pt; text-transform: uppercase; color: #6b7280 !important; line-height: 1.3; }
+    #pbReport .rp-kv { font-size: 15pt; font-weight: 800; color: #0b1f3a !important; margin-top: 1.6mm; letter-spacing: -.3pt; }
+    #pbReport .rp-kv.sm { font-size: 10.5pt; margin-top: 2.6mm; letter-spacing: .2pt; }
+    #pbReport .rp-ks { font-size: 7pt; color: #6b7280 !important; margin-top: 1mm; }
+    #pbReport .rp-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-bottom: 5mm; }
+    #pbReport .rp-card { border: .3pt solid #dfe4ec; border-radius: 2mm; padding: 4mm 4mm 3.6mm; margin-bottom: 5mm; break-inside: avoid; }
+    #pbReport .rp-g2 .rp-card { margin-bottom: 0; }
+    #pbReport .rp-h3 { font-size: 7pt; font-weight: 800; letter-spacing: 1.1pt; text-transform: uppercase; color: #0b1f3a !important; margin-bottom: 3.4mm; display: flex; align-items: center; gap: 2mm; }
+    #pbReport .rp-h3::before { content: ''; width: 1mm; height: 3mm; background: #c9a24a !important; border-radius: .3mm; }
+    #pbReport .rp-donut-row { display: flex; align-items: center; gap: 5mm; }
+    #pbReport .rp-donut-c { display: flex; justify-content: center; margin: 1mm 0 4mm; }
+    #pbReport .rp-lgs { flex: 1; }
+    #pbReport .rp-lgs.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4mm; margin-top: 3mm; }
+    #pbReport .rp-lg { display: flex; align-items: center; gap: 2mm; padding: 1.15mm 0; border-bottom: .3pt solid #eef1f5; font-size: 7.6pt; color: #1b2433 !important; }
+    #pbReport .rp-lg-n { flex: 1; }
+    #pbReport .rp-lg-v { font-weight: 800; color: #0b1f3a !important; font-variant-numeric: tabular-nums; }
+    #pbReport .rp-lg-e { width: 17mm; text-align: right; color: #6b7280 !important; font-variant-numeric: tabular-nums; }
+    #pbReport .rp-dot { display: inline-block; width: 2.6mm; height: 2.6mm; border-radius: .7mm; flex-shrink: 0; }
+    #pbReport .rp-mini-lg { display: flex; flex-wrap: wrap; gap: 1.4mm 4mm; margin-top: 2mm; font-size: 6.6pt; color: #6b7280 !important; }
+    #pbReport .rp-mini-lg i { display: inline-block; width: 2.4mm; height: 2.4mm; border-radius: .5mm; margin-right: 1.2mm; vertical-align: -.3mm; }
+    #pbReport .rp-call { background: #f3f6fb !important; border-left: 1mm solid #c9a24a; border-radius: 0 2mm 2mm 0; padding: 4mm 5mm; }
+    #pbReport .rp-call-t { font-size: 7pt; font-weight: 800; letter-spacing: 1.1pt; text-transform: uppercase; color: #0b1f3a !important; margin-bottom: 2mm; }
+    #pbReport .rp-call ul { margin: 0; padding-left: 4mm; }
+    #pbReport .rp-call li { font-size: 8.4pt; line-height: 1.6; color: #1b2433 !important; margin-bottom: 1mm; }
+
+    /* tabella */
+    #pbReport table.rp-t { width: 100%; border-collapse: collapse; }
+    #pbReport .rp-t th { text-align: left; font-size: 6.2pt; font-weight: 700; letter-spacing: .9pt; text-transform: uppercase; color: #6b7280 !important; padding: 0 2mm 2mm; border-bottom: .8pt solid #0b1f3a; }
+    #pbReport .rp-t td { font-size: 8.2pt; color: #1b2433 !important; padding: 2.2mm 2mm; border-bottom: .3pt solid #e7ebf1; vertical-align: middle; }
+    #pbReport .rp-t .rn { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #pbReport .rp-t .rp-mut { color: #6b7280 !important; font-size: 7.4pt; }
+    #pbReport .rp-t tr.rp-tot td { font-weight: 800; color: #0b1f3a !important; border-top: .8pt solid #0b1f3a; border-bottom: none; }
+    /* tabella strumenti: compatta, i nomi lunghi vanno su due righe senza spingere il piede alla pagina dopo */
+    #pbReport .rp-t-all td { font-size: 7.6pt; line-height: 1.28; padding: 1.5mm 1.6mm; }
+    #pbReport .rp-t-all th { padding: 0 1.6mm 1.8mm; }
+    #pbReport .rp-t-all .rp-mut { font-size: 7pt; white-space: nowrap; }
+    #pbReport .rp-ing { display: flex; align-items: center; gap: 4mm; }
+    #pbReport .rp-t-all.rp-dense td { font-size: 7.1pt; line-height: 1.2; padding: 1mm 1.6mm; }
+    #pbReport .rp-wcell { display: flex; align-items: center; justify-content: flex-end; gap: 2mm; }
+    #pbReport .rp-wcell b { width: 10mm; text-align: right; }
+    #pbReport .rp-wbar { width: 14mm; height: 2.2mm; background: #eef1f5 !important; border-radius: 1.1mm; overflow: hidden; }
+    #pbReport .rp-wbar span { display: block; height: 100%; border-radius: 1.1mm; }
+    #pbReport .rp-stack { display: flex; height: 6mm; border-radius: 1.2mm; overflow: hidden; }
+    #pbReport .rp-stack span { display: block; height: 100%; border-right: .4pt solid #fff; }
+    #pbReport .rp-note, #pbReport .rp-fn { font-size: 7.2pt; line-height: 1.55; color: #6b7280 !important; }
+    #pbReport .rp-note { margin-top: 1mm; }
+    #pbReport .rp-fn { margin-top: 2mm; }
+    #pbReport .rp-empty { font-size: 8pt; color: #6b7280 !important; padding: 6mm 0; line-height: 1.6; }
+
+    /* rischio e scenario */
+    #pbReport .rp-kv3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 3mm; border-top: .3pt solid #eef1f5; padding-top: 3mm; }
+    #pbReport .rp-kv3 span { display: block; font-size: 6.2pt; letter-spacing: .8pt; text-transform: uppercase; color: #6b7280 !important; }
+    #pbReport .rp-kv3 b { display: block; font-size: 11pt; font-weight: 800; color: #0b1f3a !important; margin-top: 1mm; }
+    #pbReport .rp-macro { display: flex; gap: 6mm; align-items: flex-start; }
+    #pbReport .rp-macro-r { flex: 1; }
+    #pbReport .rp-q { display: inline-block; padding: 1.2mm 3mm; border-radius: 1mm; font-size: 7.5pt; font-weight: 800; letter-spacing: 1pt; color: #fff !important; }
+    #pbReport .rp-macro-d { font-size: 7.8pt; line-height: 1.55; color: #1b2433 !important; margin-top: 2.5mm; }
+    #pbReport .rp-macro-m { font-size: 7pt; line-height: 1.6; color: #6b7280 !important; margin-top: 2.5mm; }
+
   }
 
   @media (max-width: 820px) {
@@ -2047,7 +2105,7 @@ body.has-sidebar #pageMeteo {
   padding: 0 24px;
 }
 @media (max-width: 768px) {
-  #pfSummaryRow { position: static; margin: 0; padding: 0; }
+  #pfSummaryRow { position: relative; margin: 0; padding: 0; }  /* ancora del riquadro P&L */
 }
 
 /* ── MOBILE OROS FIXED TOP-LEFT ── */
@@ -3847,7 +3905,7 @@ input[type="date"]::-webkit-date-and-time-value {
 
     <!-- Logo -->
     <div style="text-align:center;margin-bottom:40px;">
-      <div style="font-size:clamp(56px,10vw,80px);font-weight:900;letter-spacing:12px;line-height:1;
+      <div id="loginLogo" style="font-size:clamp(56px,10vw,80px);font-weight:900;letter-spacing:12px;line-height:1;
                   background:linear-gradient(135deg,#f0b429 0%,#ffd700 40%,#f0b429 60%,#c8860a 100%);
                   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
                   filter:drop-shadow(0 0 30px rgba(240,180,41,0.3));
@@ -4228,7 +4286,17 @@ input[type="date"]::-webkit-date-and-time-value {
   </div>
 
   <!-- Summary boxes -->
-  <div id="pfSummaryRow"></div>
+  <div id="pfSummaryRow"><div id="pfSumPills"></div>
+    <div id="pfRendBox" style="display:none;position:absolute;z-index:20;width:236px;max-width:100%;box-sizing:border-box;padding:6px;background:var(--tv-bg);border:1px solid rgba(120,123,134,0.22);border-radius:0 0 10px 10px;font-family:'Inter',sans-serif;">
+      <label for="pfRendCap" style="display:block;cursor:text;border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Capitale investito</span><input type="text" id="pfRendCap" inputmode="decimal" autocomplete="off" placeholder="—" oninput="orosStrikeFmt(this, event); pfRendCalc()" onchange="pfRendSalva()" style="display:block;width:100%;box-sizing:border-box;margin-top:1px;padding:0;background:transparent;border:0;outline:none;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;opacity:.85;"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">P&amp;L netto</span><span data-pf-rend="netto" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
+        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Rend. netto</span><span data-pf-rend="rend" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
+        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">P&amp;L lordo</span><span data-pf-rend="lordo" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
+        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Rend. lordo</span><span data-pf-rend="rendL" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Profit chart -->
   <div id="pfChartWrap" style="display:none;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:8px;padding:20px 24px;margin-bottom:24px;">
@@ -6615,7 +6683,8 @@ function orosCfgOggetto() {
     botRimborso:  (typeof BOT_RIMBORSO !== 'undefined' ? BOT_RIMBORSO : null),
     botComm:      (typeof BOT_COMM !== 'undefined' ? BOT_COMM : null),
     pfCg:         (typeof PF_CG   !== 'undefined' ? PF_CG   : null),
-    pfComm:       (typeof PF_COMM !== 'undefined' ? PF_COMM : null)
+    pfComm:       (typeof PF_COMM !== 'undefined' ? PF_COMM : null),
+    pfCapitale:   (typeof PF_CAPITALE !== 'undefined' ? PF_CAPITALE : null)
   };
 }
 
@@ -6670,6 +6739,8 @@ function orosCfgLoad() {
   if (typeof BOT_COMM     !== 'undefined' && ok(c.botComm, 0, 10000))       BOT_COMM     = c.botComm;
   if (typeof PF_CG   !== 'undefined' && ok(c.pfCg, 0, 1))       PF_CG   = c.pfCg;
   if (typeof PF_COMM !== 'undefined' && ok(c.pfComm, 0, 10000)) PF_COMM = c.pfComm;
+  // Campo assente (versione precedente): il capitale resta com'e'. Null: cancellato.
+  if (typeof PF_CAPITALE !== 'undefined' && 'pfCapitale' in c) PF_CAPITALE = ok(c.pfCapitale, 0.01, 1e12) ? c.pfCapitale : null;
 
   // La scadenza salvata vale finche' non e' passata; poi si torna
   // automaticamente al terzo venerdi' utile, cosi' il calcolo non resta rotto.
@@ -6730,7 +6801,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '61';
+var OROS_BUILD = '71';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -9650,6 +9721,7 @@ function ccDividendiCorrenti(tab) {
 // scia di fuoco, looping, slalom, curve ampie, convogli, dischi volanti,
 // comete, stazioni orbitali e pianeti che entrano in scena.
 // Le navicelle ferme si scostano dal puntatore; un tocco manda un'onda.
+// Quando ogni tipo di evento ha fatto il suo giro arriva il finale: vedi FINALE.
 (function () {
   function initSpace() {
     var canvas = document.getElementById('spaceCanvas');
@@ -9732,11 +9804,15 @@ function ccDividendiCorrenti(tab) {
     window.addEventListener('resize', resize);
 
     // ── Stelle: stesso colore e stesso scintillio, in tre profondità
-    var stelle = [];
-    for (var i = 0; i < 280; i++) {
-      stelle.push({ x: R(), y: R(), r: R() * 1.5 + 0.2, a: R(), per: rnd(5, 10), ph: R(),
-                    z: R(), oro: R() < 0.06, croce: R() < 0.05 });
+    var stelle = [], i;
+    function nuoveStelle() {
+      stelle = [];
+      for (i = 0; i < 280; i++) {
+        stelle.push({ x: R(), y: R(), r: R() * 1.5 + 0.2, a: R(), per: rnd(5, 10), ph: R(),
+                      z: R(), oro: R() < 0.06, croce: R() < 0.05 });
+      }
     }
+    nuoveStelle();
 
     // ── Scenari
     var COLORI = ['#4fc3f7', '#ce93d8', '#80cbc4', '#ffcc02', '#f48fb1', '#9fa8da', '#ffab91'];
@@ -9759,17 +9835,10 @@ function ccDividendiCorrenti(tab) {
     // Navi da lavoro e asteroidi: un peso per scenario, come per gli altri eventi
     var PESI_NUOVI = { quiete: [2, 1], flotta: [3, 1], pianeti: [2, 2], comete: [2, 1], avamposto: [3, 2] };
     SCENARI.forEach(function (s) { var w = PESI_NUOVI[s.nome] || [2, 1]; s.peso.lavoro = w[0]; s.peso.asteroide = w[1]; });
-    var scen = pick(SCENARI);
+    var scen, angoliLiberi, navi, pianeti, stazioniFisse;
+    // Tipi di evento possibili nello scenario e quelli gia' passati: a giro completo, il finale
+    var eleggibili = [], visti = {};
     function mescola(a) { a = a.slice(); for (var j = a.length - 1; j > 0; j--) { var q = Math.floor(R() * (j + 1)), t = a[j]; a[j] = a[q]; a[q] = t; } return a; }
-    var angoliLiberi = mescola(ANGOLI);
-
-    // Navicelle che galleggiano
-    var posti = mescola(POSTI), navi = [];
-    for (i = 0; i < scen.navi; i++) {
-      navi.push({ bx: posti[i][0], by: posti[i][1], k: rnd(0.5, 1.15), col: colori(pick(COLORI)),
-                  sp: rnd(0.6, 1.2) * (calmo ? 0.4 : 1), ph: R() * TAU, amp: rnd(18, 46), giro: R() < 0.5 ? -1 : 1,
-                  z: rnd(0.5, 1), ox: 0, oy: 0, vx: 0, vy: 0, spinta: 0, sx: 0, sy: 0, ang: 0 });
-    }
 
     // Pianeti di scena: compaiono piano nei primi secondi
     function nuovoPianeta(posto) {
@@ -9786,18 +9855,37 @@ function ccDividendiCorrenti(tab) {
       }
       return p;
     }
-    var pianeti = [];
-    for (i = 0; i < scen.pianeti; i++) {
-      var pp = nuovoPianeta(angoliLiberi.shift());
-      pp.nasce = rnd(0.5, 3.5);
-      pianeti.push(pp);
+    // Una scena nuova: all'apertura e a ogni rinascita dell'universo.
+    // t0 e' il momento da cui pianeti e stazioni cominciano ad apparire.
+    function nuovaScena(t0) {
+      scen = pick(SCENARI);
+      angoliLiberi = mescola(ANGOLI);
+      // Navicelle che galleggiano
+      var posti = mescola(POSTI);
+      navi = [];
+      for (i = 0; i < scen.navi; i++) {
+        navi.push({ bx: posti[i][0], by: posti[i][1], k: rnd(0.5, 1.15), col: colori(pick(COLORI)),
+                    sp: rnd(0.6, 1.2) * (calmo ? 0.4 : 1), ph: R() * TAU, amp: rnd(18, 46), giro: R() < 0.5 ? -1 : 1,
+                    z: rnd(0.5, 1), ox: 0, oy: 0, vx: 0, vy: 0, spinta: 0, sx: 0, sy: 0, ang: 0 });
+      }
+      pianeti = [];
+      for (i = 0; i < scen.pianeti; i++) {
+        var pp = nuovoPianeta(angoliLiberi.shift());
+        pp.nasce = t0 + rnd(0.5, 3.5);
+        pianeti.push(pp);
+      }
+      stazioniFisse = [];
+      if (scen.stazione) {
+        var sa = angoliLiberi.shift();
+        stazioniFisse.push({ fx: sa[0] < 0.5 ? 0.13 : 0.87, fy: sa[1] < 0.5 ? 0.17 : 0.83, k: rnd(0.75, 1), rot: 0,
+                             tilt: rnd(-0.3, 0.3), ph: R() * TAU, nasce: t0 + rnd(1, 3), mod: pick(['modulare', 'anello', 'fuso']) });
+      }
+      eleggibili = Object.keys(scen.peso).filter(function (k) {
+        return scen.peso[k] > 0 && !(k === 'pianeta' && pianeti.length >= 2);
+      });
+      visti = {};
     }
-    var stazioniFisse = [];
-    if (scen.stazione) {
-      var sa = angoliLiberi.shift();
-      stazioniFisse.push({ fx: sa[0] < 0.5 ? 0.13 : 0.87, fy: sa[1] < 0.5 ? 0.17 : 0.83, k: rnd(0.75, 1), rot: 0,
-                           tilt: rnd(-0.3, 0.3), ph: R() * TAU, nasce: rnd(1, 3), mod: pick(['modulare', 'anello', 'fuso']) });
-    }
+    nuovaScena(0);
 
     // ── Puntatore
     var P = { x: -9999, y: -9999, on: false }, par = { x: 0, y: 0 };
@@ -9806,7 +9894,7 @@ function ccDividendiCorrenti(tab) {
     function visibile() { return !!_pageHome && _pageHome.style.display !== 'none'; }
     function puntatore(x, y) {
       P.on = true; P.x = x; P.y = y;
-      if (calmo || !visibile()) return;
+      if (calmo || FIN || !visibile()) return;
       if (Math.abs(x - ultimaPolvere.x) + Math.abs(y - ultimaPolvere.y) > 14 && polvere.length < 40) {
         ultimaPolvere.x = x; ultimaPolvere.y = y;
         polvere.push({ x: x, y: y, vx: rnd(-14, 14), vy: rnd(-20, 4), t: 0, dur: rnd(0.7, 1.1), r: rnd(1, 2.2), oro: R() < 0.3 });
@@ -9895,6 +9983,7 @@ function ccDividendiCorrenti(tab) {
       recenti.push(tipo);
       if (recenti.length > 2) recenti.shift();
       contatori[tipo] = (contatori[tipo] || 0) + 1;
+      visti[tipo] = 1;
       var e = { tipo: tipo, t: 0 };
       if (PERCORSI[tipo] || tipo === 'convoglio') {
         var p = PERCORSI[tipo === 'convoglio' ? 'passaggio' : tipo]();
@@ -10887,6 +10976,1706 @@ function ccDividendiCorrenti(tab) {
       c.beginPath(); c.arc(x, y, r * 0.6, 0, TAU); c.fill();
     }
 
+    // ══ FINALE: supernova, buco nero e nuovo universo ══════════════════════
+    // Quando ogni tipo di evento dello scenario e' passato almeno una volta ed
+    // e' uscito di scena comincia il finale. Da dietro la scritta OROS si
+    // accende una stella che diventa supernova e cresce, poi crolla in un buco
+    // nero; tutto prende a girargli attorno e ci cade dentro: stelle,
+    // pianeti, stazioni, navicelle, poi le scritte e i riquadri della pagina,
+    // per ultima OROS, una lettera alla volta. Buio. Un seme di luce,
+    // un'esplosione di colori, e l'universo rinasce con un nuovo scenario.
+    // Il vortice cambia solo dove e come si disegnano le cose: sotto, la scena
+    // continua a vivere come sempre. Per questo un tocco, un tasto o la
+    // rotella lo interrompono senza danni: tutto torna al suo posto in meno di
+    // un secondo e il giro ricomincia da capo.
+    // Le scritte cadono disegnate sulla tela, identiche a quelle della pagina,
+    // che intanto resta intatta e nascosta. Il lavoro pesante (lettere, trame,
+    // polvere di stelle) si fa nei primi secondi, un pezzetto per fotogramma,
+    // quando sullo schermo c'e' solo un punto d'oro: dopo, il film non si
+    // ferma mai a preparare qualcosa.
+    var FT = {
+      guscio: 7,        // la stella diventa supernova e il guscio cresce
+      apice: 21,
+      crollo: 23.5,     // il nucleo crolla su se stesso
+      ombra: 25.5,      // nasce il buco nero
+      vortice: 33,      // girano le stelle, poi pianeti, stazioni e navicelle
+      cadonoStelle: 44, cadonoPianeti: 52, cadonoStazioni: 56, cadonoNavi: 58,
+      tremaPagina: 64,  // scritte e riquadri prendono vita
+      tremaOros: 75, primaLettera: 78, passoLettere: 1.8,
+      sazio: 88.5, implode: 90.5, spento: 93.5,
+      seme: 96.5, inspira: 103.5, bang: 104.1,
+      tornaOros: 106.3, tornaPagina: 109.5, fine: 114.5
+    };
+    var FIN = null, finPuo = false, finPuoT = -1;
+    var VX = { x: 0, y: 0, a: 1, sc: 1, st: 1, dir: 0, u: 0, r: 0, phi: 0, fl: 1, om: 0 };
+    var PX = { x: 0, y: 0, th: 0 };
+    var FETTE = 24;                         // strisce in cui si stira una lettera di OROS
+    var POLVERE_N = 6000, POLVERE_S = 1024; // stelline della trama e suo lato
+    // Bande del disco di accrescimento, dal bordo interno a quello esterno
+    var DISCO = [[0, 'rgba(255,252,238,1)'], [0.09, 'rgba(255,241,196,1)'], [0.17, 'rgba(255,214,112,0.98)'],
+                 [0.31, 'rgba(255,168,72,0.95)'], [0.47, 'rgba(255,116,92,0.9)'], [0.64, 'rgba(214,98,204,0.72)'],
+                 [0.82, 'rgba(128,92,255,0.22)'], [1, 'rgba(96,80,255,0)']];
+    var TINTE_BANG = ['#ffffff', '#fff3b0', '#ffd166', '#ffb347', '#ff8fab', '#ff5d8f', '#c77dff', '#9d4edd',
+                      '#7df9ff', '#80ffdb', '#a0c4ff', '#ffffff'];
+    var TINTE_NUBI = ['#9d4edd', '#5e60ce', '#ff5d8f', '#48bfe3', '#c77dff', '#ff8fab', '#64dfdf', '#7b2cbf'];
+    var TINTE_SEME = ['#c77dff', '#7df9ff', '#ff8fab', '#fff3b0'];
+    var TINTE_FILI = ['#ff9ec7', '#f48fb1', '#ce93d8', '#ffb38a', '#80cbc4', '#b39ddb', '#ff7eb6', '#ffd1e3'];
+    var TINTE_POLVERE = ['#ffffff', '#ffffff', '#dfe8ff', '#fff2c8', '#ffd1e8', '#c8f4ff', '#e6d8ff'];
+    function fuori3(u) { u = clamp(u, 0, 1); return 1 - (1 - u) * (1 - u) * (1 - u); }
+    function rimbalzo(u) { u = clamp(u, 0, 1) - 1; return 1 + 2.45 * u * u * u + 1.45 * u * u; }
+    // Da un angolo all'altro per la via piu' corta
+    function verso(a, b, f) { return a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * f; }
+    function mescolaTinte(a, b, f) {
+      var p = rgbDi(a), q = rgbDi(b);
+      return [Math.round(p[0] + (q[0] - p[0]) * f), Math.round(p[1] + (q[1] - p[1]) * f), Math.round(p[2] + (q[2] - p[2]) * f)];
+    }
+    function rgbaV(v, a) { return 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',' + a + ')'; }
+    // Punto del piano del disco (raggio r, angolo phi, schiacciamento fl) sullo schermo
+    function sulDisco(r, phi, fl) {
+      var ex = r * Math.cos(phi), ey = r * Math.sin(phi) * fl;
+      PX.x = FIN.cx + ex * FIN.ca - ey * FIN.sa; PX.y = FIN.cy + ex * FIN.sa + ey * FIN.ca;
+    }
+
+    // ── Quando partire
+    function giroCompleto() {
+      if (!eleggibili.length) return false;
+      for (var j = 0; j < eleggibili.length; j++) if (!visti[eleggibili[j]]) return false;
+      return true;
+    }
+    function vede(el) {
+      if (!el || !el.getBoundingClientRect) return false;
+      var r = el.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0) || r.bottom < 0 || r.right < 0 || r.top > H || r.left > W) return false;
+      for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
+        var cs = getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false;
+      }
+      return true;
+    }
+    function finaleLogo() {
+      var ls = document.getElementById('loginScreen'), ah = document.getElementById('appHome'), t, b;
+      if (ls && ls.style.display !== 'none') {
+        t = document.getElementById('loginLogo');
+        return t ? { schermo: 'login', testo: t, scatola: t } : null;
+      }
+      if (ah && ah.style.display !== 'none') {
+        t = document.getElementById('homeLogoTxt'); b = document.getElementById('homeLogo');
+        return (t && b) ? { schermo: 'home', testo: t, scatola: b } : null;
+      }
+      return null;
+    }
+    // Mai mentre si scrivono le credenziali o con una finestra aperta sopra
+    function finalePuo() {
+      if (calmo || !visibile() || document.visibilityState === 'hidden') return false;
+      var lg = finaleLogo();
+      if (!lg || !vede(lg.testo)) return false;
+      var u = document.getElementById('loginUser'), p = document.getElementById('loginPsw');
+      if (lg.schermo === 'login' && ((u && u.value) || (p && p.value))) return false;
+      var ov = document.querySelectorAll('[id$="Overlay"]');
+      for (var j = 0; j < ov.length; j++) if (ov[j].style.display && ov[j].style.display !== 'none') return false;
+      return true;
+    }
+    function finaleInAttesa() {
+      if (!giroCompleto()) return false;
+      if (finPuoT < 0 || T - finPuoT >= 1) { finPuo = finalePuo(); finPuoT = T; }
+      return finPuo;
+    }
+
+    // ── Stili salvati e rimessi tali e quali
+    var PROPRIETA = ['transform', 'opacity', 'transition', 'visibility', 'will-change'];
+    function salvaStile(el) {
+      var s = { el: el };
+      PROPRIETA.forEach(function (p) { s[p] = [el.style.getPropertyValue(p), el.style.getPropertyPriority(p)]; });
+      return s;
+    }
+    function rimettiStile(s) {
+      PROPRIETA.forEach(function (p) {
+        if (s[p][0]) s.el.style.setProperty(p, s[p][0], s[p][1]); else s.el.style.removeProperty(p);
+      });
+    }
+    // OROS e ASSET MANAGEMENT spariscono di colpo: sotto ci sono gia' le loro copie identiche
+    function cela(el) {
+      var s = salvaStile(el);
+      el.style.setProperty('transition', 'none', 'important');
+      el.style.setProperty('visibility', 'hidden', 'important');
+      return s;
+    }
+    // Le scritte piccole sfumano piano sopra le loro copie: nessun cambio di nitidezza si vede
+    function sfuma(el) {
+      var s = salvaStile(el);
+      el.style.setProperty('transition', 'opacity 0.6s linear', 'important');
+      el.style.setProperty('opacity', '0', 'important');
+      return s;
+    }
+
+    // ── Lettere disegnate sulla tela, identiche a quelle della pagina: stessa
+    // posizione al pixel, stesso carattere e colore; per l'oro stessa sfumatura
+    // e lo stesso bagliore, calcolato a mezza risoluzione (a occhio identico)
+    function ombraDi(filtro) {
+      var m = /drop-shadow\((rgba?\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/.exec(filtro || '');
+      return m ? { col: m[1], blur: parseFloat(m[4]) } : { col: 'rgba(240,180,41,0.3)', blur: 30 };
+    }
+    function oroDi(scatola, luce) {
+      var rb = scatola.getBoundingClientRect(), ang = 135 * Math.PI / 180, gx = Math.sin(ang), gy = -Math.cos(ang);
+      var gl = Math.abs(rb.width * gx) + Math.abs(rb.height * gy), mx = rb.left + rb.width / 2, my = rb.top + rb.height / 2;
+      var om = ombraDi(getComputedStyle(luce).filter);
+      return { x0: mx - gx * gl / 2, y0: my - gy * gl / 2, x1: mx + gx * gl / 2, y1: my + gy * gl / 2,
+               col: om.col, blur: om.blur, pad: Math.ceil(om.blur * 1.6) + 2 };
+    }
+    function cursore(el, oro, tipo) {
+      var nodi = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), tn;
+      while ((tn = w.nextNode())) if (/\S/.test(tn.nodeValue)) nodi.push(tn);
+      return { oro: oro, tipo: tipo, nodi: nodi, n: 0, i: 0, st: null, rng: document.createRange(), out: [] };
+    }
+    // Prepara al piu' 'quante' lettere; vero quando il testo e' finito
+    function avanza(cu, quante) {
+      while (cu.n < cu.nodi.length && quante > 0) {
+        var tn = cu.nodi[cu.n], txt = tn.nodeValue;
+        if (cu.i >= txt.length) { cu.n++; cu.i = 0; cu.st = null; continue; }
+        if (!cu.st) {
+          var cs = getComputedStyle(tn.parentElement);
+          cu.st = { font: cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily,
+                    ls: parseFloat(cs.letterSpacing) || 0, maiusc: cs.textTransform === 'uppercase', col: cs.color };
+        }
+        var c0 = txt.charCodeAt(cu.i), lun = (c0 >= 0xD800 && c0 <= 0xDBFF) ? 2 : 1, ch = txt.substr(cu.i, lun);
+        cu.i += lun;
+        if (/\s/.test(ch)) continue;
+        cu.rng.setStart(tn, cu.i - lun); cu.rng.setEnd(tn, cu.i);
+        var r = cu.rng.getBoundingClientRect();
+        if (!(r.width > 0 && r.height > 0)) continue;
+        var l = lettera(cu.st.maiusc ? ch.toUpperCase() : ch, r, cu.st, cu.oro);
+        if (l) { l.tipo = cu.tipo; cu.out.push(l); }
+        quante--;
+      }
+      return cu.n >= cu.nodi.length;
+    }
+    function lettera(ch, r, st, oro) {
+      var d = DPR, ox = Math.floor((r.left - 2) * d) / d, oy = Math.floor((r.top - 2) * d) / d;
+      // allineata ai pixel dello schermo, larga un numero intero di strisce
+      var lw = Math.ceil(Math.ceil((r.right + 2 - ox) * d) / FETTE) * FETTE, lh = Math.ceil((r.bottom + 2 - oy) * d);
+      var cv = document.createElement('canvas');
+      cv.width = lw; cv.height = lh;
+      var g = cv.getContext('2d');
+      if (!g) return null;
+      g.setTransform(d, 0, 0, d, -ox * d, -oy * d);
+      g.font = st.font; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      var m = g.measureText(ch), fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+      var base = (fa > 0 && fd >= 0) ? r.top + (r.height - fa - fd) / 2 + fa : r.top + r.height * 0.8;
+      if (oro) {
+        var gr = g.createLinearGradient(oro.x0, oro.y0, oro.x1, oro.y1);
+        gr.addColorStop(0, '#f0b429'); gr.addColorStop(0.4, '#ffd700'); gr.addColorStop(0.6, '#f0b429'); gr.addColorStop(1, '#c8860a');
+        g.fillStyle = gr;
+      } else g.fillStyle = st.col;
+      g.fillText(ch, r.left, base);
+      var gl = null, gx = 0, gy = 0, gw = 0, gh = 0;
+      if (oro) {
+        // il bagliore a parte: solo l'ombra, la lettera si disegna lontano e l'ombra torna al suo posto
+        var s = 0.5, pg = oro.pad;
+        gx = r.left - pg; gy = r.top - pg; gw = r.width + pg * 2; gh = r.height + pg * 2;
+        gl = document.createElement('canvas');
+        gl.width = Math.max(1, Math.ceil(gw * d * s)); gl.height = Math.max(1, Math.ceil(gh * d * s));
+        var g2 = gl.getContext('2d');
+        if (g2) {
+          g2.setTransform(d * s, 0, 0, d * s, -gx * d * s, -gy * d * s);
+          g2.font = st.font; g2.textBaseline = 'alphabetic'; g2.fillStyle = '#000';
+          g2.shadowColor = oro.col; g2.shadowBlur = oro.blur * d * s; g2.shadowOffsetX = 10000 * d * s;
+          g2.fillText(ch, r.left - 10000, base);
+        } else gl = null;
+      }
+      var alto = m.actualBoundingBoxAscent > 0 ? m.actualBoundingBoxAscent : r.height * 0.6;
+      var x0 = r.left + (r.width - st.ls) / 2, y0 = base - alto / 2, sw = lw / d;
+      return { ch: ch, cv: cv, gl: gl, ox: ox, oy: oy, sw: sw, sh: lh / d, gx: gx, gy: gy, gw: gw, gh: gh,
+               x0: x0, y0: y0, mx: ox + sw / 2 - x0, w: Math.max(1, r.width - st.ls), h: Math.max(4, alto),
+               ph: R() * TAU, via: false, nastro: false, testa: false,
+               r0: Math.hypot(x0 - FIN.cx, y0 - FIN.cy), th0: Math.atan2(y0 - FIN.cy, x0 - FIN.cx),
+               p: { x: x0, y: y0, rot: 0, st: 1, dir: 0, sc: 1, sx: 1, sy: 1, a: 1, flip: 1, calore: 0, bag: 0, tuffo: 0, ox: 0 } };
+    }
+
+    // ── Trame preparate una volta: filamenti del guscio e polvere di stelle,
+    // un pezzo per fotogramma
+    function filiLavoro() {
+      var S = 1024, C = S / 2, R0 = S * 0.42, cv = null, g = null, fase = 0;
+      return function () {
+        var j, a, rr, x, y, s, gr, col;
+        if (!fase) {
+          cv = document.createElement('canvas');
+          cv.width = cv.height = S;
+          g = cv.getContext('2d');
+          if (!g) return true;
+          g.lineCap = 'round';
+          for (j = 0; j < 48; j++) {
+            a = j / 48 * TAU + rnd(-0.06, 0.06); rr = R0 * rnd(0.88, 1.02);
+            x = C + Math.cos(a) * rr; y = C + Math.sin(a) * rr; s = R0 * rnd(0.05, 0.1); col = pick(TINTE_FILI);
+            gr = g.createRadialGradient(x, y, 0, x, y, s);
+            gr.addColorStop(0, rgba(col, 0.28)); gr.addColorStop(1, rgba(col, 0));
+            g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill();
+          }
+        } else if (fase === 1 || fase === 2) {
+          for (j = 0; j < 75; j++) {
+            a = R() * TAU; rr = R0 * rnd(0.84, 1.05);
+            g.strokeStyle = rgba(pick(TINTE_FILI), rnd(0.35, 0.85)); g.lineWidth = rnd(0.8, 2.6);
+            g.beginPath(); g.arc(C, C, rr, a, a + rnd(0.03, 0.12)); g.stroke();
+          }
+        } else if (fase === 3 || fase === 4) {
+          // dita di gas che spingono verso l'esterno, con la punta che brilla
+          for (j = 0; j < 20; j++) {
+            a = R() * TAU; rr = R0 * rnd(0.86, 0.95);
+            var l3 = R0 * rnd(0.06, 0.16), cu = rnd(-0.08, 0.08), lw = rnd(1.2, 3.2);
+            var xe = C + Math.cos(a + cu * 1.5) * (rr + l3), ye = C + Math.sin(a + cu * 1.5) * (rr + l3);
+            g.strokeStyle = rgba(pick(TINTE_FILI), rnd(0.4, 0.8)); g.lineWidth = lw;
+            g.beginPath(); g.moveTo(C + Math.cos(a) * rr, C + Math.sin(a) * rr);
+            g.quadraticCurveTo(C + Math.cos(a + cu) * (rr + l3 * 0.6), C + Math.sin(a + cu) * (rr + l3 * 0.6), xe, ye);
+            g.stroke();
+            g.fillStyle = 'rgba(255,240,248,0.75)'; g.beginPath(); g.arc(xe, ye, lw * 0.5, 0, TAU); g.fill();
+          }
+        } else {
+          for (j = 0; j < 30; j++) {
+            a = R() * TAU; rr = R0 * rnd(0.86, 1.03); x = C + Math.cos(a) * rr; y = C + Math.sin(a) * rr; s = rnd(3, 7);
+            gr = g.createRadialGradient(x, y, 0, x, y, s);
+            gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.4, 'rgba(255,190,225,0.5)'); gr.addColorStop(1, 'rgba(255,150,200,0)');
+            g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill();
+          }
+          FIN.guscio = cv; FIN.scalda.push(cv);
+          return true;
+        }
+        fase++;
+        return false;
+      };
+    }
+    // Migliaia di stelline, poi disegnate in tre strati: entrano nel buco, poi esplodono col big bang
+    function polvereTex() {
+      var S = POLVERE_S, P = FIN.polvere, j;
+      if (!P) {
+        var cv = document.createElement('canvas');
+        cv.width = cv.height = S;
+        P = FIN.polvere = { cv: cv, g: cv.getContext('2d'), fatti: 0 };
+        if (!P.g) { P.cv = null; P.fatti = POLVERE_N; return true; }
+      }
+      var g = P.g, quanti = Math.min(500, POLVERE_N - P.fatti);
+      for (j = 0; j < quanti; j++) {
+        var rr = Math.pow(R(), 0.7) * S * 0.49, a = R() * TAU, x = S / 2 + Math.cos(a) * rr, y = S / 2 + Math.sin(a) * rr;
+        var q = R(), rad = 0.5 + q * q * q * 1.7;
+        g.globalAlpha = rnd(0.3, 1);
+        g.fillStyle = pick(TINTE_POLVERE);
+        if (q > 0.97) {
+          g.fillRect(x - rad * 2.6, y - 0.45, rad * 5.2, 0.9); g.fillRect(x - 0.45, y - rad * 2.6, 0.9, rad * 5.2);
+        } else if (rad < 0.85) g.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
+        else { g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill(); }
+      }
+      g.globalAlpha = 1;
+      P.fatti += quanti;
+      if (P.fatti < POLVERE_N) return false;
+      FIN.scalda.push(P.cv);
+      return true;
+    }
+
+    // ── Avvio
+    function finaleAvvia() {
+      var lg = finaleLogo();
+      if (!lg || FIN) return;
+      var mn = Math.min(W, H), diag = Math.hypot(W, H), cx = W / 2, cy = H / 2, tw = mn * 0.5;
+      var rg = document.createRange();
+      rg.selectNodeContents(lg.testo);
+      var rt = rg.getBoundingClientRect();
+      if (rt.width > 0) {
+        tw = Math.max(20, rt.width - (parseFloat(getComputedStyle(lg.testo).letterSpacing) || 0));
+        cx = rt.left + tw / 2; cy = rt.top + rt.height / 2;
+      }
+      var alfa = -0.12;
+      FIN = { t: 0, dt: 0, k: 1, indietro: false, rinato: false, logo: lg, cx: cx, cy: cy, tw: tw, mn: mn, diag: diag,
+              rbh: clamp(0.2 * tw, 0.05 * mn, 0.12 * mn), rs: 0, rAss: 4, q: 0.3, alfa: alfa, ca: Math.cos(alfa), sa: Math.sin(alfa),
+              verso: 1, om0: 0.16, rRif: 0.5 * mn, rGuscio: 0.5 * mn + 0.04 * Math.max(W, H),
+              pasto: 0, fameV: 1, dsc: 0, dal: 0, giroDisco: 0, getto: 0, gettoLampo: 0,
+              lavori: [], passo: 0, scalda: [], scaldate: false, pronto: false, pagina: null, lett: [], celati: [], am: null, strati: 0,
+              paginaAttiva: false, paginaRitorno: false, paginaTornata: false, paginaFine: 0, oros: false, orosTornato: false, orosFine: 0,
+              guscio: null, polvere: null, fiammate: [], onde: [], ondeSazio: 0, granelli: [],
+              battito: 0, fb: 0, fbPrima: 0, raggiSeme: [], ondeSeme: [], esp: [], nubi: [], spicchi: [], fuochi: [], lampi: [],
+              scoppio: false };
+      var j;
+      // dettagli fissi: il disco, i bracci di materia, il guscio, le linee del risucchio
+      FIN.strisce = []; for (j = 0; j < 60; j++) FIN.strisce.push({ f: Math.pow(R(), 1.4), a: R() * TAU, len: rnd(0.25, 1.0), w: rnd(0.6, 1.8), oro: R() < 0.4 });
+      FIN.grumi = []; for (j = 0; j < 44; j++) FIN.grumi.push({ f: Math.pow(R(), 1.2), a: R() * TAU, len: rnd(0.12, 0.5), w: rnd(1, 2.4), caldo: R() < 0.6 });
+      FIN.solchi = []; for (j = 0; j < 20; j++) FIN.solchi.push({ f: rnd(0.04, 0.96), w: rnd(0.006, 0.02), chiaro: R() < 0.55 });
+      FIN.scDisco = []; for (j = 0; j < 14; j++) FIN.scDisco.push({ f: R(), a: R() * TAU, ph: R() * TAU });
+      FIN.bracci = []; for (j = 0; j < 3; j++) FIN.bracci.push({ a: j / 3 * TAU + rnd(-0.3, 0.3), col: ['#ff7ab6', '#ffb36b', '#c77dff'][j], w: rnd(0.8, 1.3) });
+      FIN.raggi = []; for (j = 0; j < 8; j++) FIN.raggi.push({ a: j / 8 * TAU + rnd(-0.12, 0.12), l: rnd(0.6, 1), w: rnd(0.6, 1.3) });
+      FIN.nodi = []; for (j = 0; j < 26; j++) FIN.nodi.push({ a: R() * TAU, v: rnd(0.95, 1.2), s: rnd(1.2, 2.6), col: pick(TINTE_FILI) });
+      FIN.fronte = []; for (j = 0; j < 28; j++) FIN.fronte.push({ a: R() * TAU, ph: R() * TAU });
+      FIN.attesa = []; for (j = 0; j < 18; j++) FIN.attesa.push({ a: R() * TAU, r: rnd(0.18, 0.5), ph: R() * TAU });
+      FIN.linee = []; for (j = 0; j < 36; j++) FIN.linee.push({ a: R() * TAU, r: rnd(0.55, 1.1), d: rnd(0, 0.9) });
+      FIN.orbite = []; for (j = 0; j < 5; j++) FIN.orbite.push({ r: rnd(0.6, 1.4), v: rnd(1.4, 2.6) * (j % 2 ? 1 : -1), ph: R() * TAU, col: pick(TINTE_SEME) });
+      // Ogni oggetto ha i suoi tempi: le stelle piu' vicine al buco cadono per prime
+      var rmax = 1, ord = stelle.slice();
+      ord.forEach(function (st) { st.d0 = Math.hypot(st.x * W - cx, st.y * H - cy); if (st.d0 > rmax) rmax = st.d0; });
+      ord.sort(function (a, b) { return a.d0 - b.d0; });
+      ord.forEach(function (st, n) {
+        st.fv = { ruota: FT.vortice + rnd(0, 1.5), cade: FT.cadonoStelle + 16 * n / ord.length + rnd(0, 2.5),
+                  dur: 4.5 + 6 * st.d0 / rmax, th: 0, via: false };
+      });
+      pianeti.forEach(function (p, n) {
+        p.fv = { ruota: FT.vortice + 4 + n, cade: FT.cadonoPianeti + n * 3 + rnd(0, 1), dur: rnd(10, 12), th: 0, via: false };
+      });
+      stazioniFisse.forEach(function (st) {
+        st.fv = { ruota: FT.vortice + 6, cade: FT.cadonoStazioni, dur: 9, th: 0, via: false, giro: R() < 0.5 ? -1 : 1 };
+      });
+      navi.forEach(function (n, q) {
+        n.fv = { ruota: FT.vortice + 8 + q * 0.4, cade: FT.cadonoNavi + q * 1.5 + rnd(0, 0.8), dur: rnd(7.5, 9),
+                 th: 0, via: false, giro: R() < 0.5 ? -1 : 1 };
+      });
+      // Il lavoro pesante, un pezzo per fotogramma: prima la pagina e le lettere, poi le trame
+      FIN.lavori.push(preparaPagina);
+      FIN.lavori.push(filiLavoro(), polvereTex);
+      // Partendo da solo trova la scena vuota; avviato a mano toglie quel che resta
+      eventi.forEach(function (e) { if (e.angolo) angoliLiberi.push(e.angolo); });
+      eventi.length = 0; scintille.length = 0;
+      cadenti.length = 0;
+      polvere.length = 0;
+      finaleAscolta(true);
+    }
+
+    // ── Pagina: cosa cadra' e quando. Le scritte diventano lettere sulla tela,
+    // i riquadri (campi, pulsanti, il quadrato del menu) restano veri elementi
+    function preparaPagina() {
+      var lg = FIN.logo, P = { unita: [], testi: [], salvati: [], celatiTesti: [], cur: [] }, testi = [], blocchi = [], j, el;
+      FIN.pagina = P;
+      if (lg.schermo === 'login') {
+        el = lg.testo.nextElementSibling; if (el) testi.push(el);
+        var campi = lg.testo.parentElement && lg.testo.parentElement.nextElementSibling;
+        if (campi) for (j = 0; j < campi.children.length; j++) blocchi.push(campi.children[j]);
+      } else {
+        el = lg.scatola.previousElementSibling; if (el) testi.push(el);
+        el = lg.scatola.nextElementSibling;
+        if (el) {
+          testi.push(el);
+          var nav = el.nextElementSibling;
+          if (nav) blocchi.push(nav.querySelector('.home-nav-trigger') || nav);
+        }
+        var ah = document.getElementById('appHome');
+        if (ah) for (j = 0; j < ah.children.length; j++) if (ah.children[j].tagName === 'BUTTON') blocchi.push(ah.children[j]);
+      }
+      testi.filter(vede).forEach(function (t) { P.testi.push(t); P.cur.push(cursore(t, null, 'pagina')); });
+      blocchi.filter(vede).forEach(function (b) { P.salvati.push(salvaStile(b)); P.unita.push(unita(b)); });
+      var am = document.getElementById('homeAM');
+      if (lg.schermo === 'home' && am && vede(am)) { FIN.am = am; P.cur.push(cursore(am, oroDi(am, lg.scatola), 'am')); }
+      P.cur.push(cursore(lg.testo, oroDi(lg.scatola, lg.scatola), 'oros'));
+      var dopo = P.cur.map(function (cu) { return function () { return avanza(cu, cu.oro ? 1 : 12); }; });
+      dopo.push(tempi);
+      Array.prototype.splice.apply(FIN.lavori, [1, 0].concat(dopo));
+      return true;
+    }
+    function unita(el) {
+      var r = el.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+      return { el: el, blocco: true, x0: x0, y0: y0, t0: el.style.transform || '', r0: Math.hypot(x0 - FIN.cx, y0 - FIN.cy),
+               th0: Math.atan2(y0 - FIN.cy, x0 - FIN.cx), ph: R() * TAU, via: false, pulito: true };
+    }
+    function tempi() {
+      var P = FIN.pagina, L = [];
+      P.cur.forEach(function (cu) { L = L.concat(cu.out); });
+      FIN.lett = L;
+      // scritte e riquadri, dal piu' vicino al buco al piu' lontano
+      var pag = L.filter(function (l) { return l.tipo !== 'oros'; }).concat(P.unita), fine = 0;
+      pag.sort(function (a, b) { return a.r0 - b.r0; });
+      pag.forEach(function (q, n) {
+        var f = pag.length > 1 ? n / (pag.length - 1) : 0, b = !!q.blocco;
+        q.cade = FT.tremaPagina + 3 + 8.5 * f + rnd(0, b ? 0.6 : 1.4);
+        q.trema = q.cade - (b ? rnd(2.2, 3) : rnd(1.2, 2.2));
+        q.dur = b ? rnd(4.2, 5.4) : rnd(3.2, 4.4);
+        q.giri = rnd(0.6, 1.3); q.flip = rnd(0.6, 1.6) * (R() < 0.5 ? -1 : 1); q.spin = rnd(0.6, 1.4) * (R() < 0.5 ? -1 : 1);
+        q.ax = rnd(-1, 1); q.ay = rnd(-1, 1); q.lato = R() < 0.5 ? -1 : 1;
+        q.peso = b ? 1.5 : (q.tipo === 'am' ? 0.4 : 0.12);
+        q.torna = FT.tornaPagina + 2.6 * f + rnd(0, 0.25); q.durT = b ? 0.95 : 0.85;
+        if (q.tipo === 'pagina') fine = Math.max(fine, q.torna + q.durT);
+      });
+      FIN.paginaFine = Math.min(fine + 0.35, FT.fine - 0.7);
+      // OROS: la lettera piu' vicina al buco cade per prima; la prima, l'ultima, resta aggrappata
+      var O = L.filter(function (l) { return l.tipo === 'oros'; }), ord = O.slice(), fineO = 0;
+      ord.sort(function (a, b) { return (a.r0 - b.r0) || (b.x0 - a.x0); });
+      if (O.length > 1) { ord.splice(ord.indexOf(O[0]), 1); ord.push(O[0]); }
+      ord.forEach(function (l, n) {
+        l.trema = FT.tremaOros + rnd(0, 0.6); l.cade = FT.primaLettera + n * FT.passoLettere;
+        l.peso = 3; l.giri = 0.9 + 0.35 * (n % 2); l.dur = 3.3 + rnd(0, 0.25); l.inizio = l.cade;
+        // le esterne vanno prima in fuori (testa: il lato esterno); le due interne
+        // partono in verticale (testa: il lato verso il centro)
+        l.versoBuco = FIN.cx >= l.x0 ? 1 : -1; l.lead = -l.versoBuco; l.spread = 0.3; l.gonfia = 1; l.dentro = false;
+        if (n < 2 && n < ord.length - 1) { l.dentro = true; l.lead = l.versoBuco; l.giri = 1; }
+        if (n === ord.length - 1 && O.length > 1) {
+          // l'ultima resiste: tirata verso il buco, cede e ci scatta dentro dritta
+          l.molla = l.cade + 2.4; l.inizio = l.molla; l.dur = 2.35; l.giri = 1.4; l.spread = 0.45; l.gonfia = 0; l.lead = l.versoBuco;
+        }
+        l.fette = [];
+        for (var j = 0; j < FETTE; j++) l.fette.push({ x: 0, y: 0, px: 0, py: 0, ang: 0, ang0: 0, wn: 0, hn: 0, wd: 0, wd0: 0, hd: 0, hd0: 0, oy: 0, a: 0, cal: 0, s: 0 });
+      });
+      O.forEach(function (l, n) {
+        l.torna = FT.tornaOros + n * 0.3; l.durT = 2.1; l.spin = rnd(2, 3.4) * (n % 2 ? 1 : -1); l.lato = n % 2 ? 1 : -1;
+        fineO = Math.max(fineO, l.torna + l.durT);
+      });
+      // ASSET MANAGEMENT, in vetrina, torna in volo subito dopo OROS
+      L.filter(function (l) { return l.tipo === 'am'; }).forEach(function (l, n) {
+        l.torna = FT.tornaOros + 1 + n * 0.06; l.durT = 1.5; fineO = Math.max(fineO, l.torna + l.durT);
+      });
+      FIN.orosFine = fineO + 0.6;
+      FIN.pronto = true;
+      return true;
+    }
+    // Un solo momento in cui si tocca la pagina: le scritte sfumano, OROS e
+    // ASSET MANAGEMENT spariscono, e al loro posto restano, identiche, le
+    // lettere della tela. OROS resta ferma finche' non tocca a lei.
+    function paginaAttiva() {
+      FIN.paginaAttiva = true; FIN.oros = true;
+      FIN.pagina.celatiTesti = FIN.pagina.testi.map(sfuma);
+      if (FIN.am) FIN.celati.push(cela(FIN.am));
+      FIN.celati.push(cela(FIN.logo.scatola));
+    }
+    function paginaRiappare() {
+      FIN.pagina.testi.forEach(function (el) { el.style.setProperty('opacity', '1', 'important'); });
+    }
+
+    // ── Interruzione: un tocco, un tasto, la rotella, un cambio di misura
+    function finaleTocco() { if (FIN && !FIN.indietro) finaleInterrompi(); }
+    function finaleAscolta(on) {
+      var f = on ? 'addEventListener' : 'removeEventListener', op = on ? { capture: true, passive: true } : true;
+      window[f]('pointerdown', finaleTocco, op);
+      window[f]('touchstart', finaleTocco, op);
+      window[f]('keydown', finaleTocco, op);
+      window[f]('wheel', finaleTocco, op);
+      window[f]('resize', finaleTocco, op);
+      document[f]('focusin', finaleTocco, op);
+    }
+    function finaleInterrompi() {
+      if (!FIN || FIN.indietro) return;
+      if (!FIN.rinato && FIN.t >= FT.spento) rinasce();
+      if (FIN.paginaAttiva && !FIN.paginaTornata) paginaRiappare();
+      FIN.indietro = true;
+    }
+    function finaleChiudi() {
+      if (!FIN) return;
+      var P = FIN.pagina;
+      if (P) { P.salvati.forEach(rimettiStile); P.celatiTesti.forEach(rimettiStile); }
+      FIN.celati.forEach(rimettiStile);
+      finaleAscolta(false);
+      [stelle, pianeti, stazioniFisse, navi].forEach(function (l) { l.forEach(function (o) { o.fv = null; o.nb = null; }); });
+      // le trame si liberano subito: su iPhone la memoria delle tele conta
+      FIN.lett.forEach(function (l) { l.cv.width = l.cv.height = 0; if (l.gl) l.gl.width = l.gl.height = 0; });
+      [FIN.guscio, FIN.polvere && FIN.polvere.cv].forEach(function (cv) { if (cv) cv.width = cv.height = 0; });
+      FIN = null;
+      visti = {};
+      finPuoT = -1;
+      prossimo = calmo ? Infinity : T + rnd(2.5, 4.5);
+    }
+
+    // ── Il mondo nuovo nasce nel buio, ancora invisibile
+    function rinasce() {
+      FIN.rinato = true;
+      var t0 = T + (FT.bang - FIN.t) + 1.2;
+      nuoveStelle();
+      nuovaScena(t0);
+      eventi.length = 0; scintille.length = 0; cadenti.length = 0; recenti.length = 0;
+      stelle.forEach(function (s) { s.nb = { d: rnd(0, 0.35), dur: rnd(1.1, 3.2), luccica: R() < 0.4 }; });
+      navi.forEach(function (n) { n.nb = { d: rnd(0.3, 0.9), dur: rnd(2.4, 3.6), spin: rnd(5, 10) * (R() < 0.5 ? -1 : 1) }; });
+      prossimo = calmo ? Infinity : T + (FT.fine - FIN.t) + rnd(2.5, 4.5);
+    }
+
+    // ── Il buco mangia: cresce (senza scatti), i getti si ravvivano, sul bordo una fiammata
+    function mangia(th, peso, col) {
+      FIN.pasto += peso;
+      if (peso >= 1.5) FIN.gettoLampo = Math.min(1.5, FIN.gettoLampo + 0.25 * peso);
+      if (peso >= 3) FIN.onde.push({ t: 0, forza: 0.55 });
+      if (peso < 0.3 && R() > 0.3) return;
+      FIN.fiammate.push({ th: th, t: 0, dur: 0.55 + Math.min(1.1, peso * 0.22), s: Math.min(1, 0.22 + peso * 0.16), col: col });
+      if (FIN.fiammate.length > 36) FIN.fiammate.shift();
+    }
+
+    // ── Il vortice: dove sta, nel film, un punto che senza finale starebbe
+    // in (x, y). Gira sempre piu' svelto man mano che si avvicina, si
+    // schiaccia sul piano del disco e alla fine viene inghiottito.
+    function vortice(o, x, y, peso, col) {
+      var F = FIN.t, cx = FIN.cx, cy = FIN.cy, rA = FIN.rAss, k = FIN.k;
+      var dx = x - cx, dy = y - cy, r0 = Math.hypot(dx, dy), th0 = Math.atan2(dy, dx);
+      var u = clamp((F - o.cade) / o.dur, 0, 1), am = 1, r;
+      if (r0 > rA) r = rA + (r0 - rA) * (1 - Math.pow(u, 2.2));
+      else { r = r0; am = 1 - liscio((F - FT.ombra) / 3); }
+      var om = FIN.om0 * Math.pow(FIN.rRif / Math.max(r, rA), 1.5);
+      if (om > 3.2) om = 3.2;
+      om *= liscio((F - o.ruota) / 6) * FIN.verso;
+      o.th += om * FIN.dt;
+      var fl = 1 - (1 - FIN.q) * liscio(u * 1.3), phi = th0 + o.th - FIN.alfa;
+      var cp = Math.cos(phi), sp = Math.sin(phi), ex = r * cp, ey = r * sp * fl;
+      var mx = cx + ex * FIN.ca - ey * FIN.sa, my = cy + ex * FIN.sa + ey * FIN.ca;
+      // velocita' dalla formula, non stimata tra un fotogramma e l'altro: niente tremolii
+      var dr = (r0 > rA && u > 0 && u < 1) ? -(r0 - rA) * 2.2 * Math.pow(u, 1.2) / o.dur : 0;
+      var v0x = dr * cp - r * sp * om, v0y = (dr * sp + r * cp * om) * fl;
+      var vx = v0x * FIN.ca - v0y * FIN.sa, vy = v0x * FIN.sa + v0y * FIN.ca;
+      o.v = Math.hypot(vx, vy);
+      if (o.v > 1) o.dir = Math.atan2(vy, vx);
+      am *= 1 - liscio((u - 0.82) / 0.18);
+      if (u >= 1 && !o.via && !FIN.indietro) { o.via = true; mangia(th0 + o.th, peso, col); }
+      if (o.via) am = 0;
+      var st = 1 + clamp((o.v - 60) / 300, 0, 1.3) * (0.3 + 0.7 * u), sc = 1 - 0.85 * Math.pow(u, 1.5);
+      VX.x = x + (mx - x) * k; VX.y = y + (my - y) * k;
+      VX.a = 1 + (am - 1) * k; VX.sc = 1 + (sc - 1) * k; VX.st = 1 + (st - 1) * k; VX.dir = o.dir || 0;
+      VX.u = u; VX.r = r; VX.phi = phi; VX.fl = fl; VX.om = om;
+    }
+    // Stelle: nel vortice lasciano una scia lungo l'orbita; nella rinascita
+    // partono dal centro, si fermano al loro posto e qualcuna luccica arrivando
+    function finaleStella(c, s, x, y, base, a) {
+      var k = FIN.k, z;
+      if (FIN.rinato) {
+        var nb = s.nb;
+        if (!nb) { VX.x = x; VX.y = y; VX.a = a; return true; }
+        var tt = FIN.t - FT.bang - nb.d, u = clamp(tt / nb.dur, 0, 1), e = fuori3(u);
+        var mx = FIN.cx + (x - FIN.cx) * e, my = FIN.cy + (y - FIN.cy) * e;
+        var am = tt <= 0 ? 0 : Math.min(1, a + (1 - a) * (1 - u));
+        if (tt > 0 && u < 1 && k > 0.5) {
+          var e2 = fuori3((tt - 0.07) / nb.dur);
+          c.strokeStyle = base + (am * 0.55) + ')'; c.lineWidth = s.r * 1.3;
+          c.beginPath(); c.moveTo(FIN.cx + (x - FIN.cx) * e2, FIN.cy + (y - FIN.cy) * e2); c.lineTo(mx, my); c.stroke();
+        }
+        if (nb.luccica && tt > nb.dur && tt < nb.dur + 0.6 && k > 0.5) {
+          var tw = Math.exp(-(tt - nb.dur) * 7);
+          stellina(c, mx, my, (1.2 + s.r * 1.4) * tw, base, Math.min(1, am + 0.3) * tw);
+        }
+        VX.x = x + (mx - x) * k; VX.y = y + (my - y) * k; VX.a = a + (am - a) * k;
+        return VX.a > 0.003;
+      }
+      if (!s.fv) { VX.x = x; VX.y = y; VX.a = a; return true; }
+      vortice(s.fv, x, y, 0.25, s.oro ? '#ffe096' : '#dce6ff');
+      var av = a * VX.a;
+      if (!(av > 0.003)) return false;
+      var dl = Math.min(0.9, Math.abs(VX.om) * 0.12) * k, lung = VX.r * dl;
+      if (lung > 0.6) {
+        // la scia compare piano: nessuna stella mette la coda di colpo
+        c.strokeStyle = base + (av * 0.55 * Math.min(1, (lung - 0.6) / 4)) + ')'; c.lineWidth = s.r * 1.2;
+        c.beginPath();
+        for (z = 0; z <= 3; z++) {
+          sulDisco(VX.r, VX.phi - FIN.verso * dl * z / 3, VX.fl);
+          if (z) c.lineTo(PX.x, PX.y); else c.moveTo(PX.x, PX.y);
+        }
+        c.stroke();
+      }
+      VX.a = av;
+      return true;
+    }
+    // Oggetti grandi: rimpiccioliscono, si allungano lungo la corsa, svaniscono
+    function nelVortice(c, o, x, y, peso, col, disegno) {
+      if (!o || FIN.rinato) { disegno(c, x, y, 1, 1, 0); return; }
+      vortice(o, x, y, peso, col);
+      if (!(VX.a > 0.004)) return;
+      var u = VX.u;
+      c.save();
+      c.translate(VX.x, VX.y);
+      if (VX.st > 1.01) { c.rotate(VX.dir); c.scale(VX.st, 1 / Math.sqrt(VX.st)); c.rotate(-VX.dir); }
+      disegno(c, 0, 0, VX.sc, VX.a, u);
+      c.restore();
+    }
+    // Le navicelle puntano il muso lontano dal buco e danno tutta la spinta:
+    // non basta. Nella rinascita le scaraventa fuori l'esplosione.
+    function finaleNave(c, n) {
+      var k = FIN.k, o, d, ang;
+      if (FIN.rinato) {
+        o = n.nb;
+        if (!o) { nave(c, n.sx, n.sy, n.k, n.ang, n.col, n.spinta, n.ph); return; }
+        var tt = FIN.t - FT.bang - o.d, u = clamp(tt / o.dur, 0, 1), e = fuori3(u);
+        var al = tt <= 0 ? 0 : liscio(tt / 0.25);
+        al = 1 + (al - 1) * k;
+        if (!(al > 0.004)) return;
+        var mx = FIN.cx + (n.sx - FIN.cx) * e, my = FIN.cy + (n.sy - FIN.cy) * e;
+        c.save(); c.globalAlpha = al;
+        nave(c, n.sx + (mx - n.sx) * k, n.sy + (my - n.sy) * k, n.k * (1 + (0.35 + 0.65 * e - 1) * k),
+             n.ang + o.spin * (1 - e) * (1 - e) * k, n.col, Math.max(n.spinta, (1 - u) * k), n.ph);
+        c.restore();
+        return;
+      }
+      o = n.fv;
+      if (!o) { nave(c, n.sx, n.sy, n.k, n.ang, n.col, n.spinta, n.ph); return; }
+      vortice(o, n.sx, n.sy, 2, n.col.c);
+      if (!(VX.a > 0.004)) return;
+      var fuga = liscio((FIN.t - o.ruota) / 3);
+      d = Math.atan2(VX.x - FIN.cx, -(VX.y - FIN.cy)) - n.ang;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      ang = d * fuga + Math.sin(T * 6.5 + n.ph * 3) * 0.22 * fuga * (1 - VX.u) + Math.pow(VX.u, 3) * 14 * o.giro;
+      c.save();
+      c.globalAlpha = VX.a;
+      c.translate(VX.x, VX.y);
+      if (VX.st > 1.01) { c.rotate(VX.dir); c.scale(VX.st, 1 / Math.sqrt(VX.st)); c.rotate(-VX.dir); }
+      nave(c, 0, 0, n.k * VX.sc, n.ang + ang * k, n.col, n.spinta + (1 - n.spinta) * fuga * k, n.ph);
+      c.restore();
+    }
+
+    // ── Percorso delle scritte: si staccano, fanno un giro largo attorno al
+    // buco e ci scendono dentro a spirale
+    function percorso(r0, th0, giri, u) {
+      var rA = FIN.rAss, B = Math.max(0, rA * 1.9 - r0) + rA * 0.25;
+      var r = rA + (r0 - rA) * (1 - u) * (1 - u) + B * Math.sin(Math.PI * u) * Math.sqrt(1 - u);
+      var th = th0 + FIN.verso * giri * TAU * Math.pow(u, 1.6);
+      sulDisco(r, th - FIN.alfa, 1 - (1 - FIN.q) * Math.pow(u, 1.3));
+      PX.th = th;
+    }
+    // Direzione della corsa nel punto u, dalla formula del percorso
+    function direzione(r0, th0, giri, u) {
+      percorso(r0, th0, giri, Math.min(1, u + 0.004));
+      var x1 = PX.x, y1 = PX.y;
+      percorso(r0, th0, giri, Math.max(0, u - 0.004));
+      return Math.atan2(y1 - PX.y, x1 - PX.x);
+    }
+
+    // Spirale delle lettere di OROS. Le due interne partono in verticale, la R in
+    // su e la O in giu', cosi' non passano sopra le vicine; poi il giro largo.
+    function spirale(l, u) {
+      var rA = FIN.rAss, B = (Math.max(0, rA * 1.9 - l.r0) + rA * 0.25) * l.gonfia, sn = Math.sin(Math.PI * u), r, th;
+      if (l.dentro) {
+        r = rA + (l.r0 - rA) * (1 - u * u) + B * sn * sn * Math.sqrt(1 - u);
+        th = l.th0 + FIN.verso * l.giri * TAU * u;
+      } else {
+        r = rA + (l.r0 - rA) * (1 - u) * (1 - u) + B * sn * Math.sqrt(1 - u);
+        th = l.th0 + FIN.verso * l.giri * TAU * Math.pow(u, 1.6);
+      }
+      sulDisco(r, th - FIN.alfa, 1 - (1 - FIN.q) * Math.pow(u, 1.3));
+      PX.th = th;
+    }
+    function dirSpirale(l, u) {
+      spirale(l, Math.min(1, u + 0.004));
+      var x1 = PX.x, y1 = PX.y;
+      spirale(l, Math.max(0, u - 0.004));
+      return Math.atan2(y1 - PX.y, x1 - PX.x);
+    }
+
+    // ── I riquadri della pagina: tremano, si staccano, cadono ribaltandosi
+    function paginaMuovi() {
+      var P = FIN.pagina, F = FIN.t, k = FIN.k;
+      for (var j = 0; j < P.unita.length; j++) {
+        var q = P.unita[j], tx = 0, ty = 0, rot = 0, st = 1, dir = 0, sc = 1, op = 1, ax = 0, ay = 0, u, e;
+        if (FIN.rinato) {
+          var tt = F - q.torna;
+          if (tt < 0) op = 0;
+          else {
+            u = clamp(tt / q.durT, 0, 1); e = rimbalzo(u);
+            tx = (FIN.cx - q.x0) * 0.18 * (1 - e); ty = (FIN.cy - q.y0) * 0.18 * (1 - e);
+            sc = 0.85 + 0.15 * e; op = liscio(u / 0.5); ax = 1.25 * (1 - e) * q.ax; ay = 0.9 * (1 - e) * q.ay;
+          }
+        } else if (F >= q.trema) {
+          var tr = liscio((F - q.trema) / 2) * (1 - liscio((F - q.cade) / 0.7));
+          tx = Math.sin(T * 31 + q.ph) * 1.7 * tr; ty = Math.cos(T * 27 + q.ph * 1.3) * 1.7 * tr;
+          rot = Math.sin(T * 23 + q.ph) * 0.04 * tr;
+          ax = Math.sin(T * 9 + q.ph) * 0.08 * tr; ay = Math.cos(T * 7 + q.ph) * 0.08 * tr;
+          var sporge = liscio((F - q.trema) / 3) * 4;
+          tx -= Math.cos(q.th0) * sporge; ty -= Math.sin(q.th0) * sporge;
+          if (F >= q.cade) {
+            u = clamp((F - q.cade) / q.dur, 0, 1);
+            dir = direzione(q.r0, q.th0, q.giri, u);
+            percorso(q.r0, q.th0, q.giri, u);
+            var m = liscio(u / 0.12);
+            tx += (PX.x - q.x0 - tx) * m; ty += (PX.y - q.y0 - ty) * m;
+            rot = rot * (1 - m) + FIN.verso * q.giri * TAU * Math.pow(u, 1.7) * 0.6;
+            ax = ax * (1 - m) + q.ax * Math.PI * 1.6 * Math.pow(u, 1.4);
+            ay = ay * (1 - m) + q.ay * Math.PI * 1.2 * Math.pow(u, 1.4);
+            st = 1 + 0.9 * Math.pow(u, 2.3); sc = 1 - 0.95 * Math.pow(u, 1.3); op = 1 - liscio((u - 0.78) / 0.22);
+            if (u >= 1 && !q.via && !FIN.indietro) { q.via = true; mangia(PX.th, 1.5, '#9fb4ff'); }
+            if (q.via) op = 0;
+          }
+        }
+        tx *= k; ty *= k; rot *= k; ax *= k; ay *= k; st = 1 + (st - 1) * k; sc = 1 + (sc - 1) * k; op = 1 + (op - 1) * k;
+        scrivi(q, tx, ty, rot, st, dir, sc, op, ax, ay);
+      }
+    }
+    function scrivi(q, tx, ty, rot, st, dir, sc, op, ax, ay) {
+      if (Math.abs(tx) < 0.01 && Math.abs(ty) < 0.01 && Math.abs(rot) < 0.0005 && Math.abs(st - 1) < 0.0005 &&
+          Math.abs(sc - 1) < 0.0005 && op > 0.999 && Math.abs(ax) < 0.0005 && Math.abs(ay) < 0.0005) {
+        if (!q.pulito) { q.el.style.transform = q.t0; q.el.style.opacity = ''; q.pulito = true; }
+        return;
+      }
+      q.pulito = false;
+      q.el.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) rotate(' + dir.toFixed(4) +
+        'rad) scale(' + st.toFixed(4) + ',' + (1 / Math.sqrt(st)).toFixed(4) + ') rotate(' + (-dir).toFixed(4) +
+        'rad) perspective(700px) rotateX(' + ax.toFixed(4) + 'rad) rotateY(' + ay.toFixed(4) + 'rad) rotate(' + rot.toFixed(4) +
+        'rad) scale(' + Math.max(0.001, sc).toFixed(4) + ')' + (q.t0 ? ' ' + q.t0 : '');
+      q.el.style.opacity = op.toFixed(3);
+    }
+    // Un riquadro per fotogramma, qualche secondo prima che si muova, va sul suo
+    // strato: quando parte non c'e' piu' niente da preparare
+    function strato() {
+      var P = FIN.pagina, q = P.unita[FIN.strati++];
+      if (!q) return;
+      q.el.style.setProperty('transition', 'none', 'important');
+      q.el.style.setProperty('will-change', 'transform');
+    }
+
+    // ── Le lettere della pagina e di ASSET MANAGEMENT: tremano, si staccano e
+    // cadono girando come carte; vicino al buco si scaldano fino al bianco
+    function paginaPosa(l, F, k) {
+      var cx = FIN.cx, cy = FIN.cy, p = l.p, x = l.x0, y = l.y0, rot = 0, st = 1, dir = 0, sc = 1, a = 1, flip = 1, cal = 0, u = 0;
+      var nascosta = false;
+      if (!FIN.rinato) {
+        var tr = liscio((F - l.trema) / 2) * (1 - liscio((F - l.cade) / 0.7));
+        var jr = Math.sin(T * 23 + l.ph) * 0.06 * tr, sporge = liscio((F - l.trema) / 3) * 3;
+        x += Math.sin(T * 31 + l.ph) * 1.3 * tr - Math.cos(l.th0) * sporge;
+        y += Math.cos(T * 27 + l.ph * 1.3) * 1.3 * tr - Math.sin(l.th0) * sporge;
+        rot = jr;
+        if (F >= l.cade) {
+          u = clamp((F - l.cade) / l.dur, 0, 1);
+          dir = direzione(l.r0, l.th0, l.giri, u);
+          percorso(l.r0, l.th0, l.giri, u);
+          var m = liscio(u / 0.15);
+          x += (PX.x - x) * m; y += (PX.y - y) * m;
+          rot = jr * (1 - m) + l.spin * TAU * 0.5 * Math.pow(u, 1.6);
+          flip = Math.cos(l.flip * TAU * Math.pow(u, 1.3));
+          st = 1 + 1.3 * Math.pow(u, 2.2); sc = 1 - 0.9 * Math.pow(u, 1.3);
+          a = 1 - liscio((u - 0.8) / 0.2); cal = liscio((u - 0.45) / 0.45);
+          if (u >= 1 && !l.via && !FIN.indietro) { l.via = true; mangia(PX.th, l.peso, l.tipo === 'am' ? '#ffd700' : '#cfd8ff'); }
+          if (l.via) a = 0;
+        }
+      } else {
+        var tt = F - l.torna;
+        nascosta = l.tipo === 'am' ? FIN.orosTornato : FIN.paginaTornata;
+        if (nascosta || tt <= 0) a = 0;
+        else {
+          u = clamp(tt / l.durT, 0, 1);
+          var e = rimbalzo(u), e2 = fuori3(u), qx = -(l.y0 - cy), qy = l.x0 - cx, qn = Math.hypot(qx, qy) || 1;
+          var arco = Math.sin(Math.PI * u) * Math.min(50, 0.15 * l.r0 + 12) * l.lato;
+          x = cx + (l.x0 - cx) * e + qx / qn * arco; y = cy + (l.y0 - cy) * e + qy / qn * arco;
+          rot = l.spin * (1 - e2) * (1 - e2) * 0.6; sc = 0.2 + 0.8 * e2; a = liscio(tt / 0.2);
+          flip = Math.cos(l.flip * Math.PI * (1 - e2));
+          u = 0;
+        }
+      }
+      p.x = l.x0 + (x - l.x0) * k; p.y = l.y0 + (y - l.y0) * k; p.rot = rot * k; p.st = 1 + (st - 1) * k; p.dir = dir;
+      p.sc = 1 + (sc - 1) * k; p.a = nascosta ? 0 : 1 + (a - 1) * k; p.flip = 1 + (flip - 1) * k; p.calore = cal * k;
+      p.tuffo = u; p.bag = 0; p.sx = 1; p.sy = 1; p.ox = 0;
+    }
+
+    // ── OROS: trema, si raccoglie come per prendere la rincorsa, poi si stira
+    // come caramella lungo la spirale ed entra nel buco dalla testa alla coda,
+    // scaldandosi. La prima O resta aggrappata: si allunga come gomma verso il
+    // buco e quando cede ci scatta dentro.
+    var TIRO_FINALE = 0.8 + 0.2 * Math.sin(TAU * 2.5 - 1);
+    function orosPosa(l, F, k) {
+      var cx = FIN.cx, cy = FIN.cy, p = l.p, j, K = FETTE;
+      l.nastro = false;
+      p.st = 1; p.dir = 0; p.flip = 1; p.calore = 0; p.sx = 1; p.sy = 1; p.sc = 1; p.tuffo = 0; p.ox = 0;
+      if (FIN.rinato) {
+        var x = l.x0, y = l.y0, rot = 0, st = 1, dir = 0, sc = 1, a = 1, bag = 0, tt = F - l.torna;
+        if (tt <= 0 || FIN.orosTornato) a = 0;
+        else {
+          var u = clamp(tt / l.durT, 0, 1), e = rimbalzo(u), e2 = fuori3(u), qx = -(l.y0 - cy), qy = l.x0 - cx, qn = Math.hypot(qx, qy) || 1;
+          var arco = Math.sin(Math.PI * u) * Math.min(80, 0.25 * l.r0 + 30) * l.lato;
+          x = cx + (l.x0 - cx) * e + qx / qn * arco; y = cy + (l.y0 - cy) * e + qy / qn * arco;
+          rot = l.spin * (1 - e2) * (1 - e2); sc = 0.12 + 0.88 * e2; a = liscio(tt / 0.35);
+          // in volo si allunga nel senso della corsa, atterrando si schiaccia e rimbalza
+          var s2 = tt - l.durT;
+          if (s2 > 0) { st = 1 + Math.sin(s2 * 15) * Math.exp(-s2 * 6) * 0.14; dir = Math.PI / 2; }
+          else { st = 1 + 0.45 * (1 - e2) * Math.sin(Math.PI * u); dir = Math.atan2(l.y0 - cy, l.x0 - cx); }
+          bag = 0.6 * Math.exp(-Math.max(0, s2) * 5) * liscio(tt / 0.5);
+        }
+        p.x = l.x0 + (x - l.x0) * k; p.y = l.y0 + (y - l.y0) * k; p.rot = rot * k; p.st = 1 + (st - 1) * k; p.dir = dir;
+        p.sc = 1 + (sc - 1) * k; p.a = FIN.orosTornato ? 0 : 1 + (a - 1) * k; p.bag = bag * k;
+        return;
+      }
+      var tr = liscio((F - l.trema) / 2.5) * (1 - liscio((F - l.inizio) / 0.6));
+      var jx = Math.sin(T * 29 + l.ph) * 1.5 * tr, jy = Math.cos(T * 25 + l.ph * 1.7) * 1.5 * tr, jr = Math.sin(T * 21 + l.ph) * 0.035 * tr;
+      var u2 = Math.max(0, (F - l.inizio) / l.dur), ue = avvio(Math.min(1, u2)), m = liscio(u2 / 0.12), g = liscio(u2 / 0.4), tiro = 0;
+      // rincorsa: un attimo prima di partire si raccoglie e si piega verso il buco
+      var ant = l.molla ? 0 : liscio((F - l.cade + 0.7) / 0.7) * (1 - m);
+      if (l.molla && F >= l.cade) {
+        if (F < l.molla) {
+          var gg = (F - l.cade) / (l.molla - l.cade);
+          tiro = liscio(gg) * (0.5 + 0.5 * gg) * (0.8 + 0.2 * Math.sin(gg * TAU * 2.5 - 1));
+        } else tiro = TIRO_FINALE * (1 - g);
+      }
+      var X = l.x0 + jx + l.versoBuco * l.w * 0.05 * ant, Y = l.y0 + jy, sx = 1 - 0.1 * ant, sy = 1 + 0.07 * ant;
+      p.bag = Math.max(tr, Math.min(1, tiro * 1.5)) * (1 - m) * k;
+      if (!(u2 > 0) && !(tiro > 0)) {
+        // ancora intera: un'immagine sola
+        p.x = l.x0 + (X - l.x0) * k; p.y = l.y0 + (Y - l.y0) * k; p.rot = jr * k;
+        p.sx = 1 + (sx - 1) * k; p.sy = 1 + (sy - 1) * k; p.a = 1;
+        return;
+      }
+      // da qui la lettera e' un nastro di strisce: ognuna corre un po' piu' avanti
+      // della vicina sulla spirale, la testa per prima. Nessuna striscia e' a meta'
+      // tra due posti lontani: tutte stanno sempre sulla stessa linea.
+      l.nastro = true;
+      var ws = l.sw / K, base0 = l.ox - l.x0, mezzo = l.w / 2, dx0 = X - l.x0, dy0 = Y - l.y0;
+      var ah = Math.atan2(cy - Y, cx - X), cah = Math.cos(ah), sah = Math.sin(ah), sp = l.spread * g;
+      var ax0 = jr + (l.lead < 0 ? Math.PI : 0), thTesta = null, scM = 1, f;
+      for (j = 0; j < K; j++) {
+        f = l.fette[j];
+        var xl = base0 + (j + 0.5) * ws, lam = xl / mezzo * l.lead;
+        var s = clamp(ue + sp * (lam + 1) / 2, 0, 1), scj = 1 - 0.8 * Math.pow(s, 1.5);
+        var pull = tiro * l.w * Math.pow(liscio((lam + 1) / 2), 1.5) * (0.85 + 0.15 * Math.sin(T * 12 + j * 0.55));
+        var ta = dirSpirale(l, s);
+        spirale(l, s);
+        // l'asse dalla coda alla testa: da quello della lettera ferma alla direzione della corsa
+        var ab = verso(ax0, ta, m), off = xl * l.lead * sx * (1 - g) * scj;
+        f.px = PX.x + dx0 + Math.cos(ab) * off + cah * pull;
+        f.py = PX.y + dy0 + Math.sin(ab) * off + sah * pull;
+        if (s >= 1 && lam > 0.95 && !l.testa && !FIN.indietro) { l.testa = true; thTesta = PX.th; }
+        if (j === K >> 1) scM = scj;
+        f.wn = ws * (sx + (scj - sx) * m); f.hn = l.sh * (sy + (scj - sy) * m); f.s = s;
+        f.a = (s >= 1 || l.via) ? 0 : 1 - liscio((s - 0.86) / 0.14);
+        f.cal = liscio((s - 0.55) / 0.35);
+      }
+      if (thTesta !== null) mangia(thTesta, 1, '#ffe27a');
+      // ogni striscia segue la linea delle vicine; larga quanto basta a toccarle,
+      // cosi' il nastro non si strappa, e piu' si allunga piu' si assottiglia
+      for (j = 0; j < K; j++) {
+        f = l.fette[j];
+        var fp = l.fette[j > 0 ? j - 1 : 0], fn = l.fette[j < K - 1 ? j + 1 : K - 1];
+        var ddx = fn.px - fp.px, ddy = fn.py - fp.py;
+        f.ang0 = ddx * ddx + ddy * ddy > 0.01 ? Math.atan2(ddy, ddx) : jr;
+        var gap = Math.max(Math.hypot(fn.px - f.px, fn.py - f.py), Math.hypot(f.px - fp.px, f.py - fp.py));
+        f.wd0 = Math.max(f.wn, gap); f.hd0 = f.hn * Math.max(0.45, 1 / Math.sqrt(f.wd0 / Math.max(0.01, f.wn)));
+      }
+      var mx = 0, my = 0, n = 0;
+      for (j = 0; j < K; j++) {
+        f = l.fette[j];
+        // all'indietro ogni striscia torna al suo posto nella lettera
+        var xr = l.x0 + base0 + (j + 0.5) * ws;
+        f.x = xr + (f.px - xr) * k; f.y = l.y0 + (f.py - l.y0) * k; f.ang = f.ang0 * k;
+        f.wd = ws + (f.wd0 - ws) * k; f.hd = l.sh + (f.hd0 - l.sh) * k; f.oy = (l.oy - l.y0) * f.hd / l.sh;
+        f.a = 1 + (f.a - 1) * k; f.cal *= k;
+        mx += f.x * f.a; my += f.y * f.a; n += f.a;
+      }
+      if (u2 >= 1 && !l.via && !FIN.indietro) { l.via = true; mangia(PX.th, l.peso, '#ffd700'); }
+      // il bagliore segue il centro del nastro
+      f = l.fette[K >> 1];
+      p.x = n > 0.001 ? mx / n : l.x0 + l.mx; p.y = n > 0.001 ? my / n : l.y0;
+      p.rot = f.ang; p.ox = l.mx; p.a = n / K; p.tuffo = u2;
+      p.sx = 1 + (sx + (scM - sx) * m - 1) * k; p.sy = 1 + (sy + (scM - sy) * m - 1) * k;
+    }
+    // Il tempo del nastro: parte da fermo e accelera, niente strappi alla partenza
+    function avvio(u) { return u < 0.3 ? u * u / 0.6 / 0.85 : (u - 0.15) / 0.85; }
+    function lettereMuovi() {
+      var L = FIN.lett, F = FIN.t, k = FIN.k;
+      for (var j = 0; j < L.length; j++) { if (L[j].tipo === 'oros') orosPosa(L[j], F, k); else paginaPosa(L[j], F, k); }
+    }
+    function disegnaLettera(c, l, p) {
+      if (p.x === l.x0 && p.y === l.y0 && p.rot === 0 && p.st === 1 && p.sc === 1 && p.flip === 1 && p.sx === 1 && p.sy === 1 && !(p.calore > 0.02)) {
+        // ferma al suo posto: copiata pixel per pixel
+        c.globalAlpha = p.a;
+        if (l.gl) c.drawImage(l.gl, l.gx, l.gy, l.gw, l.gh);
+        c.drawImage(l.cv, l.ox, l.oy, l.sw, l.sh);
+        c.globalAlpha = 1;
+        return;
+      }
+      c.save();
+      c.globalAlpha = p.a;
+      c.translate(p.x, p.y);
+      if (Math.abs(p.st - 1) > 0.005) { c.rotate(p.dir); c.scale(p.st, 1 / Math.sqrt(p.st)); c.rotate(-p.dir); }
+      c.rotate(p.rot);
+      var fx = p.sc * p.flip * p.sx;
+      if (Math.abs(fx) < 0.002) fx = fx < 0 ? -0.002 : 0.002;
+      c.scale(fx, Math.max(0.002, p.sc * p.sy));
+      if (l.gl) c.drawImage(l.gl, l.gx - l.x0, l.gy - l.y0, l.gw, l.gh);
+      c.drawImage(l.cv, l.ox - l.x0, l.oy - l.y0, l.sw, l.sh);
+      if (p.calore > 0.02) {
+        c.globalCompositeOperation = 'lighter'; c.globalAlpha = p.a * p.calore * 0.55;
+        c.drawImage(l.cv, l.ox - l.x0, l.oy - l.y0, l.sw, l.sh);
+      }
+      c.restore();
+    }
+    function disegnaNastro(c, l, fronte) {
+      var K = FETTE, dw = l.cv.width / K, j;
+      for (j = 0; j < K; j++) {
+        var f = l.fette[j];
+        if (f.a < 0.004 || fronte === (f.s > 0.55)) continue;
+        // un pixel in piu' per lato, preso dall'immagine: tra le strisce nessuna fessura
+        var s0 = Math.max(0, j * dw - 1), s1 = Math.min(l.cv.width, (j + 1) * dw + 1), fx = f.wd / dw;
+        var x0 = -f.wd / 2 - (j * dw - s0) * fx, ww = (s1 - s0) * fx;
+        c.save(); c.globalAlpha = f.a; c.translate(f.x, f.y); c.rotate(f.ang);
+        c.drawImage(l.cv, s0, 0, s1 - s0, l.cv.height, x0, f.oy, ww, f.hd);
+        if (f.cal > 0.02) {
+          c.globalCompositeOperation = 'lighter'; c.globalAlpha = f.a * f.cal * 0.6;
+          c.drawImage(l.cv, s0, 0, s1 - s0, l.cv.height, x0, f.oy, ww, f.hd);
+        }
+        c.restore();
+      }
+    }
+    function lettereDisegna(c, fronte) {
+      var L = FIN.lett;
+      for (var j = 0; j < L.length; j++) {
+        var l = L[j], p = l.p;
+        var attiva = l.tipo === 'oros' ? FIN.oros && !FIN.orosTornato :
+                     l.tipo === 'am' ? FIN.paginaAttiva && !FIN.orosTornato : FIN.paginaAttiva && !FIN.paginaTornata;
+        if (!attiva || !(p.a > 0.004)) continue;
+        if (fronte !== (p.tuffo > 0.55)) {
+          if (p.bag > 0.02) {
+            var gr = l.h * (1.1 + 0.4 * p.bag), g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, gr);
+            g.addColorStop(0, 'rgba(255,215,0,' + (0.22 * p.bag) + ')'); g.addColorStop(1, 'rgba(255,180,40,0)');
+            c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g;
+            c.beginPath(); c.arc(p.x, p.y, gr, 0, TAU); c.fill(); c.restore();
+          }
+          if (!l.nastro) disegnaLettera(c, l, p);
+          else if (l.gl) {
+            c.save(); c.globalAlpha = p.a; c.translate(p.x, p.y); c.rotate(p.rot); c.scale(p.sx, p.sy);
+            c.drawImage(l.gl, l.gx - l.x0 - p.ox, l.gy - l.y0, l.gw, l.gh);
+            c.restore();
+          }
+        }
+        if (l.nastro) disegnaNastro(c, l, fronte);
+      }
+    }
+
+    // ── Ogni fotogramma
+    function finaleAggiorna(dt) {
+      if (FIN.indietro) {
+        FIN.k -= dt / 0.9; FIN.dt = 0;
+        if (FIN.k <= 0) { finaleChiudi(); return; }
+      } else {
+        FIN.t += dt; FIN.dt = dt;
+        if (FIN.lavori.length && (FIN.passo++ & 1) === 0 && FIN.lavori[0]()) FIN.lavori.shift();
+      }
+      var F = FIN.t, j, n;
+      // il buco cresce mangiando, ma in modo continuo: niente gradini a ogni boccone
+      var fameT = 1 + 0.32 * (1 - Math.exp(-FIN.pasto / 60));
+      FIN.fameV += (fameT - FIN.fameV) * (1 - Math.exp(-FIN.dt * 1.8));
+      var nasce = liscio((F - FT.ombra) / 3) * 0.55 + liscio((F - FT.ombra - 2) / 8) * 0.45;
+      var sazio = 1 + 0.06 * liscio((F - FT.sazio) / 1.5) + 0.025 * Math.sin((F - FT.sazio) * 4.5) * liscio((F - FT.sazio) / 0.8) * (1 - liscio((F - FT.implode) / 0.8));
+      var spegne = 1 - liscio((F - FT.implode - 1.3) / (FT.spento - FT.implode - 1.3));
+      FIN.rs = FIN.rbh * nasce * FIN.fameV * sazio * spegne;
+      FIN.rAss = Math.max(4, FIN.rbh * FIN.fameV * 1.22);
+      FIN.dsc = (0.35 + 0.65 * liscio((F - FT.ombra) / 7)) * (1 - 0.7 * liscio((F - FT.implode) / 2));
+      FIN.dal = liscio((F - FT.ombra - 0.4) / 5) * (1 - liscio((F - FT.implode - 0.4) / 2.2));
+      FIN.giroDisco += FIN.dt * FIN.verso * (1 + 2.5 * liscio((F - FT.sazio) / 2) + 5 * liscio((F - FT.implode) / 2));
+      // getti dai poli: nascono col buco, crescono mangiando, si ritirano quando implode
+      var gT = liscio((F - FT.ombra - 2) / 10) * (0.35 + 0.65 * (1 - Math.exp(-FIN.pasto / 50))) * (1 + 0.3 * liscio((F - FT.sazio) / 1.5));
+      gT *= 1 - liscio((F - FT.implode - 0.2) / 1.6);
+      FIN.getto += (gT - FIN.getto) * (1 - Math.exp(-FIN.dt * 2));
+      FIN.gettoLampo *= Math.exp(-2.2 * FIN.dt);
+      // granelli che scendono a spirale nel disco: sempre di piu'
+      var quanti = F < FT.implode + 1.2 ? Math.floor(70 * clamp((F - FT.ombra - 3) / 25, 0, 1) + 40 * liscio((F - FT.sazio) / 1.5)) : 0;
+      while (FIN.granelli.length < quanti) FIN.granelli.push({ r: rnd(1.05, 2.3), phi: R() * TAU, vr: rnd(0.08, 0.22), t: 0, col: pick(['#ffe8a8', '#ffb38a', '#ff9ec7', '#ffffff']), s: rnd(0.8, 1.8) });
+      for (j = FIN.granelli.length - 1; j >= 0; j--) {
+        var gr = FIN.granelli[j];
+        gr.t += FIN.dt; gr.phi += FIN.verso * 1.6 * Math.pow(0.43 / gr.r, 1.5) * FIN.dt * (1 + 3 * liscio((F - FT.implode) / 2));
+        gr.r -= gr.vr * FIN.dt * (1 + 4 * liscio((F - FT.implode) / 2));
+        if (gr.r < 0.43) { if (FIN.granelli.length > quanti) FIN.granelli.splice(j, 1); else { gr.r = rnd(1.6, 2.3); gr.t = 0; } }
+      }
+      // onde gravitazionali quando e' sazio
+      if (F >= FT.sazio && FIN.ondeSazio < 3 && F >= FT.sazio + FIN.ondeSazio * 0.6) { FIN.onde.push({ t: 0, forza: 1 }); FIN.ondeSazio++; }
+      for (j = FIN.onde.length - 1; j >= 0; j--) { FIN.onde[j].t += FIN.dt; if (FIN.onde[j].t > 2.6) FIN.onde.splice(j, 1); }
+      if (!FIN.indietro) {
+        // su un dispositivo lentissimo i preparativi potrebbero non essere finiti: si finiscono ora
+        if (!FIN.pronto && F >= FT.tremaPagina - 2) { n = 0; while (FIN.lavori.length && !FIN.pronto && n++ < 400) { if (FIN.lavori[0]()) FIN.lavori.shift(); } }
+        if (FIN.pronto && !FIN.scaldate && F >= FT.tremaPagina - 8) {
+          FIN.scaldate = true;
+          FIN.lett.forEach(function (l) { FIN.scalda.push(l.cv); if (l.gl) FIN.scalda.push(l.gl); });
+        }
+        if (FIN.pronto && F >= FT.tremaPagina - 3) strato();
+        if (FIN.pronto && !FIN.paginaAttiva && F >= FT.tremaPagina) paginaAttiva();
+        if (!FIN.rinato && F >= FT.spento + 0.4) rinasce();
+        if (FIN.rinato && FIN.paginaAttiva && !FIN.paginaRitorno && F >= FIN.paginaFine) { paginaRiappare(); FIN.paginaRitorno = true; }
+        if (FIN.paginaRitorno && !FIN.paginaTornata && F >= FIN.paginaFine + 0.6) {
+          FIN.pagina.celatiTesti.forEach(rimettiStile); FIN.paginaTornata = true;
+        }
+        if (FIN.rinato && FIN.oros && !FIN.orosTornato && F >= FIN.orosFine) { FIN.celati.forEach(rimettiStile); FIN.orosTornato = true; }
+        if (F >= FT.fine) { finaleChiudi(); return; }
+      }
+      for (j = FIN.fiammate.length - 1; j >= 0; j--) {
+        FIN.fiammate[j].t += FIN.dt;
+        if (FIN.fiammate[j].t >= FIN.fiammate[j].dur) FIN.fiammate.splice(j, 1);
+      }
+      semeAggiorna(F);
+      if (F >= FT.bang && !FIN.scoppio) bangCrea();
+      if (FIN.scoppio) fuochiAggiorna(F - FT.bang);
+      var w = 0, E = FIN.esp;
+      for (j = 0; j < E.length; j++) {
+        var p = E[j], tr = Math.exp(-(p.attrito || 1.5) * FIN.dt);
+        p.t += FIN.dt; p.vx *= tr; p.vy *= tr; p.x += p.vx * FIN.dt; p.y += p.vy * FIN.dt;
+        if (p.t < p.dur) E[w++] = p;
+      }
+      E.length = w;
+      if (FIN.pronto) { paginaMuovi(); lettereMuovi(); }
+    }
+
+    // ── Seme di luce: batte come un cuore e raccoglie energia
+    function semeAggiorna(F) {
+      if (F < FT.seme || F > FT.bang + 0.5) return;
+      var u = clamp((F - FT.seme) / (FT.inspira - FT.seme), 0, 1), ins = liscio((F - FT.inspira) / (FT.bang - FT.inspira));
+      FIN.fb += FIN.dt / (1.55 - 0.55 * u);
+      var fr = FIN.fb - Math.floor(FIN.fb);
+      FIN.battito = Math.exp(-Math.pow((fr - 0.06) / 0.05, 2)) + 0.6 * Math.exp(-Math.pow((fr - 0.26) / 0.05, 2));
+      if (Math.floor(FIN.fb) > FIN.fbPrima && F < FT.inspira) { FIN.fbPrima = Math.floor(FIN.fb); FIN.ondeSeme.push({ t: 0, f: u }); }
+      var j, n = FIN.raggiSeme;
+      if (F < FT.bang && n.length < 70 && R() < (0.25 + 0.75 * u + 2 * ins) * FIN.dt * 40) {
+        n.push({ a: R() * TAU, r: rnd(60, 220) * (FIN.mn / 800 + 0.4), v: rnd(30, 70), l: rnd(8, 26), c: pick(TINTE_SEME) });
+      }
+      for (j = n.length - 1; j >= 0; j--) {
+        n[j].v += (40 + 900 * ins) * FIN.dt; n[j].r -= n[j].v * FIN.dt;
+        if (n[j].r < 3) n.splice(j, 1);
+      }
+      for (j = FIN.ondeSeme.length - 1; j >= 0; j--) {
+        FIN.ondeSeme[j].t += FIN.dt;
+        if (FIN.ondeSeme[j].t > 2) FIN.ondeSeme.splice(j, 1);
+      }
+    }
+    function bangCrea() {
+      FIN.scoppio = true;
+      var sp = FIN.mn / 800 + 0.25, j, a, v;
+      for (j = 0; j < 380; j++) {
+        a = R() * TAU; v = rnd(160, 1150) * sp * (R() < 0.15 ? 1.6 : 1);
+        FIN.esp.push({ x: FIN.cx, y: FIN.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, dur: rnd(2.2, 4.6),
+                       r: rnd(0.8, 2.6), col: pick(TINTE_BANG), croce: R() < 0.3 });
+      }
+      // e una nuvola di stelline minute, a migliaia, che si allarga piano piano
+      for (j = 0; j < 1200; j++) {
+        a = R() * TAU; v = Math.pow(R(), 0.6) * rnd(200, 1300) * sp;
+        FIN.esp.push({ x: FIN.cx, y: FIN.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, dur: rnd(2.6, 5.6),
+                       attrito: rnd(0.9, 1.7), r: rnd(0.45, 1.25), ph: R() * TAU, punto: true,
+                       col: TINTE_POLVERE[Math.floor(j / 1200 * TINTE_POLVERE.length)] });
+      }
+      for (j = 0; j < 18; j++) FIN.spicchi.push(rnd(0.78, 1.18));
+      for (j = 0; j < 7; j++) {
+        FIN.nubi.push({ a: R() * TAU, d: rnd(0.12, 0.45) * FIN.diag, R: rnd(0.1, 0.2) * FIN.diag, col: pick(TINTE_NUBI) });
+      }
+      // le prime stelle che si accendono qua e la', come fuochi d'artificio
+      for (j = 0; j < 6; j++) {
+        a = R() * TAU; v = rnd(0.14, 0.42) * FIN.diag;
+        FIN.fuochi.push({ t0: rnd(0.35, 1.6), x: FIN.cx + Math.cos(a) * v, y: FIN.cy + Math.sin(a) * v * 0.8,
+                          c1: pick(TINTE_BANG), c2: pick(TINTE_NUBI), via: false });
+      }
+    }
+    function fuochiAggiorna(t) {
+      FIN.fuochi.forEach(function (f) {
+        if (f.via || t < f.t0) return;
+        f.via = true;
+        var sp = FIN.mn / 800 + 0.3;
+        for (var j = 0; j < 26; j++) {
+          var a = j / 26 * TAU + rnd(-0.08, 0.08), v = rnd(70, 240) * sp;
+          FIN.esp.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, dur: rnd(1.1, 2), attrito: 2.2,
+                         r: rnd(0.8, 1.8), col: j % 2 ? f.c1 : f.c2, croce: j % 5 === 0 });
+        }
+        FIN.lampi.push({ x: f.x, y: f.y, t0: t, col: f.c1, R: rnd(18, 34) * (FIN.mn / 800 + 0.5) });
+      });
+    }
+
+    // ── Disegno: dietro gli oggetti
+    function finaleSotto(c) {
+      var F = FIN.t, k = FIN.k;
+      var buio = liscio((F - FT.implode - 0.3) / (FT.spento - FT.implode - 0.3)) * (1 - liscio((F - FT.bang - 0.25) / 1.8)) * k;
+      if (buio > 0.002) { c.fillStyle = 'rgba(0,0,0,' + Math.min(1, buio) + ')'; c.fillRect(0, 0, W, H); }
+      if (F < FT.ombra + 11) supernova(c, F, k);
+      if (F >= FT.crollo - 0.3 && F < FT.ombra + 2.4) crollo(c, F, k);
+      polvereDisegna(c, F, k);
+      if (FIN.rs > 0.5) bucoDietro(c, k);
+    }
+    // ── Disegno: davanti agli oggetti
+    function finaleSopra(c) {
+      var F = FIN.t, k = FIN.k;
+      vignetta(c, F, k);
+      if (FIN.rinato) bentornato(c, F, k);
+      if (FIN.pronto) lettereDisegna(c, false);
+      if (FIN.rs > 0.5) bucoDavanti(c, k);
+      if (FIN.pronto) lettereDisegna(c, true);
+      if (FIN.fiammate.length) fiammate(c, true);
+      if (F >= FT.implode - 0.5 && F < FT.spento + 0.2) risucchio(c, F, k);
+      if (F >= FT.seme && F < FT.bang + 0.5) seme(c, F, k);
+      if (F >= FT.bang) bang(c, F - FT.bang, k);
+      if (FIN.scalda.length) scalda(c);
+    }
+    // Ogni immagine preparata si usa una volta, invisibile, prima che serva:
+    // il primo vero disegno non costa piu' nulla
+    function scalda(c) {
+      c.save(); c.globalAlpha = 0.004;
+      for (var n = 0; n < 3 && FIN.scalda.length; n++) {
+        var cv = FIN.scalda.pop();
+        if (cv && cv.width) c.drawImage(cv, 0, 0, 1, 1);
+      }
+      c.restore();
+    }
+
+    // ── Supernova: scintille che convergono, un punto d'oro, poi una stella e
+    // un guscio di gas pieno di filamenti che cresce sempre di piu'
+    function scintilla4(c, x, y, r, rot) {
+      c.save(); c.translate(x, y); c.rotate(rot);
+      c.beginPath();
+      c.moveTo(0, -r); c.quadraticCurveTo(r * 0.1, -r * 0.1, r, 0); c.quadraticCurveTo(r * 0.1, r * 0.1, 0, r);
+      c.quadraticCurveTo(-r * 0.1, r * 0.1, -r, 0); c.quadraticCurveTo(-r * 0.1, -r * 0.1, 0, -r);
+      c.fill();
+      c.restore();
+    }
+    function supernova(c, F, k) {
+      var cx = FIN.cx, cy = FIN.cy, S = FIN.mn, j;
+      var acc = liscio(F / 6.5), cresce = liscio((F - FT.guscio) / (FT.apice - FT.guscio));
+      var crolla = liscio((F - FT.crollo) / (FT.ombra - FT.crollo)), batte = 0.5 + 0.5 * Math.sin(F * TAU / 3.4);
+      var lum = acc * (0.8 + 0.2 * batte) * (1 + 0.3 * cresce) * (1 - crolla) * k;
+      var Rg = FIN.rGuscio * (Math.pow(cresce, 1.2) + 0.18 * liscio((F - FT.crollo) / 12));
+      var ag = liscio((F - FT.guscio) / 5) * (1 - liscio((F - FT.ombra - 1) / 9)) * k;
+      c.save();
+      // prima dell'accensione: piccole scintille d'oro che si raccolgono al centro
+      if (F < 7) {
+        var aa = liscio(F / 1.2) * (1 - liscio((F - 5) / 1.5)) * k;
+        for (j = 0; j < FIN.attesa.length && aa > 0.01; j++) {
+          var at = FIN.attesa[j], ra = at.r * S * (1 - liscio(F / 6.2)), aj = at.a + F * 0.25;
+          stellina(c, cx + Math.cos(aj) * ra, cy + Math.sin(aj) * ra, 0.9 + 0.6 * Math.sin(F * 5 + at.ph), 'rgba(255,224,150,', aa * (0.4 + 0.4 * Math.sin(F * 3 + at.ph)));
+        }
+      }
+      if (ag > 0.01 && Rg > 3) {
+        // nebulosa: luce calda dentro, rosa sul fronte d'urto
+        var Re = Rg * 1.2, neb = c.createRadialGradient(cx, cy, 0, cx, cy, Re);
+        neb.addColorStop(0, 'rgba(255,214,140,' + (0.13 * ag) + ')');
+        neb.addColorStop(0.45, 'rgba(160,120,230,' + (0.07 * ag) + ')');
+        neb.addColorStop(0.74, 'rgba(244,143,177,' + (0.12 * ag) + ')');
+        neb.addColorStop(0.83, 'rgba(255,190,215,' + (0.2 * ag) + ')');
+        neb.addColorStop(0.9, 'rgba(244,143,177,' + (0.07 * ag) + ')');
+        neb.addColorStop(1, 'rgba(244,143,177,0)');
+        c.fillStyle = neb; c.beginPath(); c.arc(cx, cy, Re, 0, TAU); c.fill();
+        // fronte d'urto interno, piu' freddo
+        c.strokeStyle = 'rgba(128,203,196,' + (0.16 * ag) + ')'; c.lineWidth = Math.max(1, Rg * 0.01);
+        c.beginPath(); c.arc(cx, cy, Rg * 0.62, 0, TAU); c.stroke();
+        // centinaia di filamenti: due trame che girano piano in versi opposti
+        var gira = 0.8 * Math.pow(liscio((F - FT.crollo) / 9), 2) * FIN.verso;
+        for (j = 0; j < 2 && FIN.guscio; j++) {
+          var Ds = Rg * (j ? 1.05 : 1) / 0.42;
+          c.save(); c.globalAlpha = ag * (j ? 0.5 : 0.75); c.translate(cx, cy);
+          c.rotate((j ? -0.013 : 0.01) * F + gira * (j ? 0.6 : 1) + j * 2.2);
+          c.drawImage(FIN.guscio, -Ds / 2, -Ds / 2, Ds, Ds);
+          c.restore();
+        }
+        // filamenti morbidi che ondeggiano
+        for (j = 0; j < 2; j++) {
+          var rf = Rg * (0.9 + j * 0.07);
+          c.strokeStyle = (j ? 'rgba(128,203,196,' : 'rgba(255,170,205,') + (0.2 * ag) + ')';
+          c.lineWidth = 1;
+          c.beginPath();
+          for (var q = 0; q <= 72; q++) {
+            var aq = q / 72 * TAU, w = 1 + 0.025 * Math.sin(aq * (3 + j * 2) + F * 0.25 + j * 2) + 0.012 * Math.sin(aq * 7 - F * 0.2);
+            var px = cx + Math.cos(aq) * rf * w, py = cy + Math.sin(aq) * rf * w;
+            if (q) c.lineTo(px, py); else c.moveTo(px, py);
+          }
+          c.stroke();
+        }
+        // frammenti che corrono davanti al guscio, con la loro scia
+        c.lineCap = 'round';
+        for (j = 0; j < FIN.nodi.length; j++) {
+          var nd = FIN.nodi[j], rn = Rg * nd.v, an = nd.a + gira * 0.7, cn = Math.cos(an), sn = Math.sin(an);
+          c.strokeStyle = rgba(nd.col, 0.45 * ag); c.lineWidth = nd.s;
+          c.beginPath(); c.moveTo(cx + cn * rn * 0.9, cy + sn * rn * 0.9); c.lineTo(cx + cn * rn, cy + sn * rn); c.stroke();
+          c.fillStyle = 'rgba(255,248,252,' + (0.8 * ag) + ')';
+          c.beginPath(); c.arc(cx + cn * rn, cy + sn * rn, nd.s * 0.7, 0, TAU); c.fill();
+        }
+        // il fronte d'urto: un anello netto e luminoso, con punti che brillano
+        c.strokeStyle = 'rgba(255,210,230,' + (0.1 * ag) + ')'; c.lineWidth = Math.max(3, Rg * 0.045);
+        c.beginPath(); c.arc(cx, cy, Rg * 0.99, 0, TAU); c.stroke();
+        c.strokeStyle = 'rgba(255,240,248,' + (0.45 * ag) + ')'; c.lineWidth = Math.max(1, Rg * 0.007);
+        c.beginPath(); c.arc(cx, cy, Rg, 0, TAU); c.stroke();
+        for (j = 0; j < FIN.fronte.length; j++) {
+          var fp = FIN.fronte[j], tw = Math.max(0, Math.sin(F * 2.2 + fp.ph));
+          if (tw < 0.02) continue;
+          stellina(c, cx + Math.cos(fp.a + gira) * Rg, cy + Math.sin(fp.a + gira) * Rg, 1.1 + tw, 'rgba(255,245,250,', ag * tw * 0.8);
+        }
+      }
+      if (lum > 0.005) {
+        c.globalCompositeOperation = 'lighter';
+        if (ag > 0.01) {
+          for (j = 0; j < FIN.raggi.length; j++) {
+            var rg = FIN.raggi[j], ar = rg.a + F * 0.02, L = Rg * 0.9 * rg.l, wr = Math.max(1.5, Rg * 0.014 * rg.w);
+            var gl = c.createLinearGradient(cx, cy, cx + Math.cos(ar) * L, cy + Math.sin(ar) * L);
+            gl.addColorStop(0, 'rgba(255,240,210,' + (0.09 * ag * lum) + ')'); gl.addColorStop(1, 'rgba(255,200,160,0)');
+            c.fillStyle = gl;
+            c.beginPath(); c.moveTo(cx - Math.sin(ar) * wr, cy + Math.cos(ar) * wr);
+            c.lineTo(cx + Math.cos(ar) * L, cy + Math.sin(ar) * L); c.lineTo(cx + Math.sin(ar) * wr, cy - Math.cos(ar) * wr);
+            c.closePath(); c.fill();
+          }
+        }
+        var Rh = S * (0.03 + 0.085 * cresce) * (1 + 0.12 * batte) * (1 - 0.85 * crolla);
+        var gh = c.createRadialGradient(cx, cy, 0, cx, cy, Rh);
+        gh.addColorStop(0, 'rgba(255,255,255,' + Math.min(1, lum) + ')');
+        gh.addColorStop(0.12, 'rgba(255,247,215,' + (0.85 * lum) + ')');
+        gh.addColorStop(0.35, 'rgba(255,215,0,' + (0.42 * lum) + ')');
+        gh.addColorStop(0.65, 'rgba(255,140,60,' + (0.16 * lum) + ')');
+        gh.addColorStop(1, 'rgba(255,100,60,0)');
+        c.fillStyle = gh; c.beginPath(); c.arc(cx, cy, Rh, 0, TAU); c.fill();
+        // un anello di luce attorno al nucleo, come in un obiettivo
+        c.strokeStyle = 'rgba(255,230,190,' + (0.16 * Math.min(1, lum)) + ')'; c.lineWidth = 1;
+        c.beginPath(); c.arc(cx, cy, Rh * 1.55, 0, TAU); c.stroke();
+        // quattro punte di luce che sfumano verso l'esterno, e sei raggi sottili che girano
+        var Ls = S * (0.05 + 0.16 * cresce) * Math.min(1, lum);
+        for (j = 0; j < 10; j++) {
+          var sei = j >= 4, as = sei ? (j - 4) / 6 * TAU + F * 0.06 + Math.PI / 6 : j * Math.PI / 2;
+          var Lj = sei ? Ls * 0.55 : Ls, wj = sei ? 0.7 : 1.4;
+          var gs = c.createLinearGradient(cx, cy, cx + Math.cos(as) * Lj, cy + Math.sin(as) * Lj);
+          gs.addColorStop(0, 'rgba(255,250,235,' + ((sei ? 0.4 : 0.7) * Math.min(1, lum)) + ')'); gs.addColorStop(1, 'rgba(255,250,235,0)');
+          c.fillStyle = gs;
+          c.beginPath(); c.moveTo(cx - Math.sin(as) * wj, cy + Math.cos(as) * wj);
+          c.lineTo(cx + Math.cos(as) * Lj, cy + Math.sin(as) * Lj); c.lineTo(cx + Math.sin(as) * wj, cy - Math.cos(as) * wj);
+          c.closePath(); c.fill();
+        }
+        var Ss = S * (0.016 + 0.04 * cresce) * (1 + 0.15 * batte) * (1 - crolla);
+        c.globalCompositeOperation = 'source-over';
+        c.fillStyle = 'rgba(255,255,255,' + Math.min(1, lum) + ')';
+        scintilla4(c, cx, cy, Ss, F * 0.05);
+        c.fillStyle = 'rgba(255,224,130,' + (0.85 * Math.min(1, lum)) + ')';
+        scintilla4(c, cx, cy, Ss * 0.62, F * 0.05 + Math.PI / 4);
+      }
+      c.restore();
+    }
+    // Il crollo: la luce viene risucchiata al centro, onde che si stringono,
+    // e quando nasce il buco un lampo ad anello
+    function crollo(c, F, k) {
+      var R0 = FIN.rGuscio * 0.45, cx = FIN.cx, cy = FIN.cy, j;
+      c.save();
+      c.lineCap = 'round';
+      for (j = 0; j < FIN.linee.length; j++) {
+        var ln = FIN.linee[j], p = clamp((F - FT.crollo + 0.3 - ln.d * 0.6) / 1.8, 0, 1);
+        if (p <= 0 || p >= 1) continue;
+        var r = R0 * ln.r * Math.pow(1 - p, 1.5) + 2, len = 28 * (1 - p) + 4;
+        c.strokeStyle = 'rgba(255,236,210,' + (Math.sin(Math.PI * p) * 0.5 * k) + ')'; c.lineWidth = 1.3;
+        c.beginPath(); c.moveTo(cx + Math.cos(ln.a) * r, cy + Math.sin(ln.a) * r);
+        c.lineTo(cx + Math.cos(ln.a) * (r + len), cy + Math.sin(ln.a) * (r + len)); c.stroke();
+      }
+      var COLORI_ONDE = ['200,190,255', '255,190,230', '170,230,255', '200,190,255', '255,220,170'];
+      for (j = 0; j < 5; j++) {
+        var q = (F - FT.crollo - 0.6 - j * 0.35) / 1.6;
+        if (q <= 0 || q >= 1) continue;
+        var rr = R0 + (Math.max(2, FIN.rbh * 0.6) - R0) * liscio(q);
+        c.strokeStyle = 'rgba(' + COLORI_ONDE[j] + ',' + (Math.sin(Math.PI * q) * 0.45 * k) + ')';
+        c.lineWidth = 2 - q;
+        c.beginPath(); c.arc(cx, cy, rr, 0, TAU); c.stroke();
+      }
+      var b = (F - FT.ombra) / 1.3;
+      if (b > 0 && b < 1) {
+        c.strokeStyle = 'rgba(255,246,225,' + ((1 - b) * (1 - b) * 0.7 * k) + ')'; c.lineWidth = 2.5 * (1 - b) + 0.5;
+        c.beginPath(); c.arc(cx, cy, FIN.rbh * (0.4 + 3 * fuori3(b)), 0, TAU); c.stroke();
+      }
+      c.restore();
+    }
+
+    // ── Buco nero, nel segno dei cartoni: ombra nera, due anelli di luce, disco
+    // a bande con solchi, grumi caldi e strisce che girano, bracci di materia
+    // che scendono a spirale, getti dai poli, l'immagine piegata del disco
+    // Un arco del disco [a0, a1] passa davanti all'ombra? (la parte vicina, in basso)
+    function versoDiNoi(a0, a1) {
+      var m = (a0 + a1) / 2 - Math.PI / 2;
+      return Math.abs(Math.atan2(Math.sin(m), Math.cos(m))) < (a1 - a0) / 2 + 0.95;
+    }
+    function discoAccr(c, ri, ro, D, ritaglio) {
+      var j, rs = FIN.rs;
+      c.save();
+      if (ritaglio) { c.beginPath(); c.arc(FIN.cx, FIN.cy, rs, 0, TAU); c.clip(); }
+      c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa); c.scale(1, FIN.q);
+      if (ritaglio) { c.beginPath(); c.rect(-ro * 1.3, 0, ro * 2.6, ro * 1.3); c.clip(); }
+      c.globalAlpha = D;
+      c.beginPath(); c.arc(0, 0, ro, 0, TAU); c.arc(0, 0, ri, 0, TAU, true);
+      var g = c.createRadialGradient(0, 0, ri, 0, 0, ro);
+      for (j = 0; j < DISCO.length; j++) g.addColorStop(DISCO[j][0], DISCO[j][1]);
+      c.fillStyle = g; c.fill();
+      // il lato che viene verso di noi e' piu' chiaro e caldo, l'altro piu' scuro e rosso
+      var lg = c.createLinearGradient(-ro, 0, ro, 0), chiaro = FIN.verso > 0 ? 1 : 0;
+      lg.addColorStop(chiaro, 'rgba(255,248,220,0.22)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)');
+      lg.addColorStop(1 - chiaro, 'rgba(120,0,60,0.22)');
+      c.fillStyle = lg; c.fill();
+      // solchi sottili, chiari e scuri, come negli anelli di Saturno
+      for (j = 0; j < FIN.solchi.length; j++) {
+        var sl = FIN.solchi[j], rr = ri + (ro - ri) * sl.f;
+        c.strokeStyle = sl.chiaro ? 'rgba(255,250,235,' + (0.3 * (1 - sl.f)) + ')' : 'rgba(50,10,70,' + (0.25 + 0.1 * sl.f) + ')';
+        c.lineWidth = Math.max(0.6, rs * sl.w);
+        c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.stroke();
+      }
+      // grumi caldi a due toni e strisce, piu' svelti verso l'interno
+      c.lineCap = 'round';
+      for (j = 0; j < FIN.grumi.length; j++) {
+        var gm = FIN.grumi[j], rg = ri + (ro - ri) * gm.f, wv = Math.pow(ri / rg, 1.5), ag = gm.a + FIN.giroDisco * 1.6 * wv;
+        if (ritaglio && !versoDiNoi(ag - gm.len, ag)) continue;
+        var lw = Math.max(1, gm.w * rs * 0.045);
+        c.strokeStyle = gm.caldo ? 'rgba(255,190,90,0.75)' : 'rgba(255,120,150,0.6)'; c.lineWidth = lw;
+        c.beginPath(); c.arc(0, 0, rg, ag - gm.len, ag); c.stroke();
+        c.strokeStyle = 'rgba(255,252,235,0.85)'; c.lineWidth = lw * 0.45;
+        c.beginPath(); c.arc(0, 0, rg, ag - gm.len * 0.75, ag - gm.len * 0.1); c.stroke();
+      }
+      for (j = 0; j < FIN.strisce.length; j++) {
+        var s = FIN.strisce[j], r = ri + (ro - ri) * s.f, w = Math.pow(ri / r, 1.5);
+        var a = s.a + FIN.giroDisco * 1.6 * w, len = s.len * (0.5 + 0.5 * w);
+        if (ritaglio && !versoDiNoi(Math.min(a, a - len * FIN.verso), Math.max(a, a - len * FIN.verso))) continue;
+        c.strokeStyle = s.oro ? 'rgba(255,236,170,' + (0.5 * (1 - s.f)) + ')' : 'rgba(255,255,255,' + (0.42 * (1 - s.f)) + ')';
+        c.lineWidth = Math.max(0.8, s.w * rs * 0.03);
+        c.beginPath(); c.arc(0, 0, r, a - len * FIN.verso, a, FIN.verso < 0); c.stroke();
+      }
+      // bordo interno incandescente
+      c.strokeStyle = 'rgba(255,255,250,0.9)'; c.lineWidth = Math.max(1, rs * 0.04);
+      c.beginPath(); c.arc(0, 0, ri, 0, TAU); c.stroke();
+      // lo spessore del disco sul davanti, col suo filo d'inchiostro
+      if (!ritaglio) {
+        c.strokeStyle = 'rgba(40,10,60,0.4)'; c.lineWidth = 3;
+        c.beginPath(); c.arc(0, 2.5 / FIN.q, ro * 0.97, 0.15, Math.PI - 0.15); c.stroke();
+        c.strokeStyle = 'rgba(6,10,24,0.35)'; c.lineWidth = 1.2;
+        c.beginPath(); c.arc(0, 0, ro * 0.985, 0, Math.PI); c.stroke();
+      }
+      c.globalAlpha = 1;
+      c.restore();
+    }
+    function lente(c, rs, D, sopra) {
+      c.save(); c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa);
+      var j;
+      if (sopra) {
+        // l'immagine del disco piegata dalla gravita': un arco spesso sopra l'ombra, a bande
+        var gs = c.createRadialGradient(0, 0, rs, 0, 0, rs * 1.55);
+        gs.addColorStop(0, 'rgba(255,250,232,' + D + ')'); gs.addColorStop(0.18, 'rgba(255,226,150,' + (0.9 * D) + ')');
+        gs.addColorStop(0.5, 'rgba(255,160,80,' + (0.45 * D) + ')'); gs.addColorStop(1, 'rgba(255,110,90,0)');
+        c.fillStyle = gs;
+        c.beginPath(); c.arc(0, 0, rs * 1.55, Math.PI, TAU); c.arc(0, 0, rs, TAU, Math.PI, true); c.closePath(); c.fill();
+        var lg = c.createLinearGradient(-rs * 1.55, 0, rs * 1.55, 0), chiaro = FIN.verso > 0 ? 1 : 0;
+        lg.addColorStop(chiaro, 'rgba(255,255,240,' + (0.25 * D) + ')'); lg.addColorStop(0.5, 'rgba(255,255,255,0)');
+        lg.addColorStop(1 - chiaro, 'rgba(90,0,50,' + (0.2 * D) + ')');
+        c.fillStyle = lg; c.fill();
+        for (j = 0; j < 3; j++) {
+          c.strokeStyle = (j === 1 ? 'rgba(120,40,30,' : 'rgba(255,250,235,') + ((0.35 - j * 0.07) * D) + ')';
+          c.lineWidth = Math.max(0.6, rs * 0.018);
+          c.beginPath(); c.arc(0, 0, rs * (1.1 + j * 0.13), Math.PI + 0.12, TAU - 0.12); c.stroke();
+        }
+      } else {
+        // e uno sottile sotto, che passa dietro alla parte vicina del disco
+        var gi = c.createRadialGradient(0, 0, rs, 0, 0, rs * 1.22);
+        gi.addColorStop(0, 'rgba(255,246,225,' + (0.85 * D) + ')'); gi.addColorStop(0.4, 'rgba(255,200,120,' + (0.4 * D) + ')');
+        gi.addColorStop(1, 'rgba(255,140,90,0)');
+        c.fillStyle = gi;
+        c.beginPath(); c.arc(0, 0, rs * 1.22, 0, Math.PI); c.arc(0, 0, rs, Math.PI, 0, true); c.closePath(); c.fill();
+      }
+      c.restore();
+    }
+    // Bracci di materia che arrivano da fuori e si avvolgono attorno al disco:
+    // tre passate sempre piu' corte e sottili, il braccio sfuma verso l'esterno
+    function bracci(c, rs, ro, D) {
+      var cresce = liscio((FIN.t - FT.ombra - 1) / 9) * (1 - liscio((FIN.t - FT.implode) / 1.5)), j, z, q, N = 18;
+      if (cresce < 0.02) return;
+      c.save(); c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa); c.scale(1, FIN.q);
+      c.lineCap = 'round'; c.lineJoin = 'round'; c.globalCompositeOperation = 'lighter';
+      for (j = 0; j < FIN.bracci.length; j++) {
+        var b = FIN.bracci[j];
+        for (q = 0; q < 3; q++) {
+          var fino = N * (1 - q * 0.3);
+          c.beginPath();
+          for (z = 0; z <= fino; z++) {
+            var s = 1.1 * cresce * z / N, r = ro * (1 + 0.95 * s), a = b.a + FIN.giroDisco * 0.35 - FIN.verso * s * 2.3;
+            if (z) c.lineTo(Math.cos(a) * r, Math.sin(a) * r); else c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          c.strokeStyle = rgba(b.col, (0.1 + 0.08 * q) * D); c.lineWidth = Math.max(1, rs * b.w * (0.16 - 0.045 * q));
+          c.stroke();
+        }
+      }
+      c.restore();
+    }
+    // Getti di luce lungo l'asse del disco, con nodi luminosi che corrono via
+    function getti(c, rs, D) {
+      var f = FIN.getto * D;
+      if (f < 0.02) return;
+      var L = rs * (1.2 + 3.6 * f) * (1 + 0.25 * FIN.gettoLampo), F = FIN.t, j, s;
+      c.save(); c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa); c.globalCompositeOperation = 'lighter';
+      for (s = -1; s <= 1; s += 2) {
+        var b0 = rs * 0.55 * s, b1 = (rs * 0.55 + L) * s, w0 = rs * 0.14, w1 = rs * (0.38 + 0.3 * f);
+        var g = c.createLinearGradient(0, b0, 0, b1);
+        g.addColorStop(0, 'rgba(200,240,255,' + (0.34 * f) + ')'); g.addColorStop(0.35, 'rgba(120,170,255,' + (0.15 * f) + ')');
+        g.addColorStop(1, 'rgba(90,110,255,0)');
+        c.fillStyle = g;
+        c.beginPath(); c.moveTo(-w0, b0); c.lineTo(-w1, b1); c.lineTo(w1, b1); c.lineTo(w0, b0); c.closePath(); c.fill();
+        var g2 = c.createLinearGradient(0, b0, 0, b1);
+        g2.addColorStop(0, 'rgba(255,255,255,' + (0.5 * f) + ')'); g2.addColorStop(1, 'rgba(160,220,255,0)');
+        c.fillStyle = g2;
+        c.beginPath(); c.moveTo(-w0 * 0.3, b0); c.lineTo(-w0 * 0.12, b1); c.lineTo(w0 * 0.12, b1); c.lineTo(w0 * 0.3, b0); c.closePath(); c.fill();
+        for (j = 0; j < 5; j++) {
+          var fr = (j / 5 + F * (0.3 + 0.08 * j)) % 1, y = b0 + (b1 - b0) * fr, rr = rs * (0.1 + 0.1 * fr) * (1 + FIN.gettoLampo * 0.5);
+          var gk = c.createRadialGradient(0, y, 0, 0, y, rr);
+          gk.addColorStop(0, 'rgba(240,250,255,' + ((1 - fr) * 0.6 * f) + ')'); gk.addColorStop(1, 'rgba(140,190,255,0)');
+          c.fillStyle = gk; c.beginPath(); c.arc(0, y, rr, 0, TAU); c.fill();
+        }
+      }
+      c.restore();
+    }
+    // Granelli di materia che scendono nel disco: quelli dietro restano dietro all'ombra
+    function granelli(c, ro, D, davanti) {
+      var k = FIN.k, j;
+      for (j = 0; j < FIN.granelli.length; j++) {
+        var gr = FIN.granelli[j];
+        if ((Math.sin(gr.phi) > 0) !== davanti) continue;
+        var a = D * liscio(gr.t / 0.6) * liscio((gr.r - 0.43) / 0.25) * 0.9 * k;
+        if (a < 0.02) continue;
+        sulDisco(gr.r * ro, gr.phi, FIN.q);
+        c.fillStyle = rgba(gr.col, a); c.beginPath(); c.arc(PX.x, PX.y, gr.s, 0, TAU); c.fill();
+      }
+    }
+    function bucoDietro(c, k) {
+      var rs = FIN.rs, cx = FIN.cx, cy = FIN.cy, D = FIN.dal * k, ro = rs * 3.1 * FIN.dsc, ri = rs * 1.32, j;
+      var af = liscio((FIN.t - FT.ombra) / 1.5) * k * (1 - liscio((FIN.t - FT.spento + 0.5) / 0.5));
+      var h = c.createRadialGradient(cx, cy, rs, cx, cy, rs * 5.5);
+      h.addColorStop(0, 'rgba(120,90,255,' + (0.22 * D) + ')'); h.addColorStop(0.4, 'rgba(90,60,200,' + (0.08 * D) + ')');
+      h.addColorStop(1, 'rgba(60,40,160,0)');
+      c.fillStyle = h; c.beginPath(); c.arc(cx, cy, rs * 5.5, 0, TAU); c.fill();
+      // lo spazio piegato: un anello tenue di luce lontana e le onde gravitazionali
+      if (D > 0.01) {
+        c.strokeStyle = 'rgba(190,200,255,' + (0.07 * D) + ')'; c.lineWidth = Math.max(1, rs * 0.06);
+        c.beginPath(); c.arc(cx, cy, rs * 2.6, 0, TAU); c.stroke();
+      }
+      for (j = 0; j < FIN.onde.length; j++) {
+        var o = FIN.onde[j], uo = o.t / 2.6;
+        c.strokeStyle = 'rgba(200,190,255,' + (0.16 * o.forza * (1 - uo) * liscio(uo / 0.06) * k) + ')'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(cx, cy, rs * 1.5 + FIN.diag * 0.55 * fuori3(uo), 0, TAU); c.stroke();
+      }
+      if (D > 0.01) {
+        bracci(c, rs, ro, D);
+        getti(c, rs, D);
+        lente(c, rs, D, false);
+        if (ro > ri) discoAccr(c, ri, ro, D, false);
+        lente(c, rs, D, true);
+        // scintille che si accendono sul disco
+        for (j = 0; j < FIN.scDisco.length; j++) {
+          var sd = FIN.scDisco[j], tw = Math.pow(Math.max(0, Math.sin(FIN.t * 2.5 + sd.ph)), 3);
+          if (tw < 0.05) continue;
+          var rr = ri + (ro - ri) * sd.f;
+          sulDisco(rr, sd.a + FIN.giroDisco * 1.6 * Math.pow(ri / rr, 1.5), FIN.q);
+          stellina(c, PX.x, PX.y, Math.max(0.8, rs * 0.05) * (0.6 + tw), 'rgba(255,250,230,', D * tw * 0.9);
+        }
+        granelli(c, ro, D, false);
+      }
+      if (FIN.fiammate.length) fiammate(c, false);
+      c.fillStyle = '#000'; c.beginPath(); c.arc(cx, cy, rs, 0, TAU); c.fill();
+      if (af > 0.01) {
+        c.strokeStyle = 'rgba(255,190,120,' + (0.22 * af) + ')'; c.lineWidth = Math.max(2, rs * 0.18);
+        c.beginPath(); c.arc(cx, cy, rs * 1.03, 0, TAU); c.stroke();
+        c.strokeStyle = 'rgba(255,248,230,' + (0.95 * af) + ')'; c.lineWidth = Math.max(1, rs * 0.035);
+        c.beginPath(); c.arc(cx, cy, rs * 1.01, 0, TAU); c.stroke();
+        // il secondo anello, sottilissimo, appena fuori dal primo
+        c.strokeStyle = 'rgba(255,236,210,' + (0.35 * af) + ')'; c.lineWidth = Math.max(0.6, rs * 0.012);
+        c.beginPath(); c.arc(cx, cy, rs * 1.075, 0, TAU); c.stroke();
+      }
+    }
+    function bucoDavanti(c, k) {
+      var rs = FIN.rs, D = FIN.dal * k, ro = rs * 3.1 * FIN.dsc, ri = rs * 1.32;
+      if (D < 0.01 || !(ro > ri)) return;
+      discoAccr(c, ri, ro, D, true);
+      c.save();
+      c.beginPath(); c.arc(FIN.cx, FIN.cy, rs * 1.05, 0, TAU); c.clip();
+      c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa); c.scale(1, FIN.q);
+      c.strokeStyle = 'rgba(6,10,24,' + (0.4 * D) + ')'; c.lineWidth = 1.2;
+      c.beginPath(); c.arc(0, 0, ri, 0, Math.PI); c.stroke();
+      c.restore();
+      granelli(c, ro, D, true);
+    }
+    // Fiammate: quelle sulla meta' lontana restano dietro l'ombra
+    function fiammate(c, davanti) {
+      var k = FIN.k;
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      FIN.fiammate.forEach(function (f) {
+        var u = f.t / f.dur, phi = f.th - FIN.alfa + FIN.verso * 3.2 * f.t;
+        if ((Math.sin(phi) > 0) !== davanti) return;
+        sulDisco(FIN.rAss * (1 - 0.3 * u), phi, FIN.q);
+        var x = PX.x, y = PX.y, a = liscio(f.t / 0.09) * (1 - u) * (1 - u) * k, R2 = Math.max(3, FIN.rbh * (0.2 + 0.6 * f.s) * (0.6 + 0.4 * (1 - u)));
+        var g = c.createRadialGradient(x, y, 0, x, y, R2);
+        g.addColorStop(0, 'rgba(255,255,255,' + Math.min(1, a * 1.3) + ')'); g.addColorStop(0.25, rgba(f.col, 0.85 * a)); g.addColorStop(1, rgba(f.col, 0));
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, R2, 0, TAU); c.fill();
+      });
+      c.restore();
+    }
+    // Quando implode: la luce rimasta corre al centro e un ultimo punto si spegne
+    function risucchio(c, F, k) {
+      var cx = FIN.cx, cy = FIN.cy, j;
+      c.save(); c.lineCap = 'round'; c.globalCompositeOperation = 'lighter';
+      for (j = 0; j < FIN.linee.length; j++) {
+        var ln = FIN.linee[j], p = clamp((F - FT.implode + 0.4 - ln.d * 0.9) / 2.4, 0, 1);
+        if (p <= 0 || p >= 1) continue;
+        var r = FIN.diag * 0.45 * ln.r * Math.pow(1 - p, 1.6) + 2, len = 36 * (1 - p) + 6;
+        c.strokeStyle = 'rgba(255,225,190,' + (Math.sin(Math.PI * p) * 0.55 * k) + ')'; c.lineWidth = 1.4;
+        c.beginPath(); c.moveTo(cx + Math.cos(ln.a) * r, cy + Math.sin(ln.a) * r);
+        c.lineTo(cx + Math.cos(ln.a) * (r + len), cy + Math.sin(ln.a) * (r + len)); c.stroke();
+      }
+      var pz = (F - FT.spento + 0.65) / 0.6;
+      if (pz > 0 && pz < 1) {
+        var a = Math.sin(Math.PI * pz) * k;
+        c.fillStyle = 'rgba(255,255,255,' + a + ')';
+        scintilla4(c, cx, cy, 2 + 9 * (1 - pz), pz * 2);
+        c.beginPath(); c.arc(cx, cy, 1.5 * (1 - pz) + 0.5, 0, TAU); c.fill();
+      }
+      c.restore();
+    }
+    // Milioni di stelle: entrano nel buco in un vortice, si raccolgono attorno
+    // al seme, poi il grande scoppio le scaglia ovunque
+    function polvereDisegna(c, F, k) {
+      if (F < 86 || F > FT.bang + 6) return;
+      var D = FIN.diag, j, z, tx = FIN.polvere;
+      if (!tx || !tx.cv || tx.fatti < POLVERE_N) return;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (j = 0; j < 3; j++) {
+        var a = 0, s = 1, rot = 0, fl = 1, copie = 1, giro = 0;
+        if (F < FT.spento) {
+          var t0 = 86 + j * 0.6, p = clamp((F - t0) / (FT.spento - 0.4 - t0), 0, 1);
+          a = liscio((F - t0) / 2) * (1 - liscio((F - (FT.spento - 1.1)) / 0.8));
+          s = (1.25 + 0.2 * j) * Math.pow(1 - p, 1.5);
+          rot = FIN.verso * ((F - t0) * (0.25 + 0.12 * j) + Math.pow(p, 3) * (5 + 2 * j));
+          fl = 1 - 0.55 * p; copie = 2; giro = 0.05;
+        } else if (F < FT.bang) {
+          if (j) continue;
+          var us = clamp((F - FT.seme) / (FT.bang - FT.seme), 0, 1);
+          a = 0.2 * liscio((F - FT.seme - 0.5) / 2) * (1 - liscio((F - FT.inspira) / 0.6));
+          s = (1.2 + 0.2 * j) * (1 - 0.85 * us); rot = FIN.verso * F * 0.05 * (j + 1);
+        } else {
+          var t = F - FT.bang;
+          s = 0.02 + (1.15 + 0.35 * j) * fuori3(t / (1.8 + 0.6 * j));
+          a = liscio((t - 0.3) / 0.3) * (1 - liscio((t - 0.5 - 0.4 * j) / (2.2 + 0.5 * j)));
+          rot = 0.05 * j * t;
+        }
+        a *= k;
+        if (a < 0.01 || s < 0.01) continue;
+        c.save(); c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa); c.scale(1, fl); c.rotate(rot + j * 2.1);
+        for (z = 0; z < copie; z++) {
+          var Ds = D * s;
+          c.globalAlpha = a * (z ? 0.4 : 1);
+          if (z && giro) c.rotate(-FIN.verso * giro);
+          c.drawImage(tx.cv, -Ds / 2, -Ds / 2, Ds, Ds);
+        }
+        c.restore();
+      }
+      c.restore();
+    }
+    // Un velo scuro ai bordi mentre il buco divora: lo sguardo va al centro
+    function vignetta(c, F, k) {
+      var v = (liscio((F - FT.ombra) / 8) * 0.24 + liscio((F - FT.sazio) / 2) * 0.1) * (1 - liscio((F - FT.implode - 0.8) / 1.5)) * k;
+      if (v < 0.01) return;
+      var g = c.createRadialGradient(FIN.cx, FIN.cy, FIN.diag * 0.28, FIN.cx, FIN.cy, FIN.diag * 0.75);
+      g.addColorStop(0, 'rgba(0,0,12,0)'); g.addColorStop(1, 'rgba(0,0,12,' + v + ')');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    }
+
+    // ── Il seme e il grande scoppio
+    function seme(c, F, k) {
+      var u = clamp((F - FT.seme) / (FT.inspira - FT.seme), 0, 1), ins = liscio((F - FT.inspira) / (FT.bang - FT.inspira));
+      var cx = FIN.cx, cy = FIN.cy, p = FIN.battito, sc = FIN.mn / 800 + 0.4, j;
+      var nasce = liscio((F - FT.seme) / 1.5) * (1 - liscio((F - FT.bang) / 0.15)) * k;
+      if (nasce < 0.005) return;
+      var h = (F * 0.25) % TINTE_SEME.length, i0 = Math.floor(h), col = mescolaTinte(TINTE_SEME[i0], TINTE_SEME[(i0 + 1) % TINTE_SEME.length], h - i0);
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      FIN.ondeSeme.forEach(function (o) {
+        var r = 4 + o.t * (60 + 90 * o.f) * sc, a = liscio(o.t / 0.1) * (1 - o.t / 2) * 0.35 * nasce;
+        c.strokeStyle = rgbaV(col, a); c.lineWidth = 1.2;
+        c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+      });
+      c.lineCap = 'round';
+      FIN.raggiSeme.forEach(function (n) {
+        var a = liscio(n.r / 40) * 0.7 * nasce;
+        c.strokeStyle = rgba(n.c, a); c.lineWidth = 1.1;
+        c.beginPath(); c.moveTo(cx + Math.cos(n.a) * n.r, cy + Math.sin(n.a) * n.r);
+        c.lineTo(cx + Math.cos(n.a) * (n.r + n.l), cy + Math.sin(n.a) * (n.r + n.l)); c.stroke();
+      });
+      // scintille che gli girano attorno, sempre piu' vicine
+      for (j = 0; j < FIN.orbite.length; j++) {
+        var ob = FIN.orbite[j], ro = (8 + 26 * u) * ob.r * (1 - 0.7 * ins) * sc, ao = ob.ph + F * ob.v * (1 + 2 * ins);
+        c.strokeStyle = rgba(ob.col, 0.55 * nasce); c.lineWidth = 1.4;
+        c.beginPath(); c.arc(cx, cy, ro, ao - 0.6 * Math.sign(ob.v), ao, ob.v < 0); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,' + (0.9 * nasce) + ')';
+        c.beginPath(); c.arc(cx + Math.cos(ao) * ro, cy + Math.sin(ao) * ro, 1.3, 0, TAU); c.fill();
+      }
+      var rg = (10 + 70 * u) * (1 + 0.45 * p) * (1 - 0.75 * ins) * sc;
+      var g = c.createRadialGradient(cx, cy, 0, cx, cy, rg);
+      g.addColorStop(0, 'rgba(255,255,255,' + (0.9 * nasce) + ')'); g.addColorStop(0.22, rgbaV(col, 0.55 * nasce)); g.addColorStop(1, rgbaV(col, 0));
+      c.fillStyle = g; c.beginPath(); c.arc(cx, cy, rg, 0, TAU); c.fill();
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = 'rgba(255,255,255,' + nasce + ')';
+      c.beginPath(); c.arc(cx, cy, (1 + 3.2 * u) * (1 + 0.4 * p) * (1 - 0.5 * ins), 0, TAU); c.fill();
+      c.fillStyle = rgbaV(mescolaTinte('#ffffff', TINTE_SEME[i0], 0.35), 0.9 * nasce);
+      scintilla4(c, cx, cy, (3 + 14 * u) * (1 + 0.5 * p) * (1 - 0.6 * ins), F * 0.4);
+      c.restore();
+    }
+    function bang(c, t, k) {
+      if (t > 9) return;
+      var cx = FIN.cx, cy = FIN.cy, D = FIN.diag, j;
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      FIN.nubi.forEach(function (n) {
+        var e = fuori3(t / 3.5), x = cx + Math.cos(n.a) * n.d * e, y = cy + Math.sin(n.a) * n.d * e, R2 = n.R * (0.3 + 0.7 * e);
+        var a = 0.3 * liscio(t / 0.5) * (1 - liscio((t - 1) / 4)) * k;
+        if (a < 0.004) return;
+        var g = c.createRadialGradient(x, y, 0, x, y, R2);
+        g.addColorStop(0, rgba(n.col, a)); g.addColorStop(0.3, rgba(n.col, a * 0.62)); g.addColorStop(0.55, rgba(n.col, a * 0.28));
+        g.addColorStop(0.8, rgba(n.col, a * 0.08)); g.addColorStop(1, rgba(n.col, 0));
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, R2, 0, TAU); c.fill();
+      });
+      c.globalCompositeOperation = 'source-over';
+      // la stella dell'esplosione, a spicchi e a strati, come nei cartoni
+      var es = fuori3(t / 0.9), ae = (1 - liscio((t - 0.15) / 1.3)) * k;
+      if (ae > 0.01) {
+        var STRATI = ['#5a189a', '#9d4edd', '#ff4d9d', '#ff9e3d', '#ffe66d', '#ffffff'], N = FIN.spicchi.length;
+        for (var s = 0; s < STRATI.length; s++) {
+          var Ro = D * 0.75 * es * (1 - s * 0.15), Ri = Ro * 0.55, rot = t * 0.25 + s * 0.12;
+          c.beginPath();
+          for (j = 0; j < N * 2; j++) {
+            var aj = j / (N * 2) * TAU + rot, rj = j % 2 ? Ri : Ro * FIN.spicchi[j / 2 | 0];
+            if (j) c.lineTo(cx + Math.cos(aj) * rj, cy + Math.sin(aj) * rj); else c.moveTo(cx + Math.cos(aj) * rj, cy + Math.sin(aj) * rj);
+          }
+          c.closePath();
+          c.fillStyle = rgba(STRATI[s], ae * (0.82 + 0.03 * s));
+          c.fill();
+          c.strokeStyle = 'rgba(6,10,24,' + (0.35 * ae) + ')'; c.lineWidth = 1.2; c.stroke();
+        }
+      }
+      // onde d'urto
+      var ONDE = [['#7df9ff', 1.0, 1.4], ['#ff8fab', 0.75, 1.8], ['#ffd166', 0.55, 2.3]];
+      for (j = 0; j < ONDE.length; j++) {
+        var uo = clamp(t / ONDE[j][2], 0, 1);
+        if (uo >= 1) continue;
+        c.strokeStyle = rgba(ONDE[j][0], (1 - liscio(uo)) * 0.7 * k); c.lineWidth = Math.max(1, 10 * (1 - uo));
+        c.beginPath(); c.arc(cx, cy, D * ONDE[j][1] * fuori3(uo), 0, TAU); c.stroke();
+      }
+      // i fuochi: piccole stelle a spicchi che si accendono qua e la'
+      FIN.lampi.forEach(function (l) {
+        var ul = (t - l.t0) / 0.55;
+        if (ul < 0 || ul > 1) return;
+        var al = (1 - ul) * k, Rl = l.R * fuori3(ul * 1.6);
+        c.fillStyle = rgba(l.col, 0.85 * al);
+        c.beginPath();
+        for (var q = 0; q < 16; q++) {
+          var aq = q / 16 * TAU + l.t0, rq = q % 2 ? Rl * 0.45 : Rl;
+          if (q) c.lineTo(l.x + Math.cos(aq) * rq, l.y + Math.sin(aq) * rq); else c.moveTo(l.x + Math.cos(aq) * rq, l.y + Math.sin(aq) * rq);
+        }
+        c.closePath(); c.fill();
+        c.fillStyle = 'rgba(255,255,255,' + (0.9 * al) + ')';
+        c.beginPath(); c.arc(l.x, l.y, Rl * 0.3, 0, TAU); c.fill();
+      });
+      // scintille, poi la nuvola di stelline che luccicano
+      c.globalCompositeOperation = 'lighter';
+      c.lineCap = 'round';
+      var E = FIN.esp, ultimo = null;
+      for (j = 0; j < E.length; j++) {
+        var p = E[j];
+        if (p.punto) continue;
+        var a = (1 - p.t / p.dur) * k;
+        if (a < 0.01) continue;
+        if (p.croce) { stellina(c, p.x, p.y, p.r * 1.6, 'rgba(' + rgbDi(p.col).join(',') + ',', a); continue; }
+        c.strokeStyle = rgba(p.col, a); c.lineWidth = p.r;
+        c.beginPath(); c.moveTo(p.x - p.vx * 0.05, p.y - p.vy * 0.05); c.lineTo(p.x, p.y); c.stroke();
+      }
+      for (j = 0; j < E.length; j++) {
+        var d = E[j];
+        if (!d.punto) continue;
+        var ad = (1 - d.t / d.dur) * liscio(d.t / 0.2) * (0.65 + 0.35 * Math.sin(d.t * 9 + d.ph)) * k;
+        if (ad < 0.01) continue;
+        if (d.col !== ultimo) { c.fillStyle = d.col; ultimo = d.col; }
+        c.globalAlpha = ad;
+        c.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2);
+      }
+      c.globalAlpha = 1;
+      // il bagliore
+      var bl = (1 - liscio(t / 1.6)) * k;
+      if (bl > 0.01) {
+        var rb = D * (0.15 + 1.1 * fuori3(t / 1.1)), gb = c.createRadialGradient(cx, cy, 0, cx, cy, rb);
+        gb.addColorStop(0, 'rgba(255,255,255,' + (0.85 * bl) + ')'); gb.addColorStop(0.25, 'rgba(255,140,220,' + (0.45 * bl) + ')');
+        gb.addColorStop(0.55, 'rgba(140,90,255,' + (0.28 * bl) + ')'); gb.addColorStop(1, 'rgba(120,80,255,0)');
+        c.fillStyle = gb; c.beginPath(); c.arc(cx, cy, rb, 0, TAU); c.fill();
+      }
+      c.globalCompositeOperation = 'source-over';
+      var bianco = (1 - liscio((t - 0.05) / 0.4)) * k;
+      if (bianco > 0.005) { c.fillStyle = 'rgba(255,255,255,' + bianco + ')'; c.fillRect(0, 0, W, H); }
+      c.restore();
+    }
+    // Un caldo bagliore d'oro saluta OROS che torna al suo posto. Sta dietro
+    // le lettere, come dietro la scritta della pagina: allo scambio non cambia nulla.
+    function bentornato(c, F, k) {
+      if (!FIN.orosFine) return;
+      var oro = liscio((F - FIN.orosFine + 0.8) / 0.6) * (1 - liscio((F - FIN.orosFine - 0.4) / 2.2)) * k;
+      if (oro < 0.01) return;
+      var go = c.createRadialGradient(FIN.cx, FIN.cy, 0, FIN.cx, FIN.cy, FIN.tw * 0.95);
+      go.addColorStop(0, 'rgba(255,215,0,' + (0.22 * oro) + ')'); go.addColorStop(1, 'rgba(255,180,40,0)');
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.fillStyle = go; c.beginPath(); c.arc(FIN.cx, FIN.cy, FIN.tw * 0.95, 0, TAU); c.fill();
+      c.restore();
+    }
+
     // ── Aggiornamento
     var T = 0, ultimo = 0;
     function aggiorna(dt) {
@@ -10895,12 +12684,15 @@ function ccDividendiCorrenti(tab) {
       par.x += (tx - par.x) * Math.min(1, dt * 2.5);
       par.y += (ty - par.y) * Math.min(1, dt * 2.5);
 
+      // A giro completo non partono altri eventi: uscito l'ultimo, il finale
+      var attesa = !!FIN || finaleInAttesa();
       if (T >= prossimo) {
-        if (eventi.length < 3) lancia(prossimoTipo());
+        if (eventi.length < 3 && !attesa) lancia(prossimoTipo());
         prossimo = T + rnd(6, 13) * scen.ritmo;
       }
+      if (attesa && !FIN && !eventi.length) finaleAvvia();
       if (T >= prossimaCadente) {
-        cadenti.push({ x: R() * W * 0.6 + W * 0.4, y: R() * H * 0.4, len: R() * 120 + 60, sp: R() * 4 + 3, a: 1 });
+        if (!FIN) cadenti.push({ x: R() * W * 0.6 + W * 0.4, y: R() * H * 0.4, len: R() * 120 + 60, sp: R() * 4 + 3, a: 1 });
         prossimaCadente = T + (2 + R() * 4) * scen.cadenti;
       }
       for (var j = cadenti.length - 1; j >= 0; j--) {
@@ -10959,6 +12751,7 @@ function ccDividendiCorrenti(tab) {
         onde[j].t += dt;
         if (onde[j].t >= 0.9) onde.splice(j, 1);
       }
+      if (FIN) finaleAggiorna(dt);
     }
 
     function disegna() {
@@ -10972,6 +12765,7 @@ function ccDividendiCorrenti(tab) {
         dipingiFondo(c);
       }
       var mn = Math.min(W, H);
+      if (FIN) finaleSotto(c);
 
       // Stelle
       for (j = 0; j < stelle.length; j++) {
@@ -10979,6 +12773,10 @@ function ccDividendiCorrenti(tab) {
         var lu = respiro(T / s.per + s.ph), a = (0.3 + 0.7 * lu) * s.a;
         var x = s.x * W - par.x * (4 + s.z * 10), y = s.y * H - par.y * (3 + s.z * 7);
         var base = s.oro ? 'rgba(255,224,150,' : 'rgba(200,220,255,';
+        if (FIN) {
+          if (!finaleStella(c, s, x, y, base, a)) continue;
+          x = VX.x; y = VX.y; a = VX.a;
+        }
         c.beginPath(); c.arc(x, y, s.r, 0, TAU);
         c.fillStyle = base + a + ')';
         c.fill();
@@ -10995,7 +12793,8 @@ function ccDividendiCorrenti(tab) {
         var al = p.alpha * liscio((T - p.nasce) / 5);
         var px = p.fx * W - par.x * 14 * p.z + Math.sin(T * 0.05 + p.ph) * 6;
         var py = p.fy * H - par.y * 10 * p.z + Math.cos(T * 0.04 + p.ph) * 4;
-        pianeta(c, p, px, py, p.rf * mn, al);
+        if (FIN) nelVortice(c, p.fv, px, py, 4, p.col, function (c2, x2, y2, sc, a2) { pianeta(c2, p, x2, y2, p.rf * mn * sc, al * a2); });
+        else pianeta(c, p, px, py, p.rf * mn, al);
       });
       eventi.forEach(function (e) {
         if (e.tipo !== 'pianeta') return;
@@ -11018,8 +12817,12 @@ function ccDividendiCorrenti(tab) {
 
       // Stazioni
       stazioniFisse.forEach(function (s) {
-        (STAZIONI[s.mod] || stazione)(c, s.fx * W - par.x * 16, s.fy * H + Math.sin(T * 0.5 + s.ph) * 6 - par.y * 11,
-                 s.k, s.rot, s.tilt, 0.9 * liscio((T - s.nasce) / 4));
+        var sx = s.fx * W - par.x * 16, sy = s.fy * H + Math.sin(T * 0.5 + s.ph) * 6 - par.y * 11;
+        var sal = 0.9 * liscio((T - s.nasce) / 4);
+        if (FIN) nelVortice(c, s.fv, sx, sy, 3, '#cfd8dc', function (c2, x2, y2, sc, a2, u) {
+          (STAZIONI[s.mod] || stazione)(c2, x2, y2, s.k * sc, s.rot, s.tilt + (s.fv ? s.fv.giro * u * u * 6 : 0), sal * a2);
+        });
+        else (STAZIONI[s.mod] || stazione)(c, sx, sy, s.k, s.rot, s.tilt, sal);
       });
       eventi.forEach(function (e) {
         if (e.tipo !== 'stazione') return;
@@ -11105,7 +12908,7 @@ function ccDividendiCorrenti(tab) {
       });
 
       // Navicelle
-      navi.forEach(function (n) { nave(c, n.sx, n.sy, n.k, n.ang, n.col, n.spinta, n.ph); });
+      navi.forEach(function (n) { if (FIN) finaleNave(c, n); else nave(c, n.sx, n.sy, n.k, n.ang, n.col, n.spinta, n.ph); });
       eventi.forEach(function (e) {
         if (!e.navi) return;
         var u = e.t / e.dur;
@@ -11128,11 +12931,13 @@ function ccDividendiCorrenti(tab) {
         c.lineWidth = 1.2;
         c.beginPath(); c.arc(o.x, o.y, 8 + f * 70, 0, TAU); c.stroke();
       });
+      if (FIN) finaleSopra(c);
     }
 
     var _spaceRunning = false;
     function draw(ts) {
       if (!visibile()) {
+        if (FIN) finaleChiudi();
         _spaceRunning = false; // stop: il loop riparte via __orosSpaceResume() al ritorno in Home
         ultimo = 0;
         return;
@@ -11154,7 +12959,16 @@ function ccDividendiCorrenti(tab) {
                scintille: scintille.length, polvere: polvere.length, onde: onde.length, navi: navi.length,
                pianeti: pianeti.length, stazioni: stazioniFisse.length, attivo: _spaceRunning,
                scarto: navi.reduce(function (m, n) { return Math.max(m, Math.hypot(n.ox, n.oy)); }, 0),
-               navePos: navi.length ? [navi[0].sx, navi[0].sy] : null };
+               navePos: navi.length ? [navi[0].sx, navi[0].sy] : null,
+               giro: { visti: eleggibili.filter(function (k) { return visti[k]; }).length, totale: eleggibili.length,
+                       completo: giroCompleto(), puo: finPuo },
+               finale: FIN ? { t: FIN.t, k: FIN.k, indietro: FIN.indietro, rinato: FIN.rinato, rs: FIN.rs,
+                               pagina: FIN.pagina ? FIN.pagina.unita.length : 0, lettere: FIN.lett ? FIN.lett.length : 0 } : null };
+    };
+    // Il finale subito, senza aspettare la fine del giro (dalla console del Mac)
+    window.__orosFinale = function () {
+      if (!FIN && !calmo && visibile()) finaleAvvia();
+      return !!FIN;
     };
     window.__orosSpaceResume();
   }
@@ -15080,6 +16894,7 @@ var _pfPendingEntry = null; // entry in attesa di conferma modal
 var pfSumMode = false;
 var pfSumSelected = Object.create(null); // { id: true } — senza prototipo: nessun falso positivo su chiavi tipo "constructor" 
 var _pfManualEditId = null; // id dell'operazione manuale in modifica
+var pfAnniAperti = Object.create(null); // { 2025: true } — righe degli anni passati aperte
 
 // ── Privacy: nasconde gli importi di card e somme. Resta acceso anche dopo
 //    una ricarica, ma solo su questo dispositivo.
@@ -15091,6 +16906,7 @@ function pfPrivToggle() {
   pfPriv = !pfPriv;
   orosLsSet(PF_PRIV_KEY, pfPriv ? '1' : '0');
   portafoglioRender({skipChart: true});
+  if (_pfChart) _pfChart.update('none');   // riscrive i valori dell'asse
 }
 var PF_ICO_OCCHIO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var PF_ICO_OCCHIO_NO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17.7 17.7 0 0 1-3.2 4.3"/><path d="M6.6 6.6C3.6 8.6 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>';
@@ -15108,6 +16924,45 @@ function pfPrivBtnSync() {
   b.title = pfPriv ? 'Mostra i valori' : 'Nascondi i valori';
   b.setAttribute('aria-label', b.title);
   b.setAttribute('aria-pressed', pfPriv ? 'true' : 'false');
+}
+// Dettaglio operazione: nasconde la seconda cella di ogni riga. Restano
+// etichette, ticker (gia' nel titolo) e date.
+var PF_PRIV_LIBERE = { 'Ticker': 1, 'Data realizzo': 1, 'Vendita prevista': 1 };
+function pfPrivMascheraTabelle(box) {
+  var righe = box.querySelectorAll('tr');
+  for (var i = 0; i < righe.length; i++) {
+    var td = righe[i].children;
+    if (td.length !== 2 || PF_PRIV_LIBERE[td[0].textContent] || td[1].textContent === '—') continue;
+    td[1].textContent = PF_PRIV_MASK;
+    td[1].style.color = 'var(--tv-muted)';
+  }
+}
+
+// Anno di un'operazione: quello della data di apertura, come i divisori dei mesi.
+function pfAnnoDi(entry) {
+  var k = pfMeseChiave(entry.addedAt || entry.openDate);
+  return k ? +k.slice(0, 4) : null;
+}
+// Lordo salvato all'apertura: premio lordo (CSP/CC), gain (BOT), lordo
+// (manuali). Senza il dato si usa il netto.
+function pfEntryLordo(entry) {
+  var r = entry.results || {};
+  var v = entry.tipo === 'bot' ? r.gain : (entry.tipo === 'manual' ? r.gross : r.premioLordo);
+  return (typeof v === 'number' && isFinite(v)) ? v : pfEntryNetProfit(entry);
+}
+// Operazioni del P&L Tot.: quelle dell'anno in corso, col filtro Aperte/Chiuse.
+// Senza data restano dentro, come prima.
+function pfTotAnno(list) {
+  var anno = new Date().getFullYear(), t = { netto: 0, lordo: 0 };
+  list.forEach(function(e){
+    if (pfFilterCur === 'open'   && e.status !== 'open')   return;
+    if (pfFilterCur === 'closed' && e.status !== 'closed') return;
+    var a = pfAnnoDi(e);
+    if (a && a !== anno) return;
+    t.netto += pfEntryNetProfit(e);
+    t.lordo += pfEntryLordo(e);
+  });
+  return t;
 }
 
 function pfEntryNetProfit(entry) {
@@ -15375,16 +17230,29 @@ function pfMeseChiave(iso) {
   if (isNaN(d.getTime())) return '';
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
-function pfMeseDivHtml(chiave) {
+function pfMeseDivHtml(chiave, tot) {
   var p = chiave.split('-');
   var nome;
   try { nome = new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }); }
   catch (e) { nome = p[1] + '/' + p[0]; }
   nome = nome.charAt(0).toUpperCase() + nome.slice(1);
   return '<div class="pf-mese" style="grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:6px;opacity:.55;">' +
-           '<span style="font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--tv-muted);font-family:\'Inter\',sans-serif;white-space:nowrap;">' + escapeHtml(nome) + '</span>' +
+           '<span style="font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--tv-muted);font-family:\'Inter\',sans-serif;white-space:nowrap;">' + escapeHtml(nome) + ' · ' + (pfPriv ? PF_PRIV_MASK : pfFmtAmount(tot, true)) + '</span>' +
            '<span style="flex:1;height:1px;background:var(--tv-bord);"></span>' +
          '</div>';
+}
+// Anno passato: una riga col totale netto delle chiuse, si apre al tocco
+var PF_ICO_CHEV = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;transition:transform .15s;';
+function pfAnnoRigaHtml(anno, tot, aperto) {
+  return '<div class="pf-anno" role="button" aria-expanded="' + aperto + '" onclick="pfAnnoToggle(' + anno + ')" style="grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:10px;opacity:.7;cursor:pointer;color:var(--tv-muted);">' +
+           '<span style="font-size:11px;font-weight:700;letter-spacing:.4px;font-family:\'Inter\',sans-serif;white-space:nowrap;">' + anno + ' · ' + (pfPriv ? PF_PRIV_MASK : pfFmtAmount(tot, true)) + '</span>' +
+           '<span style="flex:1;height:1px;background:var(--tv-bord);"></span>' +
+           PF_ICO_CHEV + (aperto ? 'transform:rotate(90deg);' : '') + '"><path d="M9 6l6 6-6 6"/></svg>' +
+         '</div>';
+}
+function pfAnnoToggle(anno) {
+  pfAnniAperti[anno] = !pfAnniAperti[anno];
+  portafoglioRender({skipChart: true});
 }
 
 // ── Render grafico profitti cumulativi
@@ -15512,6 +17380,12 @@ function pfRenderChart(closedList) {
         if (pfFilterCur !== 'all' && pfFilterCur !== 'closed') {
           pfSetFilter('all');
         }
+        // Operazione di un anno passato: senza aprirne la riga la card non c'e'
+        var annoOp = pfAnnoDi(entry);
+        if (annoOp && annoOp < new Date().getFullYear() && !pfAnniAperti[annoOp]) {
+          pfAnniAperti[annoOp] = true;
+          portafoglioRender({skipChart: true});
+        }
         // Aspetta che il DOM sia aggiornato poi scrolla
         setTimeout(function() {
           var card = document.querySelector('#pfContainer [data-pf-id="' + entry.id + '"]');
@@ -15539,6 +17413,7 @@ function pfRenderChart(closedList) {
               return Array.isArray(lbl) ? lbl.join(' · ') : lbl;
             },
             label: function(item) {
+              if (pfPriv) return [' P&L: ' + PF_PRIV_MASK, ' P&L TOT: ' + PF_PRIV_MASK];
               var idx = item.dataIndex;
               var cumVal = item.parsed.y;
               var singVal = singles[idx];
@@ -15565,6 +17440,7 @@ function pfRenderChart(closedList) {
             color: tickColor,
             font: { family: 'Inter', size: 11 },
             callback: function(v) {
+              if (pfPriv) return PF_PRIV_MASK;
               return (v < 0 ? '−' : '') + '€' + Math.abs(v).toFixed(0);
             }
           }
@@ -15592,13 +17468,9 @@ function pfRenderSummary(list) {
 
   var openList   = list.filter(function(e){ return e.status === 'open'; });
   var closedList = list.filter(function(e){ return e.status === 'closed'; });
-  // Somma delle operazioni mostrate: chiuse al realizzato, aperte al netto atteso
-  var totalProfit = 0;
-  list.forEach(function(e){
-    if (pfFilterCur === 'open'   && e.status !== 'open')   return;
-    if (pfFilterCur === 'closed' && e.status !== 'closed') return;
-    totalProfit += pfEntryNetProfit(e);
-  });
+  // Somma delle operazioni mostrate dell'anno in corso: chiuse al realizzato,
+  // aperte al netto atteso. Si azzera il 1° gennaio.
+  var totalProfit = pfTotAnno(list).netto;
 
   var profitColor = totalProfit >= 0 ? '#26a69a' : 'var(--tv-red)';
   var profitSign  = totalProfit >= 0 ? '+' : '−';
@@ -15611,17 +17483,18 @@ function pfRenderSummary(list) {
   var sumAbs   = fmtDec(Math.abs(sumValue), 2);
   var sumColor = sumValue >= 0 ? '#26a69a' : 'var(--tv-red)';
 
-  function pill(label, value, color, clickFilter, isActive) {
+  function pill(label, value, color, clickFilter, isActive, azione) {
     var base = 'display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;border:1px solid ' +
       (isActive ? 'rgba(61,155,255,0.5)' : 'var(--tv-bord)') +
       ';background:' + (isActive ? 'rgba(61,155,255,0.08)' : 'transparent') +
       ';font-family:\'Inter\',sans-serif;font-size:12px;transition:all 0.15s;';
-    var click = clickFilter
-      ? 'onclick=\'pfSetFilter("' + clickFilter + '")\' style=\'' + base + 'cursor:pointer;\'' +
+    var act = azione || (clickFilter ? 'pfSetFilter("' + clickFilter + '")' : '');
+    var click = act
+      ? 'onclick=\'' + act + '\' style=\'' + base + 'cursor:pointer;\'' +
         ' onmouseover=\'this.style.borderColor="rgba(61,155,255,0.5)"\'' +
         ' onmouseout=\'this.style.borderColor="' + (isActive ? 'rgba(61,155,255,0.5)' : 'var(--tv-bord)') + '"\''
       : 'style=\'' + base + '\'';
-    var id = clickFilter === 'open' ? 'id="pfBoxOpen"' : (clickFilter === 'closed' ? 'id="pfBoxClosed"' : '');
+    var id = clickFilter === 'open' ? 'id="pfBoxOpen"' : (clickFilter === 'closed' ? 'id="pfBoxClosed"' : (azione ? 'id="pfBoxTot"' : ''));
     return '<span ' + id + ' ' + click + '>' +
       '<span style="color:var(--tv-muted);font-size:10px;letter-spacing:0.5px;">' + label + '</span>' +
       '<span style="color:' + color + ';font-weight:700;">' + value + '</span>' +
@@ -15644,15 +17517,16 @@ function pfRenderSummary(list) {
 
   var sep = '<span style="color:var(--tv-bord);font-size:14px;margin:0 2px;">·</span>';
 
-  summaryEl.innerHTML =
+  document.getElementById('pfSumPills').innerHTML =
     '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0 16px;">' +
       pill('Aperte', openList.length, pfFilterCur === 'open' ? '#3d9bff' : 'var(--tv-text)', 'open', pfFilterCur === 'open') +
       pill('Chiuse', closedList.length, pfFilterCur === 'closed' ? '#3d9bff' : 'var(--tv-text)', 'closed', pfFilterCur === 'closed') +
       sep +
-      pill('P&L Tot.', pfPriv ? PF_PRIV_MASK : (profitSign + '€' + profitAbs), pfPriv ? 'var(--tv-muted)' : profitColor, null, false) +
+      pill('P&L Tot.', pfPriv ? PF_PRIV_MASK : (profitSign + '€' + profitAbs), pfPriv ? 'var(--tv-muted)' : profitColor, null, pfRendAperto, 'pfRendToggle()') +
       sep +
       pillSum(pfSumMode) +
     '</div>';
+  if (pfRendAperto) pfRendSync();
 }
 
 
@@ -15708,15 +17582,32 @@ function portafoglioRender(opts) {
 
     html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">';
 
-    var mesePrec = null;
+    // Le chiuse degli anni passati vanno ognuna nel proprio blocco; le altre
+    // restano dove erano. Ogni blocco tiene il suo divisore di mese corrente.
+    var annoCorr = new Date().getFullYear();
+    var corrente = { html: '', mese: null };
+    var perAnno = Object.create(null), anni = [];
+    var totMese = Object.create(null);
+    group.entries.forEach(function(e) {
+      if (e.status !== 'closed') return;
+      var k = pfMeseChiave(e.addedAt || e.openDate);
+      if (k) totMese[k] = (totMese[k] || 0) + pfEntryNetProfit(e);
+    });
     group.entries.forEach(function(entry) {
+      var dest = corrente;
+      var annoOp = entry.status === 'closed' ? pfAnnoDi(entry) : null;
+      if (annoOp && annoOp < annoCorr) {
+        if (!perAnno[annoOp]) { perAnno[annoOp] = { html: '', mese: null, tot: 0 }; anni.push(annoOp); }
+        dest = perAnno[annoOp];
+        dest.tot += pfEntryNetProfit(entry);
+      }
       // Operazioni chiuse: una riga leggera col mese ogni volta che cambia.
       // Non filtra e non riordina: la lista resta quella di prima.
       if (entry.status === 'closed') {
         var mese = pfMeseChiave(entry.addedAt || entry.openDate);
-        if (mese !== mesePrec) {
-          mesePrec = mese;
-          if (mese) html += pfMeseDivHtml(mese);
+        if (mese !== dest.mese) {
+          dest.mese = mese;
+          if (mese) dest.html += pfMeseDivHtml(mese, totMese[mese]);
         }
       }
       var isCsp    = entry.tipo === 'csp';
@@ -15777,7 +17668,7 @@ function portafoglioRender(opts) {
       var hoverOn  = pfSumMode ? '' : 'this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'0 8px 24px rgba(0,0,0,0.25)\'';
       var hoverOff = pfSumMode ? '' : 'this.style.transform=\'none\';this.style.boxShadow=\'none\'';
 
-      html +=
+      dest.html +=
         '<div data-pf-id="' + entry.id + '" onclick="' + clickHandler + '" ' +
         'style="cursor:pointer;background:' + cardBg + ';border:1px solid ' + cardBord + ';border-radius:10px;padding:16px 18px;transition:box-shadow 0.2s,transform 0.15s,border-color 0.15s,background 0.15s;" ' +
         'onmouseover="' + hoverOn + '" ' +
@@ -15795,6 +17686,11 @@ function portafoglioRender(opts) {
         '</div>';
     });
 
+    html += corrente.html;
+    anni.sort(function(x, y){ return y - x; }).forEach(function(a) {
+      var aperto = !!pfAnniAperti[a];
+      html += pfAnnoRigaHtml(a, perAnno[a].tot, aperto) + (aperto ? perAnno[a].html : '');
+    });
     html += '</div>';
   });
 
@@ -15928,13 +17824,17 @@ function pfOpenDetailModal(id) {
     var pColor = entry.closedProfit >= 0 ? '#26a69a' : 'var(--tv-red)';
     var pBg    = entry.closedProfit >= 0 ? 'rgba(38,166,154,0.06)' : 'rgba(255,77,109,0.06)';
     var pBord  = entry.closedProfit >= 0 ? 'rgba(38,166,154,0.25)' : 'rgba(255,77,109,0.25)';
+    var pLbl   = entry.closedProfit >= 0 ? 'Profit' : 'Loss';
+    var pVal   = pfFmtAmount(entry.closedProfit, true);
+    // Privacy: il segno non deve trapelare ne' dal colore ne' dall'etichetta
+    if (pfPriv) { pColor = 'var(--tv-muted)'; pBg = 'var(--tv-bg)'; pBord = 'var(--tv-bord)'; pLbl = 'P&L'; pVal = PF_PRIV_MASK; }
     body +=
       '<div style="margin-top:12px;background:' + pBg + ';border:1px solid ' + pBord + ';border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
         '<div>' +
-          '<div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:4px;font-family:\'Inter\',sans-serif;">' + (entry.closedProfit >= 0 ? 'Profit' : 'Loss') + '</div>' +
+          '<div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:4px;font-family:\'Inter\',sans-serif;">' + pLbl + '</div>' +
           (entry.closeNote ? '<div style="margin-top:5px;font-size:11px;color:var(--tv-muted);font-style:italic;font-family:\'Inter\',sans-serif;">' + escapeHtml(entry.closeNote) + '</div>' : '') +
         '</div>' +
-        '<div style="font-size:24px;font-weight:800;color:' + pColor + ';font-family:\'Inter\',sans-serif;text-align:right;">' + pfFmtAmount(entry.closedProfit, true) + '</div>' +
+        '<div style="font-size:24px;font-weight:800;color:' + pColor + ';font-family:\'Inter\',sans-serif;text-align:right;">' + pVal + '</div>' +
       '</div>';
   }
 
@@ -15944,6 +17844,7 @@ function pfOpenDetailModal(id) {
   }
 
   document.getElementById('storiaModalBody').innerHTML = body;
+  if (pfPriv) pfPrivMascheraTabelle(document.getElementById('storiaModalBody'));
 
   var loadBtn = document.getElementById('storiaModalLoad');
   document.getElementById('storiaModalDelete').style.display = 'none';
@@ -16219,6 +18120,63 @@ function pfManualConfirm() {
   _pfManualEditId = null;
   document.getElementById('pfManualModal').style.display = 'none';
   portafoglioRender();
+}
+
+// ── P&L Tot.: rendimento netto sul capitale inserito a mano e P&L lordo,
+//    sulle stesse operazioni del P&L Tot. (anno in corso, filtro attivo)
+var PF_CAPITALE = null;   // salvato con le impostazioni, quindi anche sul cloud
+var pfRendAperto = false;
+function pfRendToggle() {
+  if (pfRendAperto) pfRendSalva();
+  pfRendAperto = !pfRendAperto;
+  // Il campo si riempie solo all'apertura: i ridisegni non toccano cio' che si sta scrivendo
+  if (pfRendAperto) {
+    var inp = document.getElementById('pfRendCap');
+    inp.value = PF_CAPITALE ? fmtDec(PF_CAPITALE, PF_CAPITALE % 1 ? 2 : 0) : '';
+    inp._orosPrima = inp.value;   // base del formattatore delle migliaia
+  }
+  document.getElementById('pfRendBox').style.display = pfRendAperto ? 'block' : 'none';
+  portafoglioRender({skipChart: true});   // pillola accesa e valori allineati
+}
+function pfRendSync() {
+  var inp = document.getElementById('pfRendCap');
+  if (pfPriv) inp.style.setProperty('-webkit-text-security', 'disc');
+  else inp.style.removeProperty('-webkit-text-security');
+  pfRendPosiziona();
+  pfRendCalc();
+}
+// Il riquadro esce da sotto la pillola P&L Tot. e resta nella barra
+function pfRendPosiziona() {
+  var box = document.getElementById('pfRendBox'), pill = document.getElementById('pfBoxTot');
+  if (!box || !pill) return;
+  var max = box.parentNode.clientWidth - box.offsetWidth;
+  box.style.top  = (pill.offsetTop + pill.offsetHeight) + 'px';
+  box.style.left = Math.max(0, Math.min(pill.offsetLeft, max)) + 'px';
+}
+window.addEventListener('resize', function() { if (pfRendAperto) pfRendPosiziona(); });
+function pfRendPct(v) { return isNaN(v) ? '—' : (v < 0 ? '−' : '+') + fmtPct(Math.abs(v)); }
+function pfRendCalc() {
+  var t = pfTotAnno(pfLoad());
+  var cap = parseNum(document.getElementById('pfRendCap').value);
+  var rend  = cap > 0 ? t.netto / cap : NaN;
+  var rendL = cap > 0 ? t.lordo / cap : NaN;
+  pfRendOut('netto', pfFmtAmount(t.netto, true), t.netto);
+  pfRendOut('rend', pfRendPct(rend), rend);
+  pfRendOut('lordo', pfFmtAmount(t.lordo, true), t.lordo);
+  pfRendOut('rendL', pfRendPct(rendL), rendL);
+}
+function pfRendOut(k, txt, n) {
+  var el = document.querySelector('#pfRendBox [data-pf-rend="' + k + '"]');
+  var vuoto = txt === '—';
+  el.textContent = (pfPriv && !vuoto) ? PF_PRIV_MASK : txt;
+  el.style.color = (pfPriv || vuoto) ? 'var(--tv-muted)' : (n >= 0 ? '#26a69a' : 'var(--tv-red)');
+}
+function pfRendSalva() {
+  var v = parseNum(document.getElementById('pfRendCap').value);
+  var nuovo = (v > 0 && isFinite(v)) ? v : null;
+  if (nuovo === PF_CAPITALE) return;
+  PF_CAPITALE = nuovo;
+  orosCfgSave();
 }
 
 document.getElementById('pfManualModal').addEventListener('click', function(e) {
@@ -16620,6 +18578,9 @@ function pbSAA(){
   var calibrato = pbMk(w, (lo + hi) / 2);
   calibrato.forEach(function(b){ w[b.id] = Math.max(0, b.w); });
   var volStrat = pbVolPf(calibrato);
+  // pesi strategici normalizzati, prima dello scenario: servono al report
+  var strat = {}, stTot = calibrato.reduce(function(a, b){ return a + Math.max(0, b.w); }, 0);
+  calibrato.forEach(function(b){ strat[b.id] = stTot > 0 ? Math.max(0, b.w) / stTot * 100 : 0; });
 
   // ── inclinazione dal Outlook: relativa, limitata a metà banda ──
   var M = pbMeteo(), tiltInfo = null;
@@ -16673,7 +18634,7 @@ function pbSAA(){
 
   /* filter() crea un array nuovo: le proprietà vanno agganciate DOPO, non prima */
   out.macro = M; out.tilt = tiltInfo; out.deRisk = deRisk; out.prof = prof;
-  out.volStrat = volStrat; out.volTatt = pbVolPf(out); out.volTarget = target;
+  out.volStrat = volStrat; out.volTatt = pbVolPf(out); out.volTarget = target; out.strat = strat;
   return out;
 }
 /* ══ editing dei pesi ══
@@ -17622,133 +19583,351 @@ function pbSalvaStorico(){
   }
 }
 
-/* ══════════════ REPORT PDF ══════════════ */
+/* ══════════════ REPORT PDF ══════════════
+   Impaginazione da report di private bank: copertina con indice, sintesi con
+   gli indicatori chiave, allocazione, rischio e scenario.
+   Grafici in SVG misurati in millimetri: nitidi sia in stampa sia nel PDF. */
+var PB_RP_GR = {
+  EQ:    { n:'Azionario',      c:'#1f4e9e' },
+  RATES: { n:'Titoli di Stato', c:'#2b8a8a' },
+  CREDIT:{ n:'Credito',        c:'#7a9e4f' },
+  REAL:  { n:'Attivi reali',   c:'#d4a53c' },
+  CASH:  { n:'Liquidità',      c:'#9aa5b5' },
+  ALTRO: { n:'Altro',          c:'#a05c7b' }
+};
+var PB_RP_ORD = ['EQ','RATES','CREDIT','REAL','CASH','ALTRO'];
+var PB_RP_QC  = { gl:'#4f9d69', su:'#e08a3c', ra:'#4a7fc1', st:'#c0504d' };
+var PB_RP_NAVY = '#0b1f3a', PB_RP_GOLD = '#c9a24a', PB_RP_MUTED = '#6b7280', PB_RP_LINE = '#e3e7ee';
+
+function pbRpGruppo(s){
+  var b = PB_BLK.find(function(x){ return x.id === s.blk; });
+  if (b) return b.g;
+  var e = (PB.extra || []).find(function(x){ return x.id === s.blk; });
+  return (e && PB_RP_GR[e.g]) ? e.g : 'ALTRO';
+}
+/* tinte della stessa classe: dalla piena alla piu' chiara */
+function pbRpTono(hex, k, n){
+  if (n <= 1) return hex;
+  var t = k / (n - 1) * 0.55, c = parseInt(hex.slice(1), 16);
+  var m = function(v){ return Math.round(v + (255 - v) * t); };
+  return 'rgb(' + m(c >> 16 & 255) + ',' + m(c >> 8 & 255) + ',' + m(c & 255) + ')';
+}
+function pbRpTetto(v){
+  if (!(v > 0)) return 10;
+  var p = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100];
+  for (var i = 0; i < p.length; i++) if (v <= p[i]) return p[i];
+  return Math.ceil(v / 20) * 20;
+}
+function pbRpSvg(w, h, body){
+  return '<svg class="rp-svg" width="' + w + 'mm" height="' + h + 'mm" viewBox="0 0 ' + w + ' ' + h + '">' + body + '</svg>';
+}
+function pbRpTxt(x, y, t, o){
+  o = o || {};
+  return '<text x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + (o.s || 2.3) + '"' +
+    (o.a ? ' text-anchor="' + o.a + '"' : '') + (o.w ? ' font-weight="' + o.w + '"' : '') +
+    ' fill="' + (o.c || PB_RP_MUTED) + '">' + t + '</text>';
+}
+/* ciambella: items [{v, c}] */
+function pbRpDonut(items, d, c1, c2){
+  var r = d / 2, r0 = r * 0.6, tot = items.reduce(function(a, x){ return a + Math.max(0, x.v); }, 0) || 1, acc = 0, out = '';
+  var P = function(a, rr){ return (r + rr * Math.cos(a)).toFixed(2) + ' ' + (r + rr * Math.sin(a)).toFixed(2); };
+  items.forEach(function(x){
+    if (!(x.v > 0)) return;
+    var a0 = acc / tot * 2 * Math.PI - Math.PI / 2; acc += x.v;
+    var a1 = acc / tot * 2 * Math.PI - Math.PI / 2;
+    if (a1 - a0 > 2 * Math.PI - 0.001) a1 = a0 + 2 * Math.PI - 0.001;
+    var big = (a1 - a0) > Math.PI ? 1 : 0;
+    out += '<path d="M' + P(a0, r) + ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + P(a1, r) + ' L' + P(a1, r0) +
+      ' A' + r0 + ' ' + r0 + ' 0 ' + big + ' 0 ' + P(a0, r0) + ' Z" fill="' + x.c + '" stroke="#fff" stroke-width="0.4"/>';
+  });
+  if (c1) out += pbRpTxt(r, r + 0.9, c1, { s:d * 0.13, a:'middle', w:800, c:PB_RP_NAVY });
+  if (c2) out += pbRpTxt(r, r + d * 0.13, c2, { s:d * 0.052, a:'middle' });
+  return pbRpSvg(d, d, out);
+}
+/* colonne affiancate: cats [etichetta], serie [{n, c, v:[...]}], valori in % */
+function pbRpCols(cats, serie, W, H){
+  var L = 7, B = 8, T = 4, iw = W - L - 1, ih = H - B - T, mx = 0, out = '';
+  serie.forEach(function(s){ s.v.forEach(function(v){ mx = Math.max(mx, v); }); });
+  mx = pbRpTetto(mx);
+  for (var k = 0; k <= 4; k++) {
+    var y = T + ih - ih * k / 4;
+    out += '<line x1="' + L + '" x2="' + (W - 1) + '" y1="' + y.toFixed(2) + '" y2="' + y.toFixed(2) + '" stroke="' + PB_RP_LINE + '" stroke-width="0.25"/>' +
+      pbRpTxt(L - 1.2, y + 0.8, pbF(mx * k / 4, 0) + '%', { s:2, a:'end' });
+  }
+  var gw = iw / cats.length, bw = Math.min(6, gw * 0.72 / serie.length);
+  cats.forEach(function(c, i){
+    var x0 = L + gw * i + (gw - bw * serie.length) / 2;
+    serie.forEach(function(s, j){
+      var v = s.v[i] || 0, h = ih * v / mx, x = x0 + j * bw;
+      out += '<rect x="' + x.toFixed(2) + '" y="' + (T + ih - h).toFixed(2) + '" width="' + (bw - 0.7).toFixed(2) + '" height="' + Math.max(0, h).toFixed(2) + '" rx="0.4" fill="' + s.c + '"/>';
+      if (v >= 0.5) out += pbRpTxt(x + (bw - 0.7) / 2, T + ih - h - 0.9, pbF(v, 0), { s:1.8, a:'middle', c:'#374151' });
+    });
+    var cx = L + gw * i + gw / 2, sp = c.length > 10 ? c.lastIndexOf(' ', Math.ceil(c.length / 2) + 2) : -1;
+    if (sp > 0) out += pbRpTxt(cx, T + ih + 3.6, pbEsc(c.slice(0, sp)), { s:2, a:'middle', c:'#374151' }) + pbRpTxt(cx, T + ih + 6.2, pbEsc(c.slice(sp + 1)), { s:2, a:'middle', c:'#374151' });
+    else out += pbRpTxt(cx, T + ih + 3.8, pbEsc(c), { s:2, a:'middle', c:'#374151' });
+  });
+  return pbRpSvg(W, H, out);
+}
+/* barre divergenti: items [{l, v}] con v in % relativo */
+function pbRpDiverg(items, W){
+  var R = 5.6, LW = 40, H = items.length * R + 6, cx = LW + (W - LW) / 2, half = (W - LW) / 2 - 9, mx = 0, out = '';
+  items.forEach(function(x){ mx = Math.max(mx, Math.abs(x.v)); });
+  mx = mx || 1;
+  out += '<line x1="' + cx + '" x2="' + cx + '" y1="1" y2="' + (H - 4) + '" stroke="#9aa5b5" stroke-width="0.3"/>';
+  items.forEach(function(x, i){
+    var y = 2 + i * R, w = half * Math.abs(x.v) / mx, pos = x.v >= 0;
+    out += pbRpTxt(0, y + 3, pbEsc(x.l), { s:2.2, c:'#374151' }) +
+      '<rect x="' + (pos ? cx : cx - w).toFixed(2) + '" y="' + (y + 0.6).toFixed(2) + '" width="' + w.toFixed(2) + '" height="3.4" rx="0.5" fill="' + (pos ? '#2b8a8a' : '#c0504d') + '"/>' +
+      pbRpTxt(pos ? cx + w + 1.2 : cx - w - 1.2, y + 3, (pos ? '+' : '−') + pbF(Math.abs(x.v), 1) + '%', { s:2, a:pos ? 'start' : 'end', w:700, c:pos ? '#2b8a8a' : '#c0504d' });
+  });
+  out += pbRpTxt(cx - 2, H - 0.6, 'sottopeso', { s:1.9, a:'end' }) + pbRpTxt(cx + 2, H - 0.6, 'sovrappeso', { s:1.9 });
+  return pbRpSvg(W, H, out);
+}
+/* coppie di barre: items [{l, a, b}] — a = peso, b = contributo al rischio */
+function pbRpPair(items, W){
+  var R = 6.4, LW = 38, H = items.length * R + 2, mx = 0, out = '';
+  items.forEach(function(x){ mx = Math.max(mx, x.a, x.b); });
+  var bw = W - LW - 10;
+  items.forEach(function(x, i){
+    var y = 1 + i * R;
+    out += pbRpTxt(0, y + 3.4, pbEsc(x.l), { s:2.2, c:'#374151' }) +
+      '<rect x="' + LW + '" y="' + (y + 0.5).toFixed(2) + '" width="' + (bw * x.a / mx).toFixed(2) + '" height="2.3" rx="0.4" fill="' + PB_RP_NAVY + '"/>' +
+      '<rect x="' + LW + '" y="' + (y + 3.1).toFixed(2) + '" width="' + (bw * x.b / mx).toFixed(2) + '" height="2.3" rx="0.4" fill="' + PB_RP_GOLD + '"/>' +
+      pbRpTxt(LW + bw * x.a / mx + 1, y + 2.4, pbF(x.a, 1) + '%', { s:1.8, c:PB_RP_NAVY, w:700 }) +
+      pbRpTxt(LW + bw * x.b / mx + 1, y + 5, pbF(x.b, 1) + '%', { s:1.8, c:'#9a7a2e', w:700 });
+  });
+  return pbRpSvg(W, H, out);
+}
+/* linee delle ultime letture dell'Outlook, con il nastro dei quadranti sotto */
+function pbRpLinea(L, W, H){
+  var LP = 7, B = 10, T = 3, iw = W - LP - 2, ih = H - B - T, mx = 0, out = '';
+  L.forEach(function(e){ mx = Math.max(mx, Math.abs(e.bx || 0), Math.abs(e.by || 0)); });
+  mx = mx > 0 ? Math.ceil(mx * 10) / 10 : 1;
+  var X = function(i){ return LP + (L.length > 1 ? iw * i / (L.length - 1) : iw / 2); };
+  var Y = function(v){ return T + ih / 2 - ih / 2 * v / mx; };
+  [-1, -0.5, 0, 0.5, 1].forEach(function(k){
+    var y = Y(mx * k);
+    out += '<line x1="' + LP + '" x2="' + (W - 2) + '" y1="' + y.toFixed(2) + '" y2="' + y.toFixed(2) + '" stroke="' + (k === 0 ? '#9aa5b5' : PB_RP_LINE) + '" stroke-width="' + (k === 0 ? 0.35 : 0.25) + '"/>' +
+      pbRpTxt(LP - 1.2, y + 0.8, pbF(mx * k, 1), { s:1.9, a:'end' });
+  });
+  [['by', '#1f4e9e'], ['bx', '#c0504d']].forEach(function(sr){
+    var pts = L.map(function(e, i){ return X(i).toFixed(2) + ',' + Y(e[sr[0]] || 0).toFixed(2); }).join(' ');
+    out += '<polyline points="' + pts + '" fill="none" stroke="' + sr[1] + '" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>';
+    L.forEach(function(e, i){ out += '<circle cx="' + X(i).toFixed(2) + '" cy="' + Y(e[sr[0]] || 0).toFixed(2) + '" r="0.75" fill="#fff" stroke="' + sr[1] + '" stroke-width="0.45"/>'; });
+  });
+  var sw = L.length > 1 ? iw / (L.length - 1) : iw;
+  L.forEach(function(e, i){
+    var x = X(i), x0 = Math.max(LP, x - sw / 2), x1 = Math.min(W - 2, x + sw / 2);
+    out += '<rect x="' + x0.toFixed(2) + '" y="' + (T + ih + 1.4).toFixed(2) + '" width="' + Math.max(0.5, x1 - x0 - 0.3).toFixed(2) + '" height="1.8" fill="' + (PB_RP_QC[e.quadrante] || '#c3cad4') + '"/>';
+    var d = String(e.date || '').split('-');
+    if (L.length <= 8 || i % Math.ceil(L.length / 8) === 0 || i === L.length - 1)
+      out += pbRpTxt(x, T + ih + 6.6, d.length === 3 ? d[2] + '/' + d[1] : '', { s:1.9, a:'middle' });
+  });
+  return pbRpSvg(W, H, out);
+}
+/* scala di rischio: 0 … max, con l'obiettivo e i due valori */
+function pbRpScala(target, strat, prop, W){
+  var H = 15, L = 1, iw = W - 2, mx = Math.max(target * 1.6, prop * 1.2, strat * 1.2), out = '';
+  var X = function(v){ return L + iw * Math.min(v, mx) / mx; };
+  out += '<rect x="' + L + '" y="5" width="' + iw + '" height="3.2" rx="1.6" fill="#eef1f6"/>' +
+    '<rect x="' + L + '" y="5" width="' + (X(target) - L).toFixed(2) + '" height="3.2" rx="1.6" fill="#dbe7f3"/>' +
+    '<line x1="' + X(target).toFixed(2) + '" x2="' + X(target).toFixed(2) + '" y1="3.6" y2="9.6" stroke="' + PB_RP_NAVY + '" stroke-width="0.5"/>' +
+    pbRpTxt(X(target), 2.6, 'obiettivo ' + pbF(target, 1) + '%', { s:1.9, a:'middle', c:PB_RP_NAVY, w:700 });
+  // il valore piu' basso scrive a sinistra del suo punto, il piu' alto a destra: le etichette non si toccano
+  [[strat, '#9aa5b5', 'strategica', PB_RP_MUTED], [prop, PB_RP_GOLD, 'proposta', '#9a7a2e']].forEach(function(z, i, a){
+    var basso = z[0] < a[1 - i][0] || (z[0] === a[1 - i][0] && i === 0);
+    out += '<circle cx="' + X(z[0]).toFixed(2) + '" cy="6.6" r="1.7" fill="' + z[1] + '" stroke="#fff" stroke-width="0.5"/>' +
+      pbRpTxt(X(z[0]) + (basso ? -2.4 : 2.4), 12.6, z[2] + ' ' + pbF(z[0], 1) + '%', { s:1.9, a:basso ? 'end' : 'start', c:z[3], w:700 });
+  });
+  return pbRpSvg(W, H, out);
+}
+
 function pbPdf(){
-  var cap = pbN(PB.cap), M = pbMeteo(), saa = pbSAA(), R = pbRegole();
+  var cap = pbN(PB.cap), M = pbMeteo(), saa = pbSAA();
   if (!PB.slots.length) PB.slots = pbSlots();
   var nome = (PB.cur && (PB.pf.find(function(x){ return x.id === PB.cur; }) || {}).nome) || pbNomeCorr();
   var oggi = new Date().toLocaleDateString('it-IT', { day:'2-digit', month:'long', year:'numeric' });
-  var prof = ({ cons:'Difensivo', bil:'Bilanciato', din:'Dinamico', aggr:'Aggressivo' })[PB.p.rischio || 'bil'];
-  var COL = ['#0e2a2f','#17605c','#1f8f80','#38a89d','#5cbfb5','#8ad4cb','#f0b429','#d99a1f','#b4761a','#8c99a8','#c3cad4','#6b7280'];
-  var maxW = Math.max.apply(null, PB.slots.map(function(s){ return s.w; }));
-  var head = function(pag){
-    return '<div class="rhead"><div class="rhead-l">OROS</div><div class="rhead-r">' + pbEsc(nome) + ' · ' + oggi + '</div></div>';
+  var profK = PB.p.rischio || 'bil';
+  var prof = ({ cons:'Difensivo', bil:'Bilanciato', din:'Dinamico', aggr:'Aggressivo' })[profK];
+  var NP = 4;
+  var head = function(){
+    return '<div class="rp-hd"><div class="rp-hd-l">OROS<span>Asset Management</span></div>' +
+      '<div class="rp-hd-r">' + pbEsc(nome) + ' · ' + oggi + '</div></div>';
   };
-  var foot = function(pag){
-    return '<div class="rfoot"><span>' + pbEsc(nome) + '</span><span>Documento riservato · pagina ' + pag + ' di 4</span></div>';
+  var foot = function(n){
+    return '<div class="rp-ft"><span>Documento riservato · ad uso esclusivo del destinatario</span><span>Pagina ' + n + ' di ' + NP + '</span></div>';
+  };
+  var sez = function(num, t, s){
+    return '<div class="rp-sec"><div class="rp-sec-n">' + num + '</div><div><div class="rp-sec-t">' + t + '</div>' +
+      (s ? '<div class="rp-sec-s">' + s + '</div>' : '') + '</div></div>';
   };
 
-  // ciambella
-  var acc = 0, seg = '';
-  PB.slots.forEach(function(s, i){
-    var a0 = acc / 100 * 360 - 90, a1 = (acc + s.w) / 100 * 360 - 90; acc += s.w;
-    var r = 46, R2 = 74, cx = 86, cy = 86, rad = Math.PI / 180;
-    var p = function(ang, rr){ return [(cx + rr * Math.cos(ang * rad)).toFixed(1), (cy + rr * Math.sin(ang * rad)).toFixed(1)]; };
-    var A = p(a0, R2), B = p(a1, R2), C = p(a1, r), D = p(a0, r), big = (a1 - a0) > 180 ? 1 : 0;
-    seg += '<path d="M' + A + ' A' + R2 + ' ' + R2 + ' 0 ' + big + ' 1 ' + B + ' L' + C + ' A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + D + ' Z" fill="' + COL[i % COL.length] + '"/>';
+  // ── dati: classi di attivo dagli strumenti, strategico e rischio dai blocchi
+  var perGr = {}, nGr = {};
+  PB.slots.forEach(function(s){ var g = pbRpGruppo(s); perGr[g] = (perGr[g] || 0) + s.w; nGr[g] = (nGr[g] || 0) + 1; });
+  var classi = PB_RP_ORD.filter(function(g){ return perGr[g] > 0.05; });
+  var strat = saa.strat || {}, propGr = {}, stratGr = {};
+  saa.forEach(function(b){ var g = PB_RP_GR[b.g] ? b.g : 'ALTRO'; propGr[g] = (propGr[g] || 0) + b.w; });
+  PB_BLK.forEach(function(b){ if (strat[b.id]) stratGr[b.g] = (stratGr[b.g] || 0) + strat[b.id]; });
+  var classiSP = PB_RP_ORD.filter(function(g){ return (propGr[g] || 0) > 0.05 || (stratGr[g] || 0) > 0.05; });
+  // colore di ogni strumento: la sua classe, in tinte diverse se la classe ne ha piu' d'uno
+  var kGr = {}, colS = {};
+  PB.slots.slice().sort(function(a, b){ return b.w - a.w; }).forEach(function(s){
+    var g = pbRpGruppo(s); kGr[g] = (kGr[g] || 0);
+    colS[s.id] = pbRpTono(PB_RP_GR[g].c, kGr[g]++, nGr[g]);
   });
-
-  // barre per gruppo funzionale
-  var GR = {}; saa.forEach(function(b){ GR[b.ruolo] = (GR[b.ruolo] || 0) + b.w; });
-  var grK = Object.keys(GR).sort(function(a, b){ return GR[b] - GR[a]; });
-  var stack = grK.map(function(k, i){ return '<span style="width:' + GR[k].toFixed(1) + '%;background:' + COL[i % COL.length] + '"></span>'; }).join('');
+  // contributo al rischio: derivata della volatilita' del modello, nessuna formula nuova
+  var vol = pbVolPf(saa), rc = [];
+  saa.forEach(function(b, i){
+    var h = 0.05, up = saa.map(function(x, j){ return { g:x.g, v:x.v, w:x.w + (i === j ? h : 0) }; });
+    var dn = saa.map(function(x, j){ return { g:x.g, v:x.v, w:x.w - (i === j ? h : 0) }; });
+    rc.push(vol > 0 ? b.w * (pbVolPf(up) - pbVolPf(dn)) / (2 * h) / vol * 100 : 0);
+  });
+  var rcTot = rc.reduce(function(a, x){ return a + x; }, 0) || 1;
+  var coppie = saa.map(function(b, i){ return { l:b.nome, a:b.w, b:rc[i] / rcTot * 100 }; })
+                  .sort(function(a, b){ return b.a - a.a; });
+  var tilt = (saa.tilt && saa.tilt.det && saa.tilt.det.length)
+    ? saa.tilt.det.map(function(d){ return { l:d.nome, v:d.rel }; }).sort(function(a, b){ return b.v - a.v; }) : [];
+  var perdita = saa.volTatt * 2.2;
+  var Lm = [];
+  try { Lm = (typeof meteoLoad === 'function' ? meteoLoad() : []).slice().sort(function(a, b){ return a.date < b.date ? -1 : 1; }).slice(-12); } catch (e) { Lm = []; }
+  var dataIt = function(iso){ var d = String(iso || '').split('-'); return d.length === 3 ? d[2] + '/' + d[1] + '/' + d[0] : '—'; };
+  var legenda = function(lista){
+    return lista.map(function(x){
+      return '<div class="rp-lg"><span class="rp-dot" style="background:' + x.c + '"></span><span class="rp-lg-n">' + x.n + '</span>' +
+        '<span class="rp-lg-v">' + x.v + '</span>' + (x.e ? '<span class="rp-lg-e">' + x.e + '</span>' : '') + '</div>';
+    }).join('');
+  };
+  var sov = tilt.filter(function(t){ return t.v > 0; }).slice(0, 2).map(function(t){ return t.l.toLowerCase(); });
+  var sot = tilt.filter(function(t){ return t.v < 0; }).slice(-2).reverse().map(function(t){ return t.l.toLowerCase(); });
 
   var html =
    // ── 1 · COPERTINA ──
-   '<div class="pb-rpage pb-rcover"><div class="pb-rc-in">' +
-     '<div class="pb-rc-logo">OROS</div><div class="pb-rc-rule"></div>' +
-     '<div class="pb-rc-t">' + pbEsc(nome) + '</div>' +
-     '<div class="pb-rc-s">Proposta di allocazione patrimoniale<br>Profilo ' + prof + ' · orizzonte ' + pbEsc(PB.p.orizzonte) + ' anni' +
-       (M.ok ? '<br>Scenario macroeconomico: ' + PB_QN[M.q] : '') + '</div>' +
-     '<div class="pb-rc-grid">' +
-       '<div class="pb-rc-box"><div class="pb-rc-bl">Capitale</div><div class="pb-rc-bv">' + pbEur(cap) + '</div></div>' +
-       '<div class="pb-rc-box"><div class="pb-rc-bl">Volatilità attesa</div><div class="pb-rc-bv">' + pbF(saa.volTatt) + '%</div></div>' +
-       '<div class="pb-rc-box"><div class="pb-rc-bl">Posizioni</div><div class="pb-rc-bv">' + PB.slots.length + '</div></div>' +
+   '<div class="pb-rpage rp-cover">' +
+     '<div class="rp-cv-top"><div class="rp-cv-logo">OROS</div><div class="rp-cv-date">' + oggi + '</div></div>' +
+     '<div class="rp-cv-art">' + pbRpDonut(classi.map(function(g){ return { v:perGr[g], c:PB_RP_GR[g].c }; }), 96) + '</div>' +
+     '<div class="rp-cv-main">' +
+       '<div class="rp-cv-k">Proposta di allocazione patrimoniale</div>' +
+       '<div class="rp-cv-t">' + pbEsc(nome) + '</div>' +
+       '<div class="rp-cv-rule"></div>' +
+       '<div class="rp-cv-s">Profilo ' + prof + ' · orizzonte ' + pbEsc(PB.p.orizzonte || '—') + ' anni' +
+         (M.ok ? '<br>Scenario macroeconomico: ' + PB_QN[M.q] : '') + '</div>' +
      '</div>' +
-     '<div class="pb-rc-foot">' + oggi + ' · Documento riservato, destinato esclusivamente al destinatario</div>' +
-   '</div></div>' +
+     '<div class="rp-cv-kpi">' +
+       '<div><span>Capitale</span><b>' + pbEur(cap) + '</b></div>' +
+       '<div><span>Volatilità attesa</span><b>' + pbF(saa.volTatt) + '%</b></div>' +
+       '<div><span>Posizioni</span><b>' + PB.slots.length + '</b></div>' +
+       '<div><span>Classi di attivo</span><b>' + classi.length + '</b></div>' +
+     '</div>' +
+     '<div class="rp-cv-idx"><div class="rp-cv-idx-t">Indice</div>' +
+       [['01', 'Sintesi', 2], ['02', 'Allocazione', 3], ['03', 'Rischio e scenario', 4]].map(function(x){
+         return '<div class="rp-cv-idx-r"><span class="n">' + x[0] + '</span><span class="t">' + x[1] + '</span><span class="p">' + x[2] + '</span></div>';
+       }).join('') +
+     '</div>' +
+     '<div class="rp-cv-ft">Documento riservato, destinato esclusivamente al destinatario. Non costituisce consulenza finanziaria personalizzata.</div>' +
+   '</div>' +
 
    // ── 2 · SINTESI ──
    '<div class="pb-rpage">' + head() +
-     '<h2>Sintesi</h2>' +
-     '<div class="rkpis">' +
-       '<div class="rkpi"><div class="rkl">Capitale</div><div class="rkv">' + pbEur(cap) + '</div><div class="rks">da allocare</div></div>' +
-       '<div class="rkpi gold"><div class="rkl">Volatilità attesa</div><div class="rkv">' + pbF(saa.volTatt) + '%</div><div class="rks">annua</div></div>' +
-       '<div class="rkpi red"><div class="rkl">Perdita attesa</div><div class="rkv">−' + pbF(saa.volTatt * 2.2, 0) + '%</div><div class="rks">' + pbEur(cap * saa.volTatt * 2.2 / 100) + '</div></div>' +
+     sez('01', 'Sintesi', 'Il portafoglio in una pagina') +
+     '<div class="rp-kpis">' +
+       '<div class="rp-kpi" style="border-top-color:' + PB_RP_NAVY + '"><div class="rp-kl">Capitale</div><div class="rp-kv">' + pbEur(cap) + '</div><div class="rp-ks">' + PB.slots.length + ' posizioni</div></div>' +
+       '<div class="rp-kpi" style="border-top-color:' + PB_RP_GOLD + '"><div class="rp-kl">Volatilità attesa</div><div class="rp-kv">' + pbF(saa.volTatt) + '%</div><div class="rp-ks">obiettivo ' + pbF(saa.volTarget, 1) + '%</div></div>' +
+       '<div class="rp-kpi" style="border-top-color:#c0504d"><div class="rp-kl">Perdita stimata</div><div class="rp-kv">−' + pbF(perdita, 0) + '%</div><div class="rp-ks">anno peggiore · −' + pbEur(cap * perdita / 100) + '</div></div>' +
+       '<div class="rp-kpi" style="border-top-color:' + (M.ok ? PB_RP_QC[M.q] : '#9aa5b5') + '"><div class="rp-kl">Scenario</div><div class="rp-kv sm">' + (M.ok ? PB_QN[M.q] : 'n.d.') + '</div><div class="rp-ks">' + (M.ok ? 'lettura del ' + dataIt(M.date) : 'nessun Outlook salvato') + '</div></div>' +
      '</div>' +
-     '<h2>Composizione</h2>' +
-     '<div style="display:flex;gap:8mm;align-items:center;margin-bottom:4mm;">' +
-       '<svg width="172" height="172" viewBox="0 0 172 172" style="flex-shrink:0">' + seg +
-       '<text x="86" y="82" text-anchor="middle" style="font-size:9px;fill:#6b7280;letter-spacing:1px">POSIZIONI</text>' +
-       '<text x="86" y="98" text-anchor="middle" style="font-size:20px;font-weight:800;fill:#0e2a2f">' + PB.slots.length + '</text></svg>' +
-       '<div style="flex:1">' +
-         PB.slots.map(function(s, i){
-           var f = PB.fill[s.id] || {};
-           return '<div class="rlegend"><span class="rdot" style="background:' + COL[i % COL.length] + '"></span>' +
-             '<span style="flex:1">' + pbEsc(f.nome || s.nome) + '</span><b>' + pbF(s.w) + '%</b></div>';
-         }).join('') +
-       '</div></div>' +
-     '<h2>Ruolo dei blocchi</h2>' +
-     '<div class="rstack">' + stack + '</div>' +
-     '<div style="display:flex;flex-wrap:wrap;gap:2mm 6mm;">' +
-       grK.map(function(k, i){ return '<div class="rlegend" style="margin:0"><span class="rdot" style="background:' + COL[i % COL.length] + '"></span>' + pbEsc(k) + ' <b>' + pbF(GR[k]) + '%</b></div>'; }).join('') +
+     '<div class="rp-g2">' +
+       '<div class="rp-card"><div class="rp-h3">Allocazione per classe di attivo</div>' +
+         '<div class="rp-donut-c">' + pbRpDonut(classi.map(function(g){ return { v:perGr[g], c:PB_RP_GR[g].c }; }), 44, PB.slots.length, 'POSIZIONI') + '</div>' +
+         '<div class="rp-lgs">' + legenda(classi.map(function(g){ return { c:PB_RP_GR[g].c, n:PB_RP_GR[g].n, v:pbF(perGr[g]) + '%', e:pbEur(cap * perGr[g] / 100) }; })) + '</div></div>' +
+       '<div class="rp-card"><div class="rp-h3">Strategico e proposto</div>' +
+         pbRpCols(classiSP.map(function(g){ return PB_RP_GR[g].n; }), [
+           { n:'Strategico', c:'#b8c4d6', v:classiSP.map(function(g){ return stratGr[g] || 0; }) },
+           { n:'Proposto',   c:PB_RP_NAVY, v:classiSP.map(function(g){ return propGr[g] || 0; }) }
+         ], 79, 72) +
+         '<div class="rp-mini-lg"><span><i style="background:#b8c4d6"></i>Strategico, dal profilo</span><span><i style="background:' + PB_RP_NAVY + '"></i>Proposto, con scenario e scelte</span></div></div>' +
      '</div>' +
-     '<div class="rnote"><b>Come è stata costruita.</b> L\u2019allocazione parte da un profilo ' + prof.toLowerCase() +
-       ', con una perdita massima tollerata di circa il ' + PB_DDT[PB.p.rischio || 'bil'] + '% nel peggior anno. I pesi sono calibrati ' +
-       'sulla volatilità obiettivo con un modello a cinque fattori correlati' +
-       (M.ok ? ', poi adattati allo scenario macroeconomico corrente entro limiti prefissati' : '') +
-       '. Ogni blocco ha un ruolo dichiarato: motore di rendimento, zavorra, carry, diversificatore o riserva.</div>' +
+     '<div class="rp-call"><div class="rp-call-t">In sintesi</div><ul>' +
+       '<li>Profilo ' + prof.toLowerCase() + ': perdita massima tollerata di circa il ' + PB_DDT[profK] + '% nel peggior anno; quella stimata per questo portafoglio è il ' + pbF(perdita, 0) + '%.</li>' +
+       '<li>I pesi sono calibrati sulla volatilità obiettivo con un modello a cinque fattori correlati' + (M.ok ? ', poi adattati allo scenario corrente entro limiti prefissati' : '') + '.</li>' +
+       (sov.length || sot.length ? '<li>Lo scenario ' + (M.ok ? PB_QN[M.q] : '') + ' porta in sovrappeso ' + (sov.join(' e ') || '—') + ' e in sottopeso ' + (sot.join(' e ') || '—') + '.</li>' : '') +
+       (saa.deRisk ? '<li>Il semaforo di rischio riduce l’azionario del ' + pbF((1 - saa.deRisk.mult) * 100, 0) + '%, spostato sulla liquidità.</li>' : '') +
+       '<li>Ogni blocco ha un ruolo dichiarato: motore di rendimento, zavorra, carry, diversificatore o riserva.</li>' +
+     '</ul></div>' +
      foot(2) +
    '</div>' +
 
-   // ── 3 · DETTAGLIO ──
+   // ── 3 · ALLOCAZIONE ──
    '<div class="pb-rpage">' + head() +
-     '<h2>Allocazione dettagliata</h2>' +
-     '<table><thead><tr><th>Strumento</th><th>ISIN</th><th class="rn">Peso</th><th class="rn">Importo</th><th class="rn">Ingresso</th></tr></thead><tbody>' +
-     PB.slots.map(function(s){
-       var f = PB.fill[s.id] || {};
-       var t = ['gov_mid','gov_long','linker','mon','ig'].indexOf(s.blk) >= 0 ? 'Subito' : (['oro','comm'].indexOf(s.blk) >= 0 ? '2 tranche' : '4 tranche');
-       return '<tr><td>' + pbEsc(f.nome || s.nome) + '</td><td style="font-size:7.6pt;color:#6b7280">' + pbEsc(f.isin || '—') + '</td>' +
-         '<td class="rn"><b>' + pbF(s.w) + '%</b><div class="rbar"><span style="width:' + (s.w / maxW * 100).toFixed(0) + '%"></span></div></td>' +
-         '<td class="rn">' + pbEur(cap * s.w / 100) + '</td><td class="rn" style="font-size:8pt;color:#6b7280">' + t + '</td></tr>';
-     }).join('') +
-     '<tr class="rtot"><td colspan="2">Totale</td><td class="rn">100,0%</td><td class="rn">' + pbEur(cap) + '</td><td></td></tr>' +
+     sez('02', 'Allocazione', 'Strumenti, pesi e modalità di ingresso') +
+     '<table class="rp-t rp-t-all' + (PB.slots.length > 13 ? ' rp-dense' : '') + '"><thead><tr><th style="width:5mm"></th><th>Strumento</th><th>ISIN</th><th>Classe</th><th class="rn" style="width:38mm">Peso</th><th class="rn">Importo</th><th class="rn">Ingresso</th></tr></thead><tbody>' +
+     (function(){
+       var mxW = Math.max.apply(null, PB.slots.map(function(s){ return s.w; }).concat([1]));
+       return PB.slots.slice().sort(function(a, b){ return b.w - a.w; }).map(function(s){
+         var f = PB.fill[s.id] || {}, g = pbRpGruppo(s);
+         var t = ['gov_mid','gov_long','linker','mon','ig'].indexOf(s.blk) >= 0 ? 'Subito' : (['oro','comm'].indexOf(s.blk) >= 0 ? '2 tranche' : '4 tranche');
+         return '<tr><td><span class="rp-dot" style="background:' + colS[s.id] + '"></span></td>' +
+           '<td><b>' + pbEsc(f.nome || s.nome) + '</b></td><td class="rp-mut">' + pbEsc(f.isin || '—') + '</td>' +
+           '<td class="rp-mut">' + PB_RP_GR[g].n + '</td>' +
+           '<td class="rn"><div class="rp-wcell"><div class="rp-wbar"><span style="width:' + (s.w / mxW * 100).toFixed(0) + '%;background:' + colS[s.id] + '"></span></div><b>' + pbF(s.w) + '%</b></div></td>' +
+           '<td class="rn">' + pbEur(cap * s.w / 100) + '</td><td class="rn rp-mut">' + t + '</td></tr>';
+       }).join('');
+     })() +
+     '<tr class="rp-tot"><td></td><td colspan="3">Totale</td><td class="rn">100,0%</td><td class="rn">' + pbEur(cap) + '</td><td></td></tr>' +
      '</tbody></table>' +
-     '<h2>Blocchi funzionali</h2>' +
-     '<table><thead><tr><th>Blocco</th><th>Ruolo</th><th class="rn">Peso</th><th class="rn">Volatilità</th></tr></thead><tbody>' +
-     saa.map(function(b){ return '<tr><td>' + pbEsc(b.nome) + '</td><td>' + pbEsc(b.ruolo) + '</td><td class="rn">' + pbF(b.w) + '%</td><td class="rn" style="color:#6b7280">' + pbF(b.v) + '%</td></tr>'; }).join('') +
-     '</tbody></table>' +
+     '<div class="rp-g2" style="margin-top:5mm">' +
+       '<div class="rp-card"><div class="rp-h3">Ruolo dei blocchi</div>' +
+         (function(){
+           var GR = {}; saa.forEach(function(b){ GR[b.ruolo] = (GR[b.ruolo] || 0) + b.w; });
+           var ks = Object.keys(GR).sort(function(a, b){ return GR[b] - GR[a]; });
+           var pal = ['#0b1f3a', '#1f4e9e', '#2b8a8a', '#7a9e4f', '#d4a53c', '#e08a3c', '#a05c7b', '#9aa5b5', '#5b6b82', '#c3cad4', '#3f6e9e', '#b07d3a'];
+           return '<div class="rp-stack">' + ks.map(function(k, i){ return '<span style="width:' + GR[k].toFixed(2) + '%;background:' + pal[i % pal.length] + '"></span>'; }).join('') + '</div>' +
+             '<div class="rp-lgs two">' + legenda(ks.map(function(k, i){ return { c:pal[i % pal.length], n:pbEsc(k), v:pbF(GR[k]) + '%' }; })) + '</div>';
+         })() +
+       '</div>' +
+       '<div class="rp-card"><div class="rp-h3">Ingresso sul mercato</div>' +
+         (function(){
+           var sub = 0, due = 0, quat = 0;
+           PB.slots.forEach(function(s){
+             if (['gov_mid','gov_long','linker','mon','ig'].indexOf(s.blk) >= 0) sub += s.w;
+             else if (['oro','comm'].indexOf(s.blk) >= 0) due += s.w; else quat += s.w;
+           });
+           return '<div class="rp-ing">' + pbRpDonut([{ v:sub, c:'#2b8a8a' }, { v:due, c:'#d4a53c' }, { v:quat, c:'#1f4e9e' }], 24, pbF(sub, 0) + '%', 'SUBITO') +
+             '<div class="rp-lgs">' + legenda([
+               { c:'#2b8a8a', n:'Subito: obbligazionario e liquidità', v:pbF(sub) + '%' },
+               { c:'#d4a53c', n:'In 2 tranche: oro e materie prime', v:pbF(due) + '%' },
+               { c:'#1f4e9e', n:'In 4 tranche settimanali: azionario', v:pbF(quat) + '%' }
+             ]) + '</div></div>' +
+             '<div class="rp-fn">Su obbligazionario e liquidità non si fa timing. L\u2019azionario entra in quattro tranche settimanali a data fissa, per ridurre la varianza del punto di ingresso.</div>';
+         })() +
+       '</div>' +
+     '</div>' +
      foot(3) +
    '</div>' +
 
-   // ── 4 · REGOLE, DELIBERA, AVVERTENZE ──
+   // ── 4 · RISCHIO E SCENARIO ──
    '<div class="pb-rpage">' + head() +
-     '<h2>Regole di gestione</h2>' +
-     '<table><tbody>' +
-     '<tr><td style="width:48mm"><b>Banda di ribilanciamento</b></td><td>±' + R.banda + '% relativo al peso obiettivo</td></tr>' +
-     '<tr><td><b>Riduzione al tetto</b></td><td>una posizione che supera l\u2019obiettivo per apprezzamento viene riportata all\u2019obiettivo</td></tr>' +
-     '<tr><td><b>Perdita massima</b></td><td>' + pbF(R.stop, 1) + '% del patrimonio per posizione (' + pbEur(cap * R.stop / 100) + ')</td></tr>' +
-     '<tr><td><b>Operazione minima</b></td><td>' + pbEur(R.minTrade) + '</td></tr>' +
-     '<tr><td><b>Ordine di vendita</b></td><td>prima le posizioni in perdita, poi ETC e azioni, per ultimi gli ETF in utile</td></tr>' +
-     '<tr><td><b>Revisione</b></td><td>a ogni aggiornamento dello scenario macroeconomico</td></tr>' +
-     '</tbody></table>' +
-     '<h2>Delibera</h2>' +
-     '<table><tbody>' +
-     '<tr><td style="width:48mm"><b>Deliberato da</b></td><td>' + pbEsc([PB.delChi, PB.delRuolo].filter(Boolean).join(' — ') || '—') + '</td></tr>' +
-     '<tr><td><b>Data</b></td><td>' + oggi + '</td></tr>' +
-     '<tr><td><b>Motivazione</b></td><td>' + pbEsc(PB.delNota || '—') + '</td></tr>' +
-     '</tbody></table>' +
-     '<h2>Avvertenze</h2>' +
-     '<p class="rdisc">Le volatilità e le perdite attese sono <b>stime</b> basate su parametri storici e su un modello semplificato ' +
-     'a fattori correlati: non sono previsioni e i valori realizzati possono discostarsene in misura significativa, soprattutto nei ' +
-     'periodi di stress in cui le correlazioni fra le classi di attivo tendono a convergere.</p>' +
-     '<p class="rdisc">L\u2019adattamento allo scenario macroeconomico è dimensionato entro limiti prefissati e ridotto quando la ' +
-     'lettura è recente, incerta o basata su poche rilevazioni. La classificazione degli scenari è per sua natura retrospettiva: ' +
-     'conferma un contesto già in corso e riconosce le svolte con ritardo.</p>' +
-     '<p class="rdisc">Questo documento ha finalità informativa e non costituisce consulenza finanziaria personalizzata, ' +
-     'sollecitazione al pubblico risparmio né raccomandazione all\u2019investimento. I rendimenti passati non sono indicativi di ' +
-     'quelli futuri. Prima di ogni decisione è necessario leggere la documentazione d\u2019offerta degli strumenti e valutarne ' +
-     'l\u2019adeguatezza rispetto alla propria situazione.</p>' +
+     sez('03', 'Rischio e scenario', 'Quanto può oscillare il portafoglio e perché è inclinato così') +
+     '<div class="rp-card"><div class="rp-h3">Volatilità attesa annua</div>' + pbRpScala(saa.volTarget, saa.volStrat, saa.volTatt, 172) +
+       '<div class="rp-kv3"><div><span>Perdita tollerata</span><b>−' + PB_DDT[profK] + '%</b></div><div><span>Perdita stimata</span><b>−' + pbF(perdita, 0) + '%</b></div><div><span>Importo</span><b>−' + pbEur(cap * perdita / 100) + '</b></div></div></div>' +
+     '<div class="rp-g2">' +
+       '<div class="rp-card"><div class="rp-h3">Peso e contributo al rischio</div>' + pbRpPair(coppie, 79) +
+         '<div class="rp-mini-lg"><span><i style="background:' + PB_RP_NAVY + '"></i>Peso</span><span><i style="background:' + PB_RP_GOLD + '"></i>Quota della volatilità</span></div></div>' +
+       '<div class="rp-card"><div class="rp-h3">Posizionamento tattico</div>' +
+         (tilt.length ? pbRpDiverg(tilt, 79) + '<div class="rp-fn">Variazione relativa del peso rispetto allo strategico, dovuta allo scenario.</div>'
+                      : '<div class="rp-empty">Nessuna inclinazione: ' + (M.ok ? 'la lettura dell’Outlook è troppo debole o vecchia per spostare i pesi.' : 'nessun Outlook salvato.') + '</div>') +
+       '</div>' +
+     '</div>' +
+     '<div class="rp-card"><div class="rp-h3">Contesto macroeconomico</div>' +
+       (Lm.length ? '<div class="rp-macro">' + pbRpLinea(Lm, 108, 44) +
+         '<div class="rp-macro-r"><div class="rp-q" style="background:' + (PB_RP_QC[M.q] || '#9aa5b5') + '">' + (M.ok ? PB_QN[M.q] : 'n.d.') + '</div>' +
+         '<div class="rp-macro-d">' + (M.ok ? PB_QD[M.q] : '') + '</div>' +
+         '<div class="rp-macro-m">Lettura del ' + dataIt(M.date) + ' · ' + M.run + (M.run === 1 ? ' rilevazione' : ' rilevazioni consecutive') + '<br>Intensità dell’adattamento: ' + pbF((M.scala || 0) * 100, 0) + '% del massimo</div></div></div>' +
+         '<div class="rp-mini-lg"><span><i style="background:#1f4e9e"></i>Crescita</span><span><i style="background:#c0504d"></i>Inflazione</span>' +
+           Object.keys(PB_RP_QC).map(function(q){ return '<span><i style="background:' + PB_RP_QC[q] + '"></i>' + PB_QN[q].charAt(0) + PB_QN[q].slice(1).toLowerCase() + '</span>'; }).join('') + '</div>'
+       : '<div class="rp-empty">Nessun Outlook salvato: il portafoglio resta sulla sola allocazione strategica.</div>') +
+     '</div>' +
+     '<div class="rp-fn">Il contributo al rischio è la quota della volatilità attesa attribuibile a ciascun blocco, ricavata dallo stesso modello a fattori correlati usato per la calibrazione.</div>' +
      foot(4) +
    '</div>';
 
@@ -17830,6 +20009,31 @@ function pbSetFillPf(pfid, sid, k, v){
   var pf = PB.pf.find(function(x){ return x.id === pfid; }); if (!pf) return;
   pf.fill[sid] = pf.fill[sid] || {}; pf.fill[sid][k] = v; pbSave();
 }
+/* Ricontrolla: rilegge l'Outlook piu' recente e ricalcola obiettivi e
+   operazioni. Il ricalcolo c'era gia' a ogni apertura, ma la pagina restava
+   identica e il bottone sembrava morto; su telefono il tocco andava perso,
+   perche' l'uscita dal campo ridisegnava il pannello sotto il dito.
+   Ora il campo in corso si salva e l'esito si legge sotto l'intestazione. */
+var _pbControllo = null;   // { id, t } dell'ultimo controllo, solo per la sessione
+function pbRicontrolla(id){
+  var ae = document.activeElement;
+  if (ae && ae.tagName === 'INPUT' && ae.blur) ae.blur();
+  _pbControllo = { id:id, t:new Date() };
+  pbRGest();
+}
+function pbEsitoHtml(pf, M, attivo, nAz){
+  if (!_pbControllo || _pbControllo.id !== pf.id) return '';
+  var t = _pbControllo.t, ora = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  if (!M.ok) return '<div class="pb-nb warn"><div class="pb-nbt">↻ Ricontrollato alle ' + ora + '</div>' +
+    'Nessun Outlook salvato: gli obiettivi restano quelli della creazione. Salva un Outlook e ricontrolla.</div>';
+  var d = String(M.date).split('-'), vecchio = M.giorni > 7;
+  return '<div class="pb-nb ' + (vecchio || nAz ? 'warn' : 'ok') + '"><div class="pb-nbt">↻ Ricontrollato alle ' + ora + '</div>' +
+    'Outlook del <b>' + d[2] + '/' + d[1] + '/' + d[0] + '</b>, scenario <b>' + PB_QN[M.q] + '</b>. ' +
+    (vecchio ? 'La lettura ha ' + M.giorni + ' giorni: l\u2019adattamento allo scenario è ridotto, aggiornala prima di operare. ' : '') +
+    (attivo ? (nAz ? '<b>' + nAz + (nAz === 1 ? ' operazione' : ' operazioni') + '</b> oltre la banda: le trovi nella colonna Azione.'
+                   : 'Tutte le posizioni sono dentro banda: nessuna operazione.')
+            : 'Inserisci quantità e prezzi per controllare le posizioni.') + '</div>';
+}
 function pbRGest(){
   var w = document.getElementById('pbGestOut'); if (!w) return;
   var M = pbMeteo();
@@ -17891,10 +20095,11 @@ function pbRGest(){
      '<input value="' + pbEsc(pf.nome) + '" oninput="pbRenamePf(\'' + pf.id + '\',this.value)" ' +
      'placeholder="Nome del portafoglio" ' +
      'style="flex:1;min-width:180px;background:transparent;border:none;border-bottom:1px solid var(--border);padding:6px 2px;color:var(--text);font-family:\'Inter\',sans-serif;font-size:17px;font-weight:800;outline:none;">' +
-     '<button class="pb-btn sm pri" onclick="pbRGest()">↻ Ricontrolla</button>' +
+     '<button class="pb-btn sm pri" onmousedown="event.preventDefault()" onclick="pbRicontrolla(\'' + pf.id + '\')">↻ Ricontrolla</button>' +
      '<button class="pb-btn sm ghost" onclick="pbPdfPf(\'' + pf.id + '\')">📄 Report</button>' +
      '<button class="pb-btn sm ghost" onclick="pbDelPf(\'' + pf.id + '\')">Elimina</button>' +
    '</div>' +
+   pbEsitoHtml(pf, M, attivo, nAz) +
 
    '<div class="pb-kpi">' +
     '<div class="pb-k hl"><div class="pb-kl">Valore</div><div class="pb-kv">' + pbEur(attivo ? tot : cap) + '</div><div class="pb-ks">' + (attivo ? pf.slots.length + ' posizioni' : 'da investire') + '</div></div>' +
