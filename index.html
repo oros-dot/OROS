@@ -437,8 +437,15 @@ function orosAzFlash(btn, ms) {
 }
 
 // goPage defined first — always available
+// Pagina corrente, per ritrovarla dopo una ricarica. sessionStorage vive
+// quanto la scheda del browser: un'apertura nuova riparte dalla Home.
+function orosPaginaMemo(p) {
+  try { sessionStorage.setItem('oros_pagina', p); } catch (e) {}
+}
+
 function goPage(p) {
   window.__orosCurPage = p;
+  orosPaginaMemo(p);
   if (typeof orosUndoNascondi === 'function') orosUndoNascondi();
   if (p !== 'appunti' && typeof appChiudi === 'function') appChiudi();
   ['Home','Screener','CSP','CC','BOT','Portafoglio','Appunti','Storia','Centro','Meteo','Costruz','Raccolta'].forEach(function(n) {
@@ -501,6 +508,7 @@ function goHome() {
   document.getElementById('mainNav').style.display = 'none';
   document.body.classList.remove('has-sidebar');
   window.__orosCurPage = 'home';
+  orosPaginaMemo('home');
   if (window.__orosSpaceResume) window.__orosSpaceResume();
 }
 
@@ -700,8 +708,11 @@ function showApp(displayName) {
     };
     nav.appendChild(logoutBtn);
   }
-  // Show home page after login
-  goHome();
+  // Dopo una ricarica si torna alla pagina in cui si era, altrimenti la Home
+  var pg = '';
+  try { pg = sessionStorage.getItem('oros_pagina') || ''; } catch (e) {}
+  if (/^(screener|csp|cc|bot|portafoglio|appunti|storia|centro|meteo|costruz|raccolta)$/.test(pg)) goPage(pg);
+  else goHome();
   // Sync Firestore → localStorage
   fsSyncOnLogin(displayName);
 }
@@ -6694,7 +6705,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '74';
+var OROS_BUILD = '75';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
