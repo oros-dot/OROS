@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://www.gstatic.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://*.tradingview.com https://www.tradingview-widget.com; frame-src https://www.tradingview.com https://*.tradingview.com https://www.tradingview-widget.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://*.tradingview.com https://www.tradingview-widget.com; frame-src https://oros-analytics.firebaseapp.com https://www.tradingview.com https://*.tradingview.com https://www.tradingview-widget.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>OROS</title>
 <link rel="apple-touch-icon" sizes="180x180" id="atos-icon" href="">
 <link rel="icon" type="image/png" id="oros-favicon" href="">
@@ -363,30 +363,6 @@ function orosSanitizeList(list, assegnaIdMancanti) {
   });
   return out;
 }
-// Converte una stringa JS (UTF-16) nella sua sequenza di byte UTF-8.
-// Serve a sha256(): la routine lavora byte per byte, e senza questa
-// conversione ogni carattere non ASCII produce un hash sbagliato.
-function orosUtf8(s) {
-  s = String(s == null ? '' : s);
-  var out = '', i, c, c2, cp;
-  for (i = 0; i < s.length; i++) {
-    c = s.charCodeAt(i);
-    if (c < 0x80) {
-      out += String.fromCharCode(c);
-    } else if (c < 0x800) {
-      out += String.fromCharCode(0xC0 | (c >> 6), 0x80 | (c & 0x3F));
-    } else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length &&
-               (c2 = s.charCodeAt(i + 1)) >= 0xDC00 && c2 <= 0xDFFF) {
-      cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
-      out += String.fromCharCode(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F),
-                                 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
-      i++;
-    } else {
-      out += String.fromCharCode(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
-    }
-  }
-  return out;
-}
 // Scrittura su localStorage a prova di quota esaurita / navigazione privata.
 // Senza questo controllo un solo salvataggio fallito interrompeva la funzione
 // chiamante a metà, lasciando fuori sincrono la copia cloud.
@@ -596,25 +572,12 @@ function toggleTheme() {
   setTheme(cur === 'dark' ? 'light' : 'dark');
 }
 // ══════════════════════════════════════
-// AUTH SYSTEM — SHA-256 + session
+// ACCESSO — Firebase Authentication + sessione locale
 // ══════════════════════════════════════
-
-// ── Credenziali: due hash SHA-256 SEPARATI, uno dello username e uno della
-// password. loginAttempt confronta sha256(username) e sha256(password): NON
-// l'hash della stringa "username:password".
-// Per aggiungere utenti duplica una riga USERS con nuove credenziali.
-// Per cambiare password: calcola sha256 della SOLA password (case-sensitive),
-// per esempio su https://emn178.github.io/online-tools/sha256.html, e mettilo
-// in pswHash. userHash e' sha256 dello username scritto tutto in minuscolo.
-// Nota: il file e' pubblico e l'hash e' senza salt: e' un deterrente, non una
-// protezione. La sicurezza vera sta nelle regole Firestore lato server.
-const USERS = [
-  {
-    userHash: '20adeb19887fa7b7790d4592a46c03c4825e4889c05d9dd54e0a493b5eede245',
-    pswHash:  '9cb1a25057ed6e737c3229d3db554a019083cb96a53211770b71b3058cffc9b3',
-    displayName: 'Lucap'
-  }
-];
+// Email e password le verifica il server di Google: nel file non c'e'
+// nessuna credenziale. La sessione locale { user, expires } fa solo da
+// scadenza (SESSION_HOURS): scaduta, al riavvio si esce anche da Firebase.
+// La protezione vera dei dati sono le regole Firestore sul server.
 
 // Tetto massimo di schede aperte per pagina (CSP, CC, BOT).
 // Non e' un limite di prestazioni: viene disegnata solo la scheda attiva, e a
@@ -624,76 +587,6 @@ var OROS_MAX_SCHEDE = 50;
 
 const SESSION_KEY    = 'oros_session_v1';
 const SESSION_HOURS  = 8;
-const MAX_ATTEMPTS   = 5;
-const LOCK_MINUTES   = 15;
-const BRUTE_KEY      = 'oros_brute_v1';
-
-// SHA-256 in JS puro (funziona anche su file://, non serve crypto.subtle).
-// L'ingresso viene convertito in byte UTF-8: prima le password con
-// caratteri accentati generavano un hash diverso da quello di qualunque
-// calcolatore SHA-256, rendendo impossibile l'accesso.
-function sha256(str) {
-  str = orosUtf8(str);
-  function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
-  var mathPow = Math.pow;
-  var maxWord = mathPow(2, 32);
-  var result = '';
-  var words = [];
-  var asciiBitLength = str.length * 8;
-  var hash = sha256.h = sha256.h || [];
-  var k = sha256.k = sha256.k || [];
-  var primeCounter = k.length;
-  var isComposite = {};
-  for (var candidate = 2; primeCounter < 64; candidate++) {
-    if (!isComposite[candidate]) {
-      for (var i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-      hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
-      k[primeCounter++] = (mathPow(candidate, 1/3) * maxWord) | 0;
-    }
-  }
-  str += '\x80';
-  while (str.length % 64 - 56) str += '\x00';
-  for (var i = 0; i < str.length; i++) {
-    var j = str.charCodeAt(i);
-    if (j >> 8) return '';   // invariante: dopo orosUtf8 ogni codice è ≤ 255
-    words[i >> 2] |= j << ((3 - i) % 4) * 8;
-  }
-  words[words.length] = ((asciiBitLength / maxWord) | 0);
-  words[words.length] = (asciiBitLength | 0);
-  for (var j = 0; j < words.length;) {
-    var w = words.slice(j, j += 16);
-    var oldHash = hash.slice(0);
-    for (var i = 0; i < 64; i++) {
-      var w15 = w[i - 15], w2 = w[i - 2];
-      var a = hash[0], e = hash[4];
-      var temp1 = hash[7]
-        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
-        + ((e & hash[5]) ^ (~e & hash[6]))
-        + k[i]
-        + (w[i] = (i < 16) ? w[i] : (
-            w[i - 16]
-            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
-            + w[i - 7]
-            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
-          ) | 0
-        );
-      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
-        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-      hash = [(temp1 + temp2) | 0].concat(hash);
-      hash[4] = (hash[4] + temp1) | 0;
-      hash.length = 8;
-    }
-    for (var i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-  }
-  for (var i = 0; i < 8; i++) {
-    for (var j = 3; j + 1; j--) {
-      var b = (hash[i] >> (j * 8)) & 255;
-      result += ((b < 16) ? 0 : '') + b.toString(16);
-    }
-  }
-  return result;
-}
-
 function sessionGet() {
   try {
     var s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
@@ -715,16 +608,6 @@ function sessionValid() {
   return !!(s && Date.now() < s.expires);
 }
 
-function bruteGet() {
-  try { return JSON.parse(localStorage.getItem(BRUTE_KEY) || '{"attempts":0,"lockedUntil":0}'); } catch(e) { return {attempts:0,lockedUntil:0}; }
-}
-function bruteSave(data) {
-  orosLsSet(BRUTE_KEY, JSON.stringify(data));
-}
-function bruteReset() {
-  orosLsSet(BRUTE_KEY, JSON.stringify({attempts:0,lockedUntil:0}));
-}
-
 function togglePswVisibility() {
   var inp = document.getElementById('loginPsw');
   var btn = document.getElementById('pswToggleBtn');
@@ -738,65 +621,55 @@ function orosLoginTxt(t) {
   if (s) s.textContent = t;
 }
 
+// Errori di Firebase Authentication in italiano. Si dice solo
+// "credenziali non valide": non si rivela se l'email esiste.
+function orosLoginErrore(e) {
+  var c = (e && e.code) || '';
+  if (c === 'auth/too-many-requests') return '\u26a0 Troppi tentativi falliti. Riprova tra qualche minuto.';
+  if (c === 'auth/network-request-failed' || c === 'oros/offline') return 'Serve la connessione per accedere.';
+  if (c === 'auth/invalid-email') return 'Email non valida.';
+  if (c === 'auth/user-disabled') return 'Account disattivato.';
+  return 'Credenziali non valide.';
+}
+
 function loginAttempt() {
-  var brute = bruteGet();
-  var errEl = document.getElementById('loginError');
+  var errEl  = document.getElementById('loginError');
   var lockEl = document.getElementById('loginLock');
   var btn    = document.getElementById('loginBtn');
   errEl.style.display = 'none';
   lockEl.style.display = 'none';
 
-  if (brute.lockedUntil && Date.now() < brute.lockedUntil) {
-    var mins = Math.ceil((brute.lockedUntil - Date.now()) / 60000);
-    lockEl.textContent = '⚠ Troppi tentativi falliti. Riprova tra ' + mins + ' minuto' + (mins > 1 ? 'i' : '') + '.';
-    lockEl.style.display = 'block';
-    return;
-  }
-
-  var userVal = (document.getElementById('loginUser').value || '').trim().toLowerCase();
-  var pswVal  = (document.getElementById('loginPsw').value  || '');
-  if (!userVal || !pswVal) {
-    errEl.textContent = 'Inserisci username e password.';
+  var email = (document.getElementById('loginUser').value || '').trim();
+  var psw   = (document.getElementById('loginPsw').value  || '');
+  if (!email || !psw) {
+    errEl.textContent = 'Inserisci email e password.';
     errEl.style.display = 'block';
     return;
   }
 
-  orosLoginTxt('…');
+  orosLoginTxt('\u2026');
   btn.disabled = true;
 
-  var userHash = sha256(userVal);
-  var pswHash  = sha256(pswVal);
-
-  var match = USERS.find(function(u) { return u.userHash === userHash && u.pswHash === pswHash; });
-
-  if (match) {
-    bruteReset();
-    sessionSet(match.displayName);
-    orosLoginTxt('✓');
+  window.orosAuthLogin(email, psw).then(function(user) {
+    sessionSet(user.uid);
+    orosLoginTxt('\u2713');
     setTimeout(function() {
-      showApp(match.displayName);
+      showApp(user.uid);
       orosLoginTxt('Accedi');
       btn.disabled = false;
     }, 400);
-  } else {
-    brute.attempts = (brute.attempts || 0) + 1;
-    if (brute.attempts >= MAX_ATTEMPTS) {
-      brute.lockedUntil = Date.now() + LOCK_MINUTES * 60000;
-      brute.attempts = 0;
-      bruteSave(brute);
-      lockEl.textContent = '⚠ Troppi tentativi falliti. Account bloccato per ' + LOCK_MINUTES + ' minuti.';
-      lockEl.style.display = 'block';
-    } else {
-      bruteSave(brute);
-      var rem = MAX_ATTEMPTS - brute.attempts;
-      errEl.textContent = 'Credenziali non valide. ' + rem + ' tentativo' + (rem > 1 ? 'i' : '') + ' rimanente' + (rem > 1 ? 'i' : '') + '.';
-      errEl.style.display = 'block';
+  }).catch(function(e) {
+    var tanti = !!(e && e.code === 'auth/too-many-requests');
+    var el = tanti ? lockEl : errEl;
+    el.textContent = orosLoginErrore(e);
+    el.style.display = 'block';
+    if (!tanti) {
       var card = document.querySelector('#loginScreen > div > div:last-child');
       if (card) { card.style.animation = 'loginShake 0.4s ease'; setTimeout(function(){ card.style.animation=''; }, 400); }
     }
     orosLoginTxt('Accedi');
     btn.disabled = false;
-  }
+  });
 }
 
 function showApp(displayName) {
@@ -833,10 +706,23 @@ function authInit() {
   var homeIcon = document.getElementById('homeThemeBtn');
   if (homeIcon) homeIcon.innerHTML = savedTheme === 'dark' ? OROS_ICO_SOLE : OROS_ICO_LUNA;
 
-  if (sessionValid()) {
+  // Si entra solo se la sessione locale e' valida E Firebase conferma lo
+  // stesso utente. Senza Firebase (avvio offline) basta la sessione locale:
+  // si lavora sui dati di questo dispositivo e il cloud resta fermo.
+  // Una sessione delle build precedenti ('Lucap') non corrisponde a nessun
+  // utente Firebase: si chiede l'accesso una volta.
+  var ls = document.getElementById('loginScreen');
+  if (sessionValid()) ls.style.visibility = 'hidden';   // niente lampo del login durante l'attesa
+  window.orosAuthPronto(function(user, offline) {
+    ls.style.visibility = '';
     var s = sessionGet();
-    showApp(s.user); // showApp esegue già fsSyncOnLogin: nessuna seconda chiamata (evita listener duplicati)
-  }
+    if (sessionValid() && (offline || (user && user.uid === s.user))) {
+      showApp(s.user); // showApp esegue già fsSyncOnLogin: nessuna seconda chiamata (evita listener duplicati)
+      return;
+    }
+    sessionClear();
+    if (user) window.orosAuthLogout();
+  });
   // Pre-focus username field
   setTimeout(function() {
     var u = document.getElementById('loginUser');
@@ -3916,14 +3802,14 @@ input[type="date"]::-webkit-date-and-time-value {
     <!-- Login fields — no box, full transparency, navicelle visible behind -->
     <div style="padding:8px 0;max-width:280px;margin:0 auto;">
 
-      <!-- Username: la parola sta dentro il campo e sfuma appena si scrive -->
+      <!-- Email: la parola sta dentro il campo e sfuma appena si scrive -->
       <div class="login-fld" style="margin-bottom:14px;">
-        <input id="loginUser" type="text" autocomplete="username" placeholder=" " aria-label="Username"
+        <input id="loginUser" type="email" autocomplete="username" placeholder=" " aria-label="Email"
           style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:13px 16px;color:#e2eaf8;font-family:'Inter',sans-serif;font-size:16px;font-weight:500;outline:none;transition:all 0.2s;box-sizing:border-box;"
           onfocus="this.style.borderColor='#2962ff';this.style.boxShadow='0 0 0 3px rgba(41,98,255,0.2)';this.style.background='rgba(255,255,255,0.08)'"
           onblur="this.style.borderColor='rgba(255,255,255,0.1)';this.style.boxShadow='none';this.style.background='rgba(255,255,255,0.04)'"
           onkeydown="if(event.key==='Enter')document.getElementById('loginPsw').focus()">
-        <span class="login-ph" aria-hidden="true">Username</span>
+        <span class="login-ph" aria-hidden="true">Email</span>
       </div>
 
       <!-- Password -->
@@ -6801,7 +6687,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '72';
+var OROS_BUILD = '73';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -15666,6 +15552,7 @@ function meteoTipLato(t) {
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script>
 (function() {
   // Stubs — active only if Firebase CDN loaded
@@ -15680,8 +15567,11 @@ function meteoTipLato(t) {
   window.fsInboxSave   = function() { return Promise.reject(new Error('Firestore non disponibile')); };
   window.fsInboxAttach = function() { return false; };
   window.fsInboxDetach = function() {};
+  window.orosAuthLogin  = function() { return Promise.reject({ code: 'oros/offline' }); };
+  window.orosAuthLogout = function() { return Promise.resolve(); };
+  window.orosAuthPronto = function(cb) { cb(null, true); };
 
-  if (typeof firebase === 'undefined') {
+  if (typeof firebase === 'undefined' || typeof firebase.auth !== 'function') {
     return; // offline mode, stubs handle all calls silently
   }
 
@@ -15696,7 +15586,43 @@ function meteoTipLato(t) {
 
   firebase.initializeApp(firebaseConfig);
   var _db = firebase.firestore();
+  var _auth = firebase.auth();
   window._orosUserId = null;
+
+  // ── Accesso ──
+  window.orosAuthLogin = function(email, psw) {
+    return _auth.signInWithEmailAndPassword(email, psw).then(function(c) { return c.user; });
+  };
+  window.orosAuthLogout = function() {
+    return _auth.signOut().catch(function(e) { console.warn('Uscita da Firebase non riuscita:', e); });
+  };
+  // Prima risposta di Firebase sull'utente salvato (anche senza rete).
+  window.orosAuthPronto = function(cb) {
+    var stop = _auth.onAuthStateChanged(function(u) { stop(); cb(u || null, false); });
+  };
+
+  // ── Spostamento una tantum dal vecchio percorso users/lucap ──
+  // Prima dell'accesso Firebase tutti i dati stavano sotto 'lucap'. Ogni
+  // documento si copia nella cartella dell'utente autenticato solo se li'
+  // manca: un secondo dispositivo non sovrascrive nulla. La copia vecchia
+  // resta intatta. Finito senza errori, il dispositivo non lo rifa' piu'.
+  var OROS_UID_VECCHIO = 'lucap';
+  var OROS_DOC_MIGRA = ['storia', 'portafoglio', 'meteo', 'meteo_inputs', 'costruz', 'impostazioni', 'appunti'];
+  function _migra(uid) {
+    var flag = 'oros_migrazione_v1';
+    if (localStorage.getItem(flag) === uid) return Promise.resolve();
+    var dst = _db.collection('users').doc(uid).collection('data');
+    var src = _db.collection('users').doc(OROS_UID_VECCHIO).collection('data');
+    var ok = true;
+    return Promise.all(OROS_DOC_MIGRA.map(function(n) {
+      return dst.doc(n).get().then(function(d) {
+        if (d.exists) return;
+        return src.doc(n).get().then(function(v) {
+          if (v.exists) return dst.doc(n).set(v.data());
+        });
+      }).catch(function(e) { ok = false; console.warn('Spostamento dati non riuscito (' + n + '):', e); });
+    })).then(function() { if (ok) orosLsSet(flag, uid); });
+  }
 
   // ── Helper: chiave localStorage del timestamp di sync ──
   function _tsKey(docName) { return 'oros_' + docName + '_updatedAt'; }
@@ -15938,7 +15864,8 @@ function meteoTipLato(t) {
   window.fsSyncOnLogin = function(userId) {
     // L'id finisce dentro un path Firestore: si ammettono solo caratteri
     // sicuri, così nessun valore anomalo può alterare la collezione puntata.
-    var uid = String(userId || '').toLowerCase().replace(/[^a-z0-9_.-]+/g, '_').slice(0, 64);
+    // Nessun toLowerCase: gli uid di Firebase distinguono maiuscole e minuscole.
+    var uid = String(userId || '').replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 128);
     if (!uid || uid === '.' || uid === '..') return;
     // Allineamento gia' avviato per questo utente: non c'e' nulla da rifare.
     if (_syncAvviato === uid) return;
@@ -15947,6 +15874,8 @@ function meteoTipLato(t) {
     window._orosUserId = uid;
     _syncAvviato = uid;
 
+    // Prima lo spostamento dal vecchio percorso, poi l'allineamento abituale.
+    _migra(uid).then(function() {
     var docs = [
       // sanId: true solo dove le voci hanno un id che finisce nel markup.
       // meteo_inputs contiene un singolo oggetto di impostazioni, senza id.
@@ -16047,6 +15976,7 @@ function meteoTipLato(t) {
 
     // ── Appunti: la prima istantanea fa anche da allineamento iniziale ──
     _attachAppListener();
+    });
   };
 })();
 </script>

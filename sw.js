@@ -4,7 +4,7 @@
 // dispositivo continua a servire la copia salvata in precedenza.
 // ─────────────────────────────────────────────────────────────────────
 var CACHE_PREFIX  = 'oros-';
-var CACHE_VERSION = CACHE_PREFIX + 'v72';
+var CACHE_VERSION = CACHE_PREFIX + 'v73';
 
 var CORE_ASSETS = [
   './',
@@ -110,7 +110,7 @@ self.addEventListener('fetch', function (e) {
             '<!doctype html><meta charset="utf-8"><title>OROS</title>' +
             '<body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;' +
             'background:#0a0e1a;color:#d1d4dc;font-family:sans-serif;text-align:center">' +
-            '<div>OROS non è ancora stato salvato su questo dispositivo.<br>Riconnettiti e riapri l\u2019app.</div>',
+            '<div>OROS non è ancora stato salvato su questo dispositivo.<br>Riconnettiti e riapri l’app.</div>',
             { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
           );
         });
