@@ -10,6 +10,15 @@
 <title>OROS</title>
 <link rel="apple-touch-icon" sizes="180x180" id="atos-icon" href="">
 <link rel="icon" type="image/png" id="oros-favicon" href="">
+<style>.oros-attesa #loginScreen { visibility: hidden; }</style>
+<script>
+// Con una sessione ancora valida il login resta nascosto finche' Firebase
+// non risponde (authInit): senza, compariva per un istante a ogni apertura.
+try {
+  var _s = JSON.parse(localStorage.getItem('oros_session_v1') || 'null');
+  if (_s && typeof _s.expires === 'number' && Date.now() < _s.expires) document.documentElement.classList.add('oros-attesa');
+} catch (e) {}
+</script>
 
 <script>
 // Icona dell'app, nella scheda del browser e sulla schermata Home di iPhone
@@ -711,10 +720,8 @@ function authInit() {
   // si lavora sui dati di questo dispositivo e il cloud resta fermo.
   // Una sessione delle build precedenti ('Lucap') non corrisponde a nessun
   // utente Firebase: si chiede l'accesso una volta.
-  var ls = document.getElementById('loginScreen');
-  if (sessionValid()) ls.style.visibility = 'hidden';   // niente lampo del login durante l'attesa
   window.orosAuthPronto(function(user, offline) {
-    ls.style.visibility = '';
+    document.documentElement.classList.remove('oros-attesa');
     var s = sessionGet();
     if (sessionValid() && (offline || (user && user.uid === s.user))) {
       showApp(s.user); // showApp esegue già fsSyncOnLogin: nessuna seconda chiamata (evita listener duplicati)
@@ -6687,7 +6694,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '73';
+var OROS_BUILD = '74';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
