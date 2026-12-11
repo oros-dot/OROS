@@ -4287,7 +4287,7 @@ input[type="date"]::-webkit-date-and-time-value {
 
   <!-- Summary boxes -->
   <div id="pfSummaryRow"><div id="pfSumPills"></div>
-    <div id="pfRendBox" style="display:none;position:absolute;z-index:20;width:236px;max-width:100%;box-sizing:border-box;padding:6px;background:var(--tv-bg);border:1px solid rgba(120,123,134,0.22);border-radius:0 0 10px 10px;font-family:'Inter',sans-serif;">
+    <div id="pfRendBox" style="display:none;position:absolute;z-index:20;width:236px;max-width:100%;box-sizing:border-box;padding:6px;background:var(--tv-bg);border:1px solid rgba(120,123,134,0.22);border-radius:10px;font-family:'Inter',sans-serif;">
       <label for="pfRendCap" style="display:block;cursor:text;border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Capitale investito</span><input type="text" id="pfRendCap" inputmode="decimal" autocomplete="off" placeholder="—" oninput="orosStrikeFmt(this, event); pfRendCalc()" onchange="pfRendSalva()" style="display:block;width:100%;box-sizing:border-box;margin-top:1px;padding:0;background:transparent;border:0;outline:none;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;opacity:.85;"></label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
         <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">P&amp;L netto</span><span data-pf-rend="netto" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
@@ -6801,7 +6801,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '71';
+var OROS_BUILD = '72';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -18150,7 +18150,7 @@ function pfRendPosiziona() {
   var box = document.getElementById('pfRendBox'), pill = document.getElementById('pfBoxTot');
   if (!box || !pill) return;
   var max = box.parentNode.clientWidth - box.offsetWidth;
-  box.style.top  = (pill.offsetTop + pill.offsetHeight) + 'px';
+  box.style.top  = (pill.offsetTop + pill.offsetHeight + 6) + 'px';   // staccato di 6px dalla pillola
   box.style.left = Math.max(0, Math.min(pill.offsetLeft, max)) + 'px';
 }
 window.addEventListener('resize', function() { if (pfRendAperto) pfRendPosiziona(); });
