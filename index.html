@@ -1301,7 +1301,8 @@ document.addEventListener('focusin', function(e) {
 
   /* ── report: impaginazione da private bank, A4, misure in mm ── */
   .rp-doc, .rp-doc * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
-  .rp-doc { font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; color: #14161d; }
+  /* iPhone: Safari ingrandisce da solo il testo dei blocchi rimpiccioliti (text autosizing) e l'anteprima si sfascia */
+  .rp-doc { font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; color: #14161d; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .rp-doc .pb-rpage { width: 210mm; padding: 13mm 15mm 18mm; position: relative; min-height: 297mm; background: #fff; color: #14161d; }
   .rp-doc .rp-svg { display: block; overflow: visible; font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; }
 
@@ -6393,7 +6394,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '76';
+var OROS_BUILD = '77';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
