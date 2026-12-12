@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://*.tradingview.com https://www.tradingview-widget.com; frame-src https://oros-analytics.firebaseapp.com https://www.tradingview.com https://*.tradingview.com https://www.tradingview-widget.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>OROS</title>
-<link rel="apple-touch-icon" sizes="180x180" id="atos-icon" href="">
-<link rel="icon" type="image/png" id="oros-favicon" href="">
+<link rel="apple-touch-icon" sizes="180x180" href="oros-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="oros-icon.png">
 <style>.oros-attesa #loginScreen { visibility: hidden; }</style>
 <script>
 // Con una sessione ancora valida il login resta nascosto finche' Firebase
@@ -20,320 +20,6 @@ try {
 } catch (e) {}
 </script>
 
-<script>
-// Icona dell'app, nella scheda del browser e sulla schermata Home di iPhone
-// e iPad: una navicella disegnata come quelle che volano nella Home, con
-// scafo a tre toni, ogiva d'oro, oblo' col pilota, luci di via, ugello
-// cromato e getto a strati, in diagonale su un fondo di stelle. Lungo lo
-// scafo la scritta OROS in oro, come il logo della Home.
-(function(){
-  var TAU = Math.PI * 2;
-  var INK = 'rgba(6,10,24,0.6)';
-  function rgbDi(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-  function rgba(h, a) { var q = rgbDi(h); return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + a + ')'; }
-  function tono(h, k) {
-    var q = rgbDi(h), t = k > 0 ? 255 : 0, m = Math.abs(k);
-    return 'rgb(' + Math.round(q[0] + (t - q[0]) * m) + ',' + Math.round(q[1] + (t - q[1]) * m) + ',' + Math.round(q[2] + (t - q[2]) * m) + ')';
-  }
-
-  function disegna() {
-    var cv = document.createElement('canvas');
-    cv.width = cv.height = 180;
-    var c = cv.getContext('2d');
-    // Safari iOS può negare il context 2D sotto pressione di memoria: senza
-    // questa guardia l'intero blocco si interrompe con un TypeError.
-    if (!c) return '';
-    function lin(x0, y0, x1, y1, st) {
-      var g = c.createLinearGradient(x0, y0, x1, y1);
-      for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]);
-      return g;
-    }
-    function rad(x0, y0, r0, x1, y1, r1, st) {
-      var g = c.createRadialGradient(x0, y0, r0, x1, y1, r1);
-      for (var i = 0; i < st.length; i++) g.addColorStop(st[i][0], st[i][1]);
-      return g;
-    }
-    // roundRect manca sui browser meno recenti: si ripiega sul rettangolo
-    // pieno invece di interrompere il blocco con un TypeError.
-    function quadro(x, y, w, h, r) {
-      c.beginPath();
-      if (typeof c.roundRect === 'function') c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h);
-    }
-
-    // ── Fondo: spazio profondo con due nebulose, come la Home
-    c.save();
-    quadro(0, 0, 180, 180, 34);
-    c.clip();
-    c.fillStyle = rad(84, 78, 0, 90, 90, 135, [[0, '#17213d'], [0.45, '#0c1326'], [1, '#04070f']]);
-    c.fillRect(0, 0, 180, 180);
-    c.fillStyle = rad(36, 40, 0, 36, 40, 80, [[0, 'rgba(41,98,255,0.16)'], [1, 'rgba(41,98,255,0)']]);
-    c.fillRect(0, 0, 180, 180);
-    c.fillStyle = rad(150, 150, 0, 150, 150, 85, [[0, 'rgba(206,147,216,0.14)'], [1, 'rgba(206,147,216,0)']]);
-    c.fillRect(0, 0, 180, 180);
-
-    // stelle, qualcuna d'oro
-    var stelle = [[14,22,1.1,'#fff',.85],[33,12,.8,'#fff',.6],[58,26,1.3,'#f0b429',.9],[96,10,.9,'#fff',.7],[122,22,.7,'#fff',.55],
-                  [164,14,1.2,'#fff',.8],[171,48,.8,'#f0b429',.75],[150,70,.6,'#fff',.5],[168,98,1,'#fff',.7],[160,128,.7,'#fff',.55],
-                  [12,64,.7,'#fff',.6],[24,92,1.1,'#fff',.75],[8,126,.8,'#f0b429',.7],[30,150,.9,'#fff',.6],[56,170,.7,'#fff',.5],
-                  [90,166,1.1,'#fff',.7],[118,172,.7,'#fff',.55],[140,160,1.2,'#f0b429',.8],[46,52,.6,'#fff',.5],[132,44,.9,'#fff',.65],
-                  [72,140,.6,'#fff',.45],[100,40,.55,'#fff',.4],[20,170,.6,'#fff',.45],[175,170,.7,'#fff',.5]];
-    for (var i = 0; i < stelle.length; i++) {
-      var s = stelle[i];
-      c.globalAlpha = s[4]; c.fillStyle = s[3];
-      c.beginPath(); c.arc(s[0], s[1], s[2], 0, TAU); c.fill();
-    }
-    c.globalAlpha = 1;
-    // due stelle a croce che brillano
-    function croce(x, y, r, col) {
-      c.save(); c.translate(x, y);
-      c.fillStyle = rad(0, 0, 0, 0, 0, r * 1.3, [[0, rgba(col, 0.5)], [1, rgba(col, 0)]]);
-      c.beginPath(); c.arc(0, 0, r * 1.3, 0, TAU); c.fill();
-      c.fillStyle = col;
-      c.beginPath();
-      c.moveTo(0, -r); c.quadraticCurveTo(0, 0, r, 0); c.quadraticCurveTo(0, 0, 0, r);
-      c.quadraticCurveTo(0, 0, -r, 0); c.quadraticCurveTo(0, 0, 0, -r); c.fill();
-      c.restore();
-    }
-    croce(158, 152, 5.5, '#ffffff');
-    croce(120, 24, 4, '#ffe082');
-
-    // pianeta con anelli in alto a sinistra, discreto
-    (function () {
-      var x = 36, y = 40, r = 12.5, col = '#7e57c2';
-      c.save();
-      c.globalAlpha = 0.85;
-      c.fillStyle = rad(x, y, r * 0.9, x, y, r * 1.6, [[0, rgba(col, 0.25)], [1, rgba(col, 0)]]);
-      c.beginPath(); c.arc(x, y, r * 1.6, 0, TAU); c.fill();
-      function anello(da, a) {
-        c.strokeStyle = rgba('#b39ddb', 0.7); c.lineWidth = 2.6;
-        c.beginPath(); c.ellipse(x, y, r * 1.85, r * 0.52, -0.42, da, a); c.stroke();
-        c.strokeStyle = 'rgba(255,255,255,0.3)'; c.lineWidth = 0.8;
-        c.beginPath(); c.ellipse(x, y, r * 1.6, r * 0.43, -0.42, da, a); c.stroke();
-      }
-      anello(Math.PI, TAU);
-      c.save();
-      c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
-      c.fillStyle = col; c.fillRect(x - r, y - r, r * 2, r * 2);
-      c.save(); c.translate(x, y); c.rotate(-0.42);
-      c.fillStyle = 'rgba(255,255,255,0.13)'; c.fillRect(-r * 1.2, -r * 0.45, r * 2.4, r * 0.18);
-      c.fillStyle = 'rgba(0,0,0,0.16)'; c.fillRect(-r * 1.2, 0, r * 2.4, r * 0.22);
-      c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(-r * 1.2, r * 0.42, r * 2.4, r * 0.14);
-      c.restore();
-      c.fillStyle = rad(x - r * 0.45, y - r * 0.5, r * 0.1, x - r * 0.2, y - r * 0.2, r * 1.25,
-                        [[0, 'rgba(255,255,255,0.4)'], [0.5, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,0)']]);
-      c.fillRect(x - r, y - r, r * 2, r * 2);
-      c.fillStyle = 'rgba(5,8,20,0.5)';
-      c.beginPath(); c.arc(x + r * 0.5, y + r * 0.35, r * 1.05, 0, TAU); c.fill();
-      c.restore();
-      anello(0, Math.PI);
-      c.restore();
-    })();
-
-    // ── Navicella: in diagonale, verso l'alto a destra
-    var K = 2.4;   // scala della navicella
-    var col = { c: '#4fc3f7', acc: '#ffcc02' };
-    col.dk = tono(col.c, -0.32); col.dk2 = tono(col.c, -0.58); col.lt = tono(col.c, 0.4);
-    c.save();
-    c.translate(96, 86);
-    c.rotate(0.74);
-    // scia: alone caldo che sfuma, linee di velocita' e qualche scintilla
-    c.save();
-    c.fillStyle = lin(0, 44, 0, 126, [[0, 'rgba(255,150,50,0.32)'], [0.45, 'rgba(255,107,0,0.10)'], [1, 'rgba(255,107,0,0)']]);
-    c.beginPath(); c.moveTo(-15, 44); c.quadraticCurveTo(-8, 100, 0, 130); c.quadraticCurveTo(8, 100, 15, 44); c.closePath(); c.fill();
-    c.lineCap = 'round';
-    var linee = [[-33, 32, 74, 0.22], [33, 38, 68, 0.18], [-21, 70, 108, 0.14], [23, 76, 104, 0.12]];
-    for (var li = 0; li < linee.length; li++) {
-      var L = linee[li];
-      c.strokeStyle = lin(0, L[1], 0, L[2], [[0, 'rgba(200,230,255,' + L[3] + ')'], [1, 'rgba(200,230,255,0)']]);
-      c.lineWidth = 1.2;
-      c.beginPath(); c.moveTo(L[0], L[1]); c.lineTo(L[0], L[2]); c.stroke();
-    }
-    var scint = [[-5, 82, 1.3, '#ffd54f'], [6, 92, 1, '#ffab40'], [-2, 104, 0.8, '#ffe082'], [9, 74, 0.9, '#fff3c4'], [-9, 96, 0.7, '#ffab40']];
-    for (var si = 0; si < scint.length; si++) {
-      var q = scint[si];
-      c.shadowColor = q[3]; c.shadowBlur = 4; c.fillStyle = q[3];
-      c.beginPath(); c.arc(q[0], q[1], q[2], 0, TAU); c.fill();
-    }
-    c.shadowBlur = 0;
-    c.restore();
-    c.scale(K, K);
-
-    function corpo() {
-      c.beginPath();
-      c.moveTo(0, -28);
-      c.bezierCurveTo(9, -22, 12, -6, 10, 8);
-      c.quadraticCurveTo(9, 13, 6, 14);
-      c.lineTo(-6, 14);
-      c.quadraticCurveTo(-9, 13, -10, 8);
-      c.bezierCurveTo(-12, -6, -9, -22, 0, -28);
-      c.closePath();
-    }
-    function fiamma(w, len, colore) {
-      c.fillStyle = colore;
-      c.beginPath();
-      c.moveTo(-w, 14);
-      c.quadraticCurveTo(-w * 0.9, 14 + len * 0.55, 0, 14 + len);
-      c.quadraticCurveTo(w * 0.9, 14 + len * 0.55, w, 14);
-      c.closePath();
-      c.fill();
-    }
-    function luce(x, y, colore, r) {
-      c.save();
-      c.shadowColor = colore; c.shadowBlur = 6; c.fillStyle = colore;
-      c.beginPath(); c.arc(x, y, r || 1.25, 0, TAU); c.fill();
-      c.restore();
-    }
-    // bagliore caldo del motore
-    c.fillStyle = rad(0, 24, 0, 0, 24, 20, [[0, 'rgba(255,170,70,0.5)'], [0.5, 'rgba(255,120,40,0.16)'], [1, 'rgba(255,107,0,0)']]);
-    c.beginPath(); c.ellipse(0, 26, 13, 20, 0, 0, TAU); c.fill();
-    // getto: arancio, oro, bianco e azzurro alla base
-    c.save(); c.translate(0, 3);
-    c.shadowColor = '#ff6b00'; c.shadowBlur = 10;
-    fiamma(6.8, 24, 'rgba(255,107,0,0.72)');
-    fiamma(4.7, 18, 'rgba(255,215,0,0.94)');
-    c.shadowBlur = 0;
-    fiamma(2.5, 10.5, '#ffffff');
-    fiamma(1.6, 4.2, 'rgba(150,210,255,0.95)');
-    c.restore();
-    // ugello cromato
-    c.save(); c.translate(0, 12);
-    c.fillStyle = lin(-6.6, 0, 6.6, 0, [[0, '#cfd8dc'], [0.45, '#90a4ae'], [0.46, '#607d8b'], [1, '#37474f']]);
-    c.beginPath(); c.moveTo(-6.6, 0); c.lineTo(6.6, 0); c.lineTo(4.9, 5.6); c.lineTo(-4.9, 5.6); c.closePath(); c.fill();
-    c.strokeStyle = INK; c.lineWidth = 0.7; c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = 0.5;
-    c.beginPath(); c.moveTo(-6, 2); c.lineTo(6, 2); c.stroke();
-    c.fillStyle = 'rgba(255,170,60,0.9)';
-    c.beginPath(); c.ellipse(0, 5.6, 4.1, 1.1, 0, 0, TAU); c.fill();
-    c.restore();
-    // alette: chiaroscuro netto, filo di luce sul bordo d'attacco, fascia d'accento
-    for (var sd = -1; sd <= 1; sd += 2) {
-      c.fillStyle = sd < 0 ? col.dk : col.dk2;
-      c.beginPath();
-      c.moveTo(9 * sd, -1);
-      c.quadraticCurveTo(22 * sd, 5, 21 * sd, 18);
-      c.lineTo(14 * sd, 15.5);
-      c.quadraticCurveTo(11 * sd, 10, 8 * sd, 9.5);
-      c.closePath();
-      c.fill();
-      c.strokeStyle = INK; c.lineWidth = 0.8; c.stroke();
-      c.strokeStyle = rgba(col.c, 0.95); c.lineWidth = 1;
-      c.beginPath(); c.moveTo(9.6 * sd, 0.2); c.quadraticCurveTo(21 * sd, 5.8, 20.6 * sd, 16.5); c.stroke();
-      c.fillStyle = col.acc;
-      c.beginPath(); c.moveTo(14 * sd, 6); c.lineTo(17.2 * sd, 10.5); c.lineTo(15.8 * sd, 11.6); c.lineTo(12.8 * sd, 7.4); c.closePath(); c.fill();
-    }
-    // aletta ventrale, di taglio
-    c.fillStyle = col.dk2;
-    c.beginPath(); c.moveTo(-1.3, 6); c.lineTo(1.3, 6); c.lineTo(1, 19.5); c.lineTo(-1, 19.5); c.closePath(); c.fill();
-    c.strokeStyle = INK; c.lineWidth = 0.6; c.stroke();
-    luce(-20.6, 17.6, '#ff5252');
-    luce(20.6, 17.6, '#69f0ae');
-    // scafo a tre toni
-    c.save();
-    c.shadowColor = col.c; c.shadowBlur = 7;
-    corpo();
-    c.fillStyle = lin(-12, 0, 12, 0, [[0, col.lt], [0.26, col.lt], [0.27, col.c], [0.7, col.c], [0.71, col.dk], [1, col.dk]]);
-    c.fill();
-    c.restore();
-    c.save();
-    corpo(); c.clip();
-    // ogiva d'oro con anello cromato, piu' corta: lascia posto all'oblo'
-    c.fillStyle = lin(-12, 0, 12, 0, [[0, '#ffffff'], [0.27, col.acc], [0.7, col.acc], [0.71, tono(col.acc, -0.3)], [1, tono(col.acc, -0.3)]]);
-    c.fillRect(-13, -30, 26, 8);
-    c.fillStyle = 'rgba(255,255,255,0.8)'; c.fillRect(-13, -22.8, 26, 1.1);
-    c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(-13, -21.7, 26, 0.7);
-    // banda in fondo allo scafo, con i rivetti
-    c.fillStyle = col.dk2; c.fillRect(-13, 10.8, 26, 2.4);
-    c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(-13, 10.8, 26, 0.6);
-    c.fillStyle = 'rgba(0,0,0,0.3)';
-    for (var rv = -6; rv <= 6; rv += 3) { c.beginPath(); c.arc(rv, 12.2, 0.45, 0, TAU); c.fill(); }
-    // pannellature ai lati della scritta e rivetti sui fianchi
-    c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = 0.55;
-    c.beginPath();
-    c.moveTo(-6.6, -12); c.lineTo(-6.9, 9.5); c.moveTo(6.6, -12); c.lineTo(6.9, 9.5);
-    c.stroke();
-    c.fillStyle = 'rgba(0,0,0,0.28)';
-    for (rv = -8.4; rv <= 8.4; rv += 16.8) { c.beginPath(); c.arc(rv, -4, 0.45, 0, TAU); c.arc(rv, 2.6, 0.45, 0, TAU); c.fill(); }
-    // riflesso speculare lungo il fianco illuminato
-    c.fillStyle = 'rgba(255,255,255,0.30)';
-    c.beginPath(); c.ellipse(-8, -2, 1.2, 10, 0.06, 0, TAU); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.1;
-    c.beginPath(); c.moveTo(-10, 8); c.bezierCurveTo(-12, -6, -9, -22, 0, -28); c.stroke();
-    c.restore();
-    // contorno a inchiostro, come nei cartoni
-    corpo(); c.strokeStyle = INK; c.lineWidth = 0.9; c.stroke();
-    // oblo' vicino alla punta: cornice cromata, vetro, pilota e riflessi
-    c.save(); c.translate(0, -17.1);
-    c.fillStyle = lin(-4.3, -4.3, 4.3, 4.3, [[0, '#eceff1'], [0.5, '#90a4ae'], [1, '#455a64']]);
-    c.beginPath(); c.arc(0, 0, 4.3, 0, TAU); c.fill();
-    c.strokeStyle = INK; c.lineWidth = 0.6; c.stroke();
-    c.fillStyle = rad(-1.1, -1.1, 0.4, 0, 0, 3.4, [[0, '#d6f7ff'], [0.6, '#4fa8d8'], [1, '#1f5f8f']]);
-    c.beginPath(); c.arc(0, 0, 3.3, 0, TAU); c.fill();
-    c.fillStyle = 'rgba(8,20,40,0.42)';
-    c.beginPath(); c.arc(0.3, 1.45, 1.7, Math.PI, TAU); c.fill();
-    c.fillRect(-1.6, 1.45, 3.8, 1.75);
-    c.fillStyle = 'rgba(255,255,255,0.85)';
-    c.beginPath(); c.ellipse(-1.3, -1.45, 1.2, 0.8, -0.5, 0, TAU); c.fill();
-    c.fillStyle = 'rgba(255,255,255,0.5)';
-    c.beginPath(); c.arc(1.45, 1.3, 0.45, 0, TAU); c.fill();
-    c.restore();
-    // antenna con luce in cima
-    c.strokeStyle = 'rgba(210,220,232,0.9)'; c.lineWidth = 0.6;
-    c.beginPath(); c.moveTo(0, -28); c.lineTo(0, -32); c.stroke();
-    luce(0, -32.6, '#ff8a80', 1.1);
-
-    // ── Scritta OROS lungo lo scafo, dalla coda verso la punta, in oro come
-    // il logo della Home: Inter extra-nera quando c'e', altrimenti il
-    // carattere di sistema. Lettere strette per starci in lunghezza.
-    c.save();
-    c.translate(0, -0.6);
-    c.rotate(-Math.PI / 2);
-    c.scale(1 / K, 1 / K);                 // si torna ai pixel: il testo non resta minuscolo
-    var PX = 20, STRETTE = 0.8, SPAZIO = 0.06 * PX;
-    c.font = '800 ' + PX + 'px Inter, "Helvetica Neue", Helvetica, Arial, sans-serif';
-    var lettere = ['O', 'R', 'O', 'S'], larg = [], tot = 0;
-    for (var k = 0; k < lettere.length; k++) { larg.push(c.measureText(lettere[k]).width); tot += larg[k]; }
-    tot += SPAZIO * (lettere.length - 1);
-    var mO = c.measureText('O');
-    var alto = (mO.actualBoundingBoxAscent > 0) ? mO.actualBoundingBoxAscent : PX * 0.73;
-    c.scale(STRETTE, 1);
-    var x0 = -tot / 2, base = alto / 2;
-    c.fillStyle = lin(-tot / 2, -alto / 2, tot / 2, alto / 2, [[0, '#f0b429'], [0.4, '#ffd700'], [0.6, '#f0b429'], [1, '#c8860a']]);
-    c.strokeStyle = 'rgba(6,10,24,0.78)'; c.lineWidth = 3.2; c.lineJoin = 'round';
-    var x = x0;
-    for (k = 0; k < lettere.length; k++) { c.strokeText(lettere[k], x, base); x += larg[k] + SPAZIO; }
-    c.shadowColor = 'rgba(240,180,41,0.45)'; c.shadowBlur = 4;
-    x = x0;
-    for (k = 0; k < lettere.length; k++) { c.fillText(lettere[k], x, base); x += larg[k] + SPAZIO; }
-    c.restore();
-    c.restore();
-
-    c.restore();   // fine del ritaglio arrotondato
-    // filo di luce sul bordo
-    quadro(0.5, 0.5, 179, 179, 33.5);
-    c.strokeStyle = 'rgba(255,255,255,0.06)'; c.lineWidth = 1; c.stroke();
-    return cv.toDataURL('image/png');
-  }
-
-  // Una sola codifica per entrambi i link
-  function imposta(png) {
-    if (!png) return;
-    var link = document.getElementById('atos-icon');
-    if(link) link.href = png;
-    var fav = document.getElementById('oros-favicon');
-    if(fav) fav.href = png;
-  }
-  imposta(disegna());
-  // Inter arriva da Google Fonts dopo questo script: appena c'e' la scritta
-  // si ridisegna col carattere della Home. Senza rete resta quello di sistema.
-  if (document.fonts && typeof document.fonts.load === 'function') {
-    window.addEventListener('load', function () {
-      document.fonts.load('800 20px Inter').then(function (f) {
-        if (f && f.length) imposta(disegna());
-      }, function () {});
-    });
-  }
-})();
-</script>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -1605,122 +1291,118 @@ document.addEventListener('focusin', function(e) {
   .pb-bar-a.under { background: var(--tv-red); }
   .pb-bar-m { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text); opacity: .6; }
 
-  /* report per la stampa / PDF */
-  #pbReport { display: none; }
-  @media print {
-    body * { visibility: hidden !important; }
-    #pbReport, #pbReport * { visibility: visible !important; }
-    #pbReport { display: block !important; position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #14161d !important; }
-    .sidebar, #mobileBottomBar { display: none !important; }
-    @page { margin: 0; size: A4; }
+  /* report: anteprima a tutto schermo e PDF scaricabile */
+  #pbReport { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(9,11,17,.97); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #pbReport.open { display: block; }
+  .pb-rbar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; background: rgba(9,11,17,.92); }
+  .pb-rpages { padding: 4px 12px 24px; }
+  .pb-rpages .pb-rpage { margin: 0 auto 12px; box-shadow: 0 2px 12px rgba(0,0,0,.5); }
+  .rp-cap { position: fixed; left: -10000px; top: 0; }
 
-    /* ── report: impaginazione da private bank, A4, misure in mm ── */
-    #pbReport, #pbReport * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
-    #pbReport { font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; }
-    .pb-rpage { page-break-after: always; break-after: page; padding: 13mm 15mm 18mm; position: relative; min-height: 297mm; background: #fff !important; }
-    .pb-rpage:last-child { page-break-after: auto; break-after: auto; }
-    #pbReport .rp-svg { display: block; overflow: visible; font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+  /* ── report: impaginazione da private bank, A4, misure in mm ── */
+  .rp-doc, .rp-doc * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
+  .rp-doc { font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; color: #14161d; }
+  .rp-doc .pb-rpage { width: 210mm; padding: 13mm 15mm 18mm; position: relative; min-height: 297mm; background: #fff; color: #14161d; }
+  .rp-doc .rp-svg { display: block; overflow: visible; font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; }
 
-    /* copertina */
-    #pbReport .rp-cover { background: #0b1f3a !important; padding: 0; min-height: 297mm; overflow: hidden; }
-    #pbReport .rp-cover * { color: #fff !important; }
-    #pbReport .rp-cv-top { position: absolute; top: 16mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; align-items: baseline; border-bottom: .3pt solid rgba(255,255,255,.18); padding-bottom: 4mm; }
-    #pbReport .rp-cv-logo { font-size: 12pt; font-weight: 900; letter-spacing: 6pt; color: #c9a24a !important; }
-    #pbReport .rp-cv-date { font-size: 8.5pt; opacity: .7; letter-spacing: .5pt; }
-    #pbReport .rp-cv-art { position: absolute; top: 44mm; right: -14mm; opacity: .92; }
-    #pbReport .rp-cv-art .rp-svg path { stroke: #0b1f3a; stroke-width: .8; }
-    #pbReport .rp-cv-main { position: absolute; top: 74mm; left: 18mm; width: 104mm; }
-    #pbReport .rp-cv-k { font-size: 8pt; letter-spacing: 2.2pt; text-transform: uppercase; color: #c9a24a !important; font-weight: 700; }
-    #pbReport .rp-cv-t { font-size: 32pt; font-weight: 800; letter-spacing: -.8pt; line-height: 1.05; margin-top: 5mm; }
-    #pbReport .rp-cv-rule { width: 20mm; height: 1mm; background: #c9a24a !important; margin: 8mm 0 6mm; }
-    #pbReport .rp-cv-s { font-size: 10.5pt; line-height: 1.65; font-weight: 300; opacity: .85; }
-    #pbReport .rp-cv-kpi { position: absolute; top: 162mm; left: 18mm; right: 18mm; display: grid; grid-template-columns: repeat(4, 1fr); border-top: .3pt solid rgba(255,255,255,.18); border-bottom: .3pt solid rgba(255,255,255,.18); }
-    #pbReport .rp-cv-kpi div { padding: 5mm 4mm 5mm 0; }
-    #pbReport .rp-cv-kpi div + div { padding-left: 5mm; border-left: .3pt solid rgba(255,255,255,.18); }
-    #pbReport .rp-cv-kpi span { display: block; font-size: 6.5pt; letter-spacing: 1.2pt; text-transform: uppercase; opacity: .6; }
-    #pbReport .rp-cv-kpi b { display: block; font-size: 15pt; font-weight: 800; margin-top: 1.8mm; color: #e9d29a !important; }
-    #pbReport .rp-cv-idx { position: absolute; top: 200mm; left: 18mm; width: 96mm; }
-    #pbReport .rp-cv-idx-t { font-size: 6.5pt; letter-spacing: 1.6pt; text-transform: uppercase; opacity: .55; margin-bottom: 3mm; }
-    #pbReport .rp-cv-idx-r { display: flex; align-items: baseline; gap: 4mm; padding: 2.1mm 0; border-bottom: .3pt solid rgba(255,255,255,.12); font-size: 9pt; }
-    #pbReport .rp-cv-idx-r .n { color: #c9a24a !important; font-weight: 700; width: 7mm; }
-    #pbReport .rp-cv-idx-r .t { flex: 1; }
-    #pbReport .rp-cv-idx-r .p { opacity: .55; }
-    #pbReport .rp-cv-ft { position: absolute; bottom: 14mm; left: 18mm; right: 18mm; font-size: 7pt; opacity: .5; line-height: 1.5; }
+  /* copertina */
+  .rp-doc .rp-cover { background: #0b1f3a !important; padding: 0; min-height: 297mm; overflow: hidden; }
+  .rp-doc .rp-cover * { color: #fff !important; }
+  .rp-doc .rp-cv-top { position: absolute; top: 16mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; align-items: baseline; border-bottom: .3pt solid rgba(255,255,255,.18); padding-bottom: 4mm; }
+  .rp-doc .rp-cv-logo { font-size: 12pt; font-weight: 900; letter-spacing: 6pt; color: #c9a24a !important; }
+  .rp-doc .rp-cv-date { font-size: 8.5pt; opacity: .7; letter-spacing: .5pt; }
+  .rp-doc .rp-cv-art { position: absolute; top: 44mm; right: -14mm; opacity: .92; }
+  .rp-doc .rp-cv-art .rp-svg path { stroke: #0b1f3a; stroke-width: .8; }
+  .rp-doc .rp-cv-main { position: absolute; top: 74mm; left: 18mm; width: 104mm; }
+  .rp-doc .rp-cv-k { font-size: 8pt; letter-spacing: 2.2pt; text-transform: uppercase; color: #c9a24a !important; font-weight: 700; }
+  .rp-doc .rp-cv-t { font-size: 32pt; font-weight: 800; letter-spacing: -.8pt; line-height: 1.05; margin-top: 5mm; }
+  .rp-doc .rp-cv-rule { width: 20mm; height: 1mm; background: #c9a24a !important; margin: 8mm 0 6mm; }
+  .rp-doc .rp-cv-s { font-size: 10.5pt; line-height: 1.65; font-weight: 300; opacity: .85; }
+  .rp-doc .rp-cv-kpi { position: absolute; top: 162mm; left: 18mm; right: 18mm; display: grid; grid-template-columns: repeat(4, 1fr); border-top: .3pt solid rgba(255,255,255,.18); border-bottom: .3pt solid rgba(255,255,255,.18); }
+  .rp-doc .rp-cv-kpi div { padding: 5mm 4mm 5mm 0; }
+  .rp-doc .rp-cv-kpi div + div { padding-left: 5mm; border-left: .3pt solid rgba(255,255,255,.18); }
+  .rp-doc .rp-cv-kpi span { display: block; font-size: 6.5pt; letter-spacing: 1.2pt; text-transform: uppercase; opacity: .6; }
+  .rp-doc .rp-cv-kpi b { display: block; font-size: 15pt; font-weight: 800; margin-top: 1.8mm; color: #e9d29a !important; }
+  .rp-doc .rp-cv-idx { position: absolute; top: 200mm; left: 18mm; width: 96mm; }
+  .rp-doc .rp-cv-idx-t { font-size: 6.5pt; letter-spacing: 1.6pt; text-transform: uppercase; opacity: .55; margin-bottom: 3mm; }
+  .rp-doc .rp-cv-idx-r { display: flex; align-items: baseline; gap: 4mm; padding: 2.1mm 0; border-bottom: .3pt solid rgba(255,255,255,.12); font-size: 9pt; }
+  .rp-doc .rp-cv-idx-r .n { color: #c9a24a !important; font-weight: 700; width: 7mm; }
+  .rp-doc .rp-cv-idx-r .t { flex: 1; }
+  .rp-doc .rp-cv-idx-r .p { opacity: .55; }
+  .rp-doc .rp-cv-ft { position: absolute; bottom: 14mm; left: 18mm; right: 18mm; font-size: 7pt; opacity: .5; line-height: 1.5; }
 
-    /* intestazione, sezione, piede */
-    #pbReport .rp-hd { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2.6mm; border-bottom: .3pt solid #d5dbe5; margin-bottom: 7mm; }
-    #pbReport .rp-hd-l { font-size: 8.5pt; font-weight: 900; letter-spacing: 3.2pt; color: #0b1f3a !important; }
-    #pbReport .rp-hd-l span { font-weight: 500; letter-spacing: .6pt; color: #6b7280 !important; margin-left: 2.5mm; font-size: 7.5pt; }
-    #pbReport .rp-hd-r { font-size: 7.5pt; color: #6b7280 !important; }
-    #pbReport .rp-sec { display: flex; align-items: flex-start; gap: 4mm; margin-bottom: 6mm; }
-    #pbReport .rp-sec-n { font-size: 24pt; font-weight: 300; line-height: .95; color: #c9a24a !important; letter-spacing: -.5pt; }
-    #pbReport .rp-sec-t { font-size: 17pt; font-weight: 800; color: #0b1f3a !important; letter-spacing: -.3pt; line-height: 1.1; }
-    #pbReport .rp-sec-s { font-size: 8.5pt; color: #6b7280 !important; margin-top: 1.2mm; }
-    #pbReport .rp-ft { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; display: flex; justify-content: space-between; font-size: 6.8pt; color: #9aa3b0 !important; border-top: .3pt solid #e3e7ee; padding-top: 2.4mm; }
+  /* intestazione, sezione, piede */
+  .rp-doc .rp-hd { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2.6mm; border-bottom: .3pt solid #d5dbe5; margin-bottom: 7mm; }
+  .rp-doc .rp-hd-l { font-size: 8.5pt; font-weight: 900; letter-spacing: 3.2pt; color: #0b1f3a !important; }
+  .rp-doc .rp-hd-l span { font-weight: 500; letter-spacing: .6pt; color: #6b7280 !important; margin-left: 2.5mm; font-size: 7.5pt; }
+  .rp-doc .rp-hd-r { font-size: 7.5pt; color: #6b7280 !important; }
+  .rp-doc .rp-sec { display: flex; align-items: flex-start; gap: 4mm; margin-bottom: 6mm; }
+  .rp-doc .rp-sec-n { font-size: 24pt; font-weight: 300; line-height: .95; color: #c9a24a !important; letter-spacing: -.5pt; }
+  .rp-doc .rp-sec-t { font-size: 17pt; font-weight: 800; color: #0b1f3a !important; letter-spacing: -.3pt; line-height: 1.1; }
+  .rp-doc .rp-sec-s { font-size: 8.5pt; color: #6b7280 !important; margin-top: 1.2mm; }
+  .rp-doc .rp-ft { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; display: flex; justify-content: space-between; font-size: 6.8pt; color: #9aa3b0 !important; border-top: .3pt solid #e3e7ee; padding-top: 2.4mm; }
 
-    /* indicatori, schede, legende */
-    #pbReport .rp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-bottom: 5mm; }
-    #pbReport .rp-kpi { background: #f4f6fa !important; border-top: 1mm solid #0b1f3a; border-radius: 0 0 1.6mm 1.6mm; padding: 3.4mm 3.6mm 3.6mm; }
-    #pbReport .rp-kl { font-size: 6.2pt; letter-spacing: .8pt; text-transform: uppercase; color: #6b7280 !important; line-height: 1.3; }
-    #pbReport .rp-kv { font-size: 15pt; font-weight: 800; color: #0b1f3a !important; margin-top: 1.6mm; letter-spacing: -.3pt; }
-    #pbReport .rp-kv.sm { font-size: 10.5pt; margin-top: 2.6mm; letter-spacing: .2pt; }
-    #pbReport .rp-ks { font-size: 7pt; color: #6b7280 !important; margin-top: 1mm; }
-    #pbReport .rp-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-bottom: 5mm; }
-    #pbReport .rp-card { border: .3pt solid #dfe4ec; border-radius: 2mm; padding: 4mm 4mm 3.6mm; margin-bottom: 5mm; break-inside: avoid; }
-    #pbReport .rp-g2 .rp-card { margin-bottom: 0; }
-    #pbReport .rp-h3 { font-size: 7pt; font-weight: 800; letter-spacing: 1.1pt; text-transform: uppercase; color: #0b1f3a !important; margin-bottom: 3.4mm; display: flex; align-items: center; gap: 2mm; }
-    #pbReport .rp-h3::before { content: ''; width: 1mm; height: 3mm; background: #c9a24a !important; border-radius: .3mm; }
-    #pbReport .rp-donut-row { display: flex; align-items: center; gap: 5mm; }
-    #pbReport .rp-donut-c { display: flex; justify-content: center; margin: 1mm 0 4mm; }
-    #pbReport .rp-lgs { flex: 1; }
-    #pbReport .rp-lgs.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4mm; margin-top: 3mm; }
-    #pbReport .rp-lg { display: flex; align-items: center; gap: 2mm; padding: 1.15mm 0; border-bottom: .3pt solid #eef1f5; font-size: 7.6pt; color: #1b2433 !important; }
-    #pbReport .rp-lg-n { flex: 1; }
-    #pbReport .rp-lg-v { font-weight: 800; color: #0b1f3a !important; font-variant-numeric: tabular-nums; }
-    #pbReport .rp-lg-e { width: 17mm; text-align: right; color: #6b7280 !important; font-variant-numeric: tabular-nums; }
-    #pbReport .rp-dot { display: inline-block; width: 2.6mm; height: 2.6mm; border-radius: .7mm; flex-shrink: 0; }
-    #pbReport .rp-mini-lg { display: flex; flex-wrap: wrap; gap: 1.4mm 4mm; margin-top: 2mm; font-size: 6.6pt; color: #6b7280 !important; }
-    #pbReport .rp-mini-lg i { display: inline-block; width: 2.4mm; height: 2.4mm; border-radius: .5mm; margin-right: 1.2mm; vertical-align: -.3mm; }
-    #pbReport .rp-call { background: #f3f6fb !important; border-left: 1mm solid #c9a24a; border-radius: 0 2mm 2mm 0; padding: 4mm 5mm; }
-    #pbReport .rp-call-t { font-size: 7pt; font-weight: 800; letter-spacing: 1.1pt; text-transform: uppercase; color: #0b1f3a !important; margin-bottom: 2mm; }
-    #pbReport .rp-call ul { margin: 0; padding-left: 4mm; }
-    #pbReport .rp-call li { font-size: 8.4pt; line-height: 1.6; color: #1b2433 !important; margin-bottom: 1mm; }
+  /* indicatori, schede, legende */
+  .rp-doc .rp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-bottom: 5mm; }
+  .rp-doc .rp-kpi { background: #f4f6fa !important; border-top: 1mm solid #0b1f3a; border-radius: 0 0 1.6mm 1.6mm; padding: 3.4mm 3.6mm 3.6mm; }
+  .rp-doc .rp-kl { font-size: 6.2pt; letter-spacing: .8pt; text-transform: uppercase; color: #6b7280 !important; line-height: 1.3; }
+  .rp-doc .rp-kv { font-size: 15pt; font-weight: 800; color: #0b1f3a !important; margin-top: 1.6mm; letter-spacing: -.3pt; }
+  .rp-doc .rp-kv.sm { font-size: 10.5pt; margin-top: 2.6mm; letter-spacing: .2pt; }
+  .rp-doc .rp-ks { font-size: 7pt; color: #6b7280 !important; margin-top: 1mm; }
+  .rp-doc .rp-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-bottom: 5mm; }
+  .rp-doc .rp-card { border: .3pt solid #dfe4ec; border-radius: 2mm; padding: 4mm 4mm 3.6mm; margin-bottom: 5mm; break-inside: avoid; }
+  .rp-doc .rp-g2 .rp-card { margin-bottom: 0; }
+  .rp-doc .rp-h3 { font-size: 7pt; font-weight: 800; letter-spacing: 1.1pt; text-transform: uppercase; color: #0b1f3a !important; margin-bottom: 3.4mm; display: flex; align-items: center; gap: 2mm; }
+  .rp-doc .rp-h3::before { content: ''; width: 1mm; height: 3mm; background: #c9a24a !important; border-radius: .3mm; }
+  .rp-doc .rp-donut-row { display: flex; align-items: center; gap: 5mm; }
+  .rp-doc .rp-donut-c { display: flex; justify-content: center; margin: 1mm 0 4mm; }
+  .rp-doc .rp-lgs { flex: 1; }
+  .rp-doc .rp-lgs.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4mm; margin-top: 3mm; }
+  .rp-doc .rp-lg { display: flex; align-items: center; gap: 2mm; padding: 1.15mm 0; border-bottom: .3pt solid #eef1f5; font-size: 7.6pt; color: #1b2433 !important; }
+  .rp-doc .rp-lg-n { flex: 1; }
+  .rp-doc .rp-lg-v { font-weight: 800; color: #0b1f3a !important; font-variant-numeric: tabular-nums; }
+  .rp-doc .rp-lg-e { width: 17mm; text-align: right; color: #6b7280 !important; font-variant-numeric: tabular-nums; }
+  .rp-doc .rp-dot { display: inline-block; width: 2.6mm; height: 2.6mm; border-radius: .7mm; flex-shrink: 0; }
+  .rp-doc .rp-mini-lg { display: flex; flex-wrap: wrap; gap: 1.4mm 4mm; margin-top: 2mm; font-size: 6.6pt; color: #6b7280 !important; }
+  .rp-doc .rp-mini-lg i { display: inline-block; width: 2.4mm; height: 2.4mm; border-radius: .5mm; margin-right: 1.2mm; vertical-align: -.3mm; }
+  .rp-doc .rp-call { background: #f3f6fb !important; border-left: 1mm solid #c9a24a; border-radius: 0 2mm 2mm 0; padding: 4mm 5mm; }
+  .rp-doc .rp-call-t { font-size: 7pt; font-weight: 800; letter-spacing: 1.1pt; text-transform: uppercase; color: #0b1f3a !important; margin-bottom: 2mm; }
+  .rp-doc .rp-call ul { margin: 0; padding-left: 4mm; }
+  .rp-doc .rp-call li { font-size: 8.4pt; line-height: 1.6; color: #1b2433 !important; margin-bottom: 1mm; }
 
-    /* tabella */
-    #pbReport table.rp-t { width: 100%; border-collapse: collapse; }
-    #pbReport .rp-t th { text-align: left; font-size: 6.2pt; font-weight: 700; letter-spacing: .9pt; text-transform: uppercase; color: #6b7280 !important; padding: 0 2mm 2mm; border-bottom: .8pt solid #0b1f3a; }
-    #pbReport .rp-t td { font-size: 8.2pt; color: #1b2433 !important; padding: 2.2mm 2mm; border-bottom: .3pt solid #e7ebf1; vertical-align: middle; }
-    #pbReport .rp-t .rn { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    #pbReport .rp-t .rp-mut { color: #6b7280 !important; font-size: 7.4pt; }
-    #pbReport .rp-t tr.rp-tot td { font-weight: 800; color: #0b1f3a !important; border-top: .8pt solid #0b1f3a; border-bottom: none; }
-    /* tabella strumenti: compatta, i nomi lunghi vanno su due righe senza spingere il piede alla pagina dopo */
-    #pbReport .rp-t-all td { font-size: 7.6pt; line-height: 1.28; padding: 1.5mm 1.6mm; }
-    #pbReport .rp-t-all th { padding: 0 1.6mm 1.8mm; }
-    #pbReport .rp-t-all .rp-mut { font-size: 7pt; white-space: nowrap; }
-    #pbReport .rp-ing { display: flex; align-items: center; gap: 4mm; }
-    #pbReport .rp-t-all.rp-dense td { font-size: 7.1pt; line-height: 1.2; padding: 1mm 1.6mm; }
-    #pbReport .rp-wcell { display: flex; align-items: center; justify-content: flex-end; gap: 2mm; }
-    #pbReport .rp-wcell b { width: 10mm; text-align: right; }
-    #pbReport .rp-wbar { width: 14mm; height: 2.2mm; background: #eef1f5 !important; border-radius: 1.1mm; overflow: hidden; }
-    #pbReport .rp-wbar span { display: block; height: 100%; border-radius: 1.1mm; }
-    #pbReport .rp-stack { display: flex; height: 6mm; border-radius: 1.2mm; overflow: hidden; }
-    #pbReport .rp-stack span { display: block; height: 100%; border-right: .4pt solid #fff; }
-    #pbReport .rp-note, #pbReport .rp-fn { font-size: 7.2pt; line-height: 1.55; color: #6b7280 !important; }
-    #pbReport .rp-note { margin-top: 1mm; }
-    #pbReport .rp-fn { margin-top: 2mm; }
-    #pbReport .rp-empty { font-size: 8pt; color: #6b7280 !important; padding: 6mm 0; line-height: 1.6; }
+  /* tabella */
+  .rp-doc table.rp-t { width: 100%; border-collapse: collapse; }
+  .rp-doc .rp-t th { text-align: left; font-size: 6.2pt; font-weight: 700; letter-spacing: .9pt; text-transform: uppercase; color: #6b7280 !important; padding: 0 2mm 2mm; border-bottom: .8pt solid #0b1f3a; }
+  .rp-doc .rp-t td { font-size: 8.2pt; color: #1b2433 !important; padding: 2.2mm 2mm; border-bottom: .3pt solid #e7ebf1; vertical-align: middle; }
+  .rp-doc .rp-t .rn { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rp-doc .rp-t .rp-mut { color: #6b7280 !important; font-size: 7.4pt; }
+  .rp-doc .rp-t tr.rp-tot td { font-weight: 800; color: #0b1f3a !important; border-top: .8pt solid #0b1f3a; border-bottom: none; }
+  /* tabella strumenti: compatta, i nomi lunghi vanno su due righe senza spingere il piede alla pagina dopo */
+  .rp-doc .rp-t-all td { font-size: 7.6pt; line-height: 1.28; padding: 1.5mm 1.6mm; }
+  .rp-doc .rp-t-all th { padding: 0 1.6mm 1.8mm; }
+  .rp-doc .rp-t-all .rp-mut { font-size: 7pt; white-space: nowrap; }
+  .rp-doc .rp-ing { display: flex; align-items: center; gap: 4mm; }
+  .rp-doc .rp-t-all.rp-dense td { font-size: 7.1pt; line-height: 1.2; padding: 1mm 1.6mm; }
+  .rp-doc .rp-wcell { display: flex; align-items: center; justify-content: flex-end; gap: 2mm; }
+  .rp-doc .rp-wcell b { width: 10mm; text-align: right; }
+  .rp-doc .rp-wbar { width: 14mm; height: 2.2mm; background: #eef1f5 !important; border-radius: 1.1mm; overflow: hidden; }
+  .rp-doc .rp-wbar span { display: block; height: 100%; border-radius: 1.1mm; }
+  .rp-doc .rp-stack { display: flex; height: 6mm; border-radius: 1.2mm; overflow: hidden; }
+  .rp-doc .rp-stack span { display: block; height: 100%; border-right: .4pt solid #fff; }
+  .rp-doc .rp-note, .rp-doc .rp-fn { font-size: 7.2pt; line-height: 1.55; color: #6b7280 !important; }
+  .rp-doc .rp-note { margin-top: 1mm; }
+  .rp-doc .rp-fn { margin-top: 2mm; }
+  .rp-doc .rp-empty { font-size: 8pt; color: #6b7280 !important; padding: 6mm 0; line-height: 1.6; }
 
-    /* rischio e scenario */
-    #pbReport .rp-kv3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 3mm; border-top: .3pt solid #eef1f5; padding-top: 3mm; }
-    #pbReport .rp-kv3 span { display: block; font-size: 6.2pt; letter-spacing: .8pt; text-transform: uppercase; color: #6b7280 !important; }
-    #pbReport .rp-kv3 b { display: block; font-size: 11pt; font-weight: 800; color: #0b1f3a !important; margin-top: 1mm; }
-    #pbReport .rp-macro { display: flex; gap: 6mm; align-items: flex-start; }
-    #pbReport .rp-macro-r { flex: 1; }
-    #pbReport .rp-q { display: inline-block; padding: 1.2mm 3mm; border-radius: 1mm; font-size: 7.5pt; font-weight: 800; letter-spacing: 1pt; color: #fff !important; }
-    #pbReport .rp-macro-d { font-size: 7.8pt; line-height: 1.55; color: #1b2433 !important; margin-top: 2.5mm; }
-    #pbReport .rp-macro-m { font-size: 7pt; line-height: 1.6; color: #6b7280 !important; margin-top: 2.5mm; }
-
-  }
+  /* rischio e scenario */
+  .rp-doc .rp-kv3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 3mm; border-top: .3pt solid #eef1f5; padding-top: 3mm; }
+  .rp-doc .rp-kv3 span { display: block; font-size: 6.2pt; letter-spacing: .8pt; text-transform: uppercase; color: #6b7280 !important; }
+  .rp-doc .rp-kv3 b { display: block; font-size: 11pt; font-weight: 800; color: #0b1f3a !important; margin-top: 1mm; }
+  .rp-doc .rp-macro { display: flex; gap: 6mm; align-items: flex-start; }
+  .rp-doc .rp-macro-r { flex: 1; }
+  .rp-doc .rp-q { display: inline-block; padding: 1.2mm 3mm; border-radius: 1mm; font-size: 7.5pt; font-weight: 800; letter-spacing: 1pt; color: #fff !important; }
+  .rp-doc .rp-macro-d { font-size: 7.8pt; line-height: 1.55; color: #1b2433 !important; margin-top: 2.5mm; }
+  .rp-doc .rp-macro-m { font-size: 7pt; line-height: 1.6; color: #6b7280 !important; margin-top: 2.5mm; }
 
   @media (max-width: 820px) {
     .pb-step { padding-left: 40px; }
@@ -6051,8 +5733,14 @@ appCarica();
 </div>
 </div><!-- end pageCostruz -->
 
-<!-- report di stampa -->
-<div id="pbReport"></div>
+<!-- report: anteprima e PDF -->
+<div id="pbReport">
+  <div class="pb-rbar">
+    <button class="pb-btn sm pri" id="pbRepPdf" onclick="pbRepSalva()" disabled>Preparo il PDF…</button>
+    <button class="pb-btn sm ghost" onclick="pbRepChiudi()">Chiudi</button>
+  </div>
+  <div class="pb-rpages rp-doc" id="pbRepPages"></div>
+</div>
 
 <!-- modale testo -->
 <div id="pbTxtOvl" style="display:none;position:fixed;inset:0;background:rgba(9,11,17,.92);z-index:9999;backdrop-filter:blur(8px);" onclick="if(event.target===this)pbTxtClose()">
@@ -6705,7 +6393,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '75';
+var OROS_BUILD = '76';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -19879,9 +19567,121 @@ function pbPdf(){
      foot(4) +
    '</div>';
 
+  pbRepApri(html, nome);
+}
+
+/* Anteprima e PDF. La stampa del browser su iPhone non partiva e su iPad
+   tardava: il report ora compare subito a tutto schermo e il PDF si genera
+   mentre lo si guarda. "Salva PDF" consegna un file gia' pronto, cosi' il
+   tocco resta un gesto dell'utente e iOS apre il foglio di condivisione. */
+var PB_PDF_LIB = [
+  ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', function(){ return typeof window.html2canvas === 'function'; }],
+  ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js', function(){ return !!(window.jspdf && window.jspdf.jsPDF); }]
+];
+var _pbRep = { gen:0, file:null, nome:'' };
+
+function pbRepLib(){
+  return Promise.all(PB_PDF_LIB.map(function(l){
+    if (l[1]()) return Promise.resolve();
+    return new Promise(function(ok, ko){
+      var sc = document.createElement('script');
+      sc.src = l[0];
+      sc.onload = ok;
+      sc.onerror = function(){ sc.remove(); ko(new Error('libreria non scaricata')); };
+      document.head.appendChild(sc);
+    });
+  }));
+}
+
+function pbRepBtn(txt, off){
+  var b = document.getElementById('pbRepPdf'); if (!b) return;
+  b.textContent = txt; b.disabled = !!off;
+}
+
+function pbRepZoom(){
+  var p = document.getElementById('pbRepPages'); if (!p) return;
+  p.style.zoom = Math.min(1, (window.innerWidth - 24) / (210 * 96 / 25.4));
+}
+window.addEventListener('resize', function(){
   var r = document.getElementById('pbReport');
-  r.innerHTML = html;
-  setTimeout(function(){ window.print(); }, 120);
+  if (r && r.classList.contains('open')) pbRepZoom();
+});
+
+function pbRepApri(html, nome){
+  var gen = ++_pbRep.gen;
+  _pbRep.file = null;
+  _pbRep.nome = ('OROS ' + String(nome || 'Report').replace(/[^0-9A-Za-zÀ-ÿ _.-]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ' + new Date().toISOString().slice(0, 10)) + '.pdf';
+  document.getElementById('pbRepPages').innerHTML = html;
+  var r = document.getElementById('pbReport');
+  r.classList.add('open'); r.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  pbRepZoom();
+  pbRepBtn('Preparo il PDF…', true);
+  // prima si lascia disegnare l'anteprima, poi parte la generazione
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ pbRepGenera(html, gen); }); });
+}
+
+function pbRepGenera(html, gen){
+  var cap = null;
+  pbRepLib().then(function(){
+    if (gen !== _pbRep.gen) return null;
+    cap = document.createElement('div');
+    cap.className = 'rp-doc rp-cap';
+    cap.innerHTML = html;
+    document.body.appendChild(cap);
+    var doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4', compress:true });
+    var opz = {
+      scale: 2, backgroundColor: '#ffffff', logging: false,
+      // nella copia si clona solo il report: il resto dell'app rallenterebbe e basta
+      ignoreElements: function(el){ return !(el === cap || cap.contains(el) || el.contains(cap) || document.head.contains(el)); },
+      onclone: function(d){ var c = d.querySelector('.rp-cap'); if (c) c.style.left = '0'; }
+    };
+    var catena = Promise.resolve();
+    [].slice.call(cap.querySelectorAll('.pb-rpage')).forEach(function(pg, i){
+      catena = catena.then(function(){
+        if (gen !== _pbRep.gen) throw 'annullato';
+        return window.html2canvas(pg, opz);
+      }).then(function(cv){
+        var w = 210, hh = cv.height * 210 / cv.width;
+        if (hh > 297) { w = w * 297 / hh; hh = 297; }
+        if (i) doc.addPage();
+        doc.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, hh);
+        cv.width = cv.height = 0;   // iOS: libera subito la memoria della tela
+      });
+    });
+    return catena.then(function(){ return doc.output('blob'); });
+  }).then(function(blob){
+    if (!blob || gen !== _pbRep.gen) return;
+    _pbRep.file = blob;
+    pbRepBtn('Salva PDF', false);
+  }).catch(function(e){
+    if (gen !== _pbRep.gen || e === 'annullato') return;
+    console.warn('PDF del report non riuscito:', e);
+    pbRepBtn(navigator.onLine === false ? 'PDF non disponibile offline' : 'PDF non riuscito', true);
+  }).then(function(){ if (cap) cap.remove(); });
+}
+
+function pbRepSalva(){
+  var b = _pbRep.file; if (!b) return;
+  var f = null;
+  try { f = new File([b], _pbRep.nome, { type:'application/pdf' }); } catch (e) {}
+  // iPhone e iPad: foglio di condivisione (Salva su File, Mail, Stampa…)
+  if (f && navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare({ files:[f] })) {
+    navigator.share({ files:[f] }).catch(function(){});   // chiudere il foglio non e' un errore
+    return;
+  }
+  // Mac: download diretto
+  var u = URL.createObjectURL(b), a = document.createElement('a');
+  a.href = u; a.download = _pbRep.nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(u); }, 30000);
+}
+
+function pbRepChiudi(){
+  _pbRep.gen++; _pbRep.file = null;
+  document.getElementById('pbReport').classList.remove('open');
+  document.getElementById('pbRepPages').innerHTML = '';
+  document.body.style.overflow = '';
 }
 
 /* ══════════════ GESTIONE ══════════════ */
@@ -20101,8 +19901,8 @@ function pbPdfPf(id){
   var pf = PB.pf.find(function(x){ return x.id === id; }); if (!pf) return;
   var save = { p:PB.p, cap:PB.cap, slots:PB.slots, fill:PB.fill, cur:PB.cur };
   PB.p = pf.p; PB.cap = pf.cap; PB.slots = pf.slots; PB.fill = pf.fill; PB.cur = pf.id;
-  pbPdf();
-  setTimeout(function(){ PB.p = save.p; PB.cap = save.cap; PB.slots = save.slots; PB.fill = save.fill; PB.cur = save.cur; }, 600);
+  try { pbPdf(); }
+  finally { PB.p = save.p; PB.cap = save.cap; PB.slots = save.slots; PB.fill = save.fill; PB.cur = save.cur; }
 }
 
 /* ══════════════ INFRASTRUTTURA ══════════════ */
