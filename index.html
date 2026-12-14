@@ -3503,6 +3503,8 @@ input[type="date"]::-webkit-date-and-time-value {
 @media (hover: hover) {
   .st-card.st-vis:not(.st-rev):hover { transform: translateY(-2px); box-shadow: 0 10px 28px var(--tv-shadow); }
 }
+#pageStatistiche.st-scorre #stBody { pointer-events: none; }
+.st-subito, .st-subito .st-tile, .st-subito .st-hm-c, .st-subito .st-pa, .st-subito .st-tile-m i, .st-subito .st-pa-m i { transition: none !important; }
 @media (max-width: 768px) { .st-card { padding: 16px 14px; } }
 
 /* Comparsa allo scorrimento: la card sale e si schiarisce con una curva lunga
@@ -3513,6 +3515,11 @@ input[type="date"]::-webkit-date-and-time-value {
   transition: opacity .9s cubic-bezier(.33,1,.68,1), transform 1.15s cubic-bezier(.16,1,.3,1);
   transition-delay: var(--st-dl, 0ms);
   will-change: transform, opacity;
+}
+@media (min-width: 769px) and (hover: hover) {
+  .st-card.st-rev { transform: translate3d(0, 26px, 0) scale(.99); }
+  .st-card.st-rev.st-vis { transition: opacity 1.15s cubic-bezier(.33,1,.68,1), transform 1.5s cubic-bezier(.25,1,.5,1); }
+  .st-tiles.st-vis .st-tile { transition: opacity 1s cubic-bezier(.33,1,.68,1), transform 1.3s cubic-bezier(.25,1,.5,1); transition-delay: calc(var(--st-dl, 0ms) + var(--i, 0) * 75ms); }
 }
 
 .st-h {
@@ -3657,18 +3664,16 @@ input[type="date"]::-webkit-date-and-time-value {
   font-size: 11.5px; line-height: 1.5; color: var(--tv-text);
 }
 .st-tile-b b { flex-shrink: 0; font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--tv-muted); }
-/* Retro: titolo in alto, poi la descrizione. A giro finito la faccia torna piatta
-   e un testo lungo scorre col dito; sfuma in fondo finche' non si arriva alla fine */
+/* Retro: titolo fermo in alto, sotto la descrizione. La cornice resta sempre intera:
+   a giro finito la faccia torna piatta e solo il testo scorre, senza barre visibili */
 .st-tile-in.flip .st-tile-f { pointer-events: none; }
 .st-tile-in:not(.flip) .st-tile-b { pointer-events: none; }
 .st-tile-in.st-piatto { transform: none !important; transition: none !important; }
 .st-tile-in.st-piatto .st-tile-f { visibility: hidden; }
-.st-tile-in.st-piatto .st-tile-b {
-  transform: none; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-}
-.st-tile-in.st-piatto .st-tile-b::-webkit-scrollbar { display: none; }
-.st-tile-b.st-lungo { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); }
-.st-tile-b.st-lungo.st-fondo { -webkit-mask-image: none; mask-image: none; }
+.st-tile-in.st-piatto .st-tile-b { transform: none; }
+.st-tile-bt { flex: 1 1 auto; min-height: 0; overflow: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+.st-tile-bt::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.st-tile-in.st-piatto .st-tile-bt { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .st-tile-l {
   display: flex; align-items: center; gap: 6px; min-width: 0; line-height: 1.6;
   font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--tv-muted);
@@ -3755,26 +3760,13 @@ input[type="date"]::-webkit-date-and-time-value {
 /* ── Anelli ── */
 .st-cv.st-cv-ring { display: flex; align-items: center; justify-content: center; }
 .st-ring { display: block; width: 100%; height: 100%; overflow: visible; }
-.st-ring-rot { transform-origin: 100px 100px; transform: rotate(-50deg) scale(.9); transition: transform 2s cubic-bezier(.16,1,.3,1); }
-.st-ring.st-in .st-ring-rot { transform: none; }
-.st-ring.st-subito .st-ring-rot { transition: none; }
-.st-ring-t { stroke: rgba(120,123,134,.12); stroke-width: 14px; }
-.st-ring-i { stroke: rgba(120,123,134,.2); stroke-width: .7px; stroke-dasharray: 1.5 3.5; }
-.st-ring-s, .st-ring-a {
-  fill: none; stroke-linecap: round;
-  transition: stroke-dasharray .8s cubic-bezier(.22,1,.36,1), stroke-dashoffset .8s cubic-bezier(.22,1,.36,1), opacity .35s ease, stroke-width .4s cubic-bezier(.22,1,.36,1);
-}
-.st-ring-s { stroke-width: 14px; }
-.st-ring-a { stroke-width: 28px; opacity: .14; }
-.st-ring-s.on { stroke-width: 19px; }
-.st-ring-a.on { stroke-width: 34px; opacity: .26; }
-.st-ring.st-hl .st-ring-s:not(.on) { opacity: .3; }
-.st-ring.st-hl .st-ring-a:not(.on) { opacity: .04; }
-.st-ring-s.st-off, .st-ring-a.st-off { opacity: 0 !important; }
+.st-ring-t { fill: rgba(120,123,134,.1); }
+.st-ring-l { font-family: 'Inter', sans-serif; font-size: 10.5px; font-weight: 600; fill: var(--tv-muted); font-variant-numeric: tabular-nums; }
+.st-ring-l.on { fill: var(--tv-text); font-weight: 800; }
 .st-ring-h { fill: none; stroke: transparent; stroke-width: 46px; pointer-events: stroke; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .st-ring-c { pointer-events: none; }
 .st-ring-c.st-pop b, .st-ring-c.st-pop span { animation: stPop .45s cubic-bezier(.16,1,.3,1); }
-@keyframes stPop { from { opacity: .2; transform: translateY(3px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes stPop { from { opacity: .2; transform: translateY(3px) scale(.94); } to { opacity: 1; transform: none; } }
 
 /* ── Paesi ── */
 .st-pa-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 10px; margin-top: 14px; }
@@ -3786,7 +3778,39 @@ input[type="date"]::-webkit-date-and-time-value {
   transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s, border-color .35s;
 }
 .st-pa::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--st-acc); box-shadow: 0 0 12px var(--st-acc); }
+.st-pa { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .st-pa:hover { transform: translateY(-3px); box-shadow: 0 12px 28px var(--tv-shadow); border-color: var(--st-acc); } }
+.st-pa.on { border-color: var(--st-acc); box-shadow: 0 0 0 1px var(--st-acc) inset, 0 10px 26px var(--tv-shadow); }
+.st-pa-det { font-family: 'Inter', sans-serif; }
+.st-pa-det:empty { display: none; }
+.st-pa-det.st-pa-in > * { animation: stPaIn .55s cubic-bezier(.22,1,.36,1) both; }
+.st-pa-det.st-pa-in > *:nth-child(2) { animation-delay: .05s; }
+.st-pa-det.st-pa-in > *:nth-child(3) { animation-delay: .1s; }
+@keyframes stPaIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.st-pa-dh { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(120,123,134,.16); }
+.st-pa-dh b { font-size: 13px; font-weight: 800; color: var(--tv-text); }
+.st-pa-dh span { font-size: 11px; color: var(--tv-muted); }
+.st-pa-x {
+  margin-left: auto; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(120,123,134,.25); background: transparent;
+  color: var(--tv-muted); font-size: 15px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
+@media (hover: hover) { .st-pa-x:hover { color: var(--tv-text); border-color: rgba(120,123,134,.5); } }
+.st-pa-tk { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.st-pa-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 12px; border: 1px solid rgba(120,123,134,.2); font-size: 11px; color: var(--tv-text); }
+.st-pa-chip b { font-weight: 700; }
+.st-pa-chip i { font-style: normal; color: var(--tv-muted); font-size: 10px; }
+.st-pa-ops { margin-top: 10px; max-height: 264px; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; border: 1px solid rgba(120,123,134,.14); }
+.st-pa-op { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 7px 12px; font-size: 11.5px; border-top: 1px solid rgba(120,123,134,.1); }
+.st-pa-op:first-child { border-top: 0; }
+.st-pa-ot { display: inline-flex; align-items: center; gap: 6px; color: var(--tv-muted); font-size: 10.5px; }
+.st-pa-ot i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.st-pa-on { font-weight: 700; color: var(--tv-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-pa-od { color: var(--tv-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st-pa-ov { font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 768px) {
+  .st-pa-op { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "d t"; row-gap: 2px; padding: 8px 10px; }
+  .st-pa-on { grid-area: n; } .st-pa-ov { grid-area: v; } .st-pa-od { grid-area: d; font-size: 10.5px; } .st-pa-ot { grid-area: t; justify-self: end; }
+}
 .st-pa-box:not(.st-vis) .st-pa { opacity: 0; transform: translate3d(0, 14px, 0) scale(.97); }
 .st-pa-box.st-vis .st-pa { opacity: 1; transform: none; transition: opacity .8s cubic-bezier(.33,1,.68,1) calc(var(--i, 0) * 90ms), transform 1.05s cubic-bezier(.16,1,.3,1) calc(var(--i, 0) * 90ms), box-shadow .35s, border-color .35s; }
 .st-pa-h { display: flex; align-items: center; gap: 7px; min-width: 0; }
@@ -3806,6 +3830,35 @@ input[type="date"]::-webkit-date-and-time-value {
   .st-pa-v { font-size: 18px; }
   .st-pa-r { font-size: 10px; gap: 2px 8px; }
 }
+
+/* ── Calendario: pillola e riquadro dal / al ── */
+.st-pill.st-cal { gap: 7px; }
+.st-pill.st-cal .st-pl-v { font-variant-numeric: tabular-nums; }
+.st-cal-box {
+  position: absolute; z-index: 20; width: 284px; max-width: 100%; box-sizing: border-box; padding: 6px;
+  display: none; font-family: 'Inter', sans-serif;
+  background: rgba(19,23,34,.82); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(120,123,134,.32); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.28);
+  animation: stCalIn .28s cubic-bezier(.16,1,.3,1);
+}
+[data-theme="light"] .st-cal-box { background: rgba(255,255,255,.84); box-shadow: 0 10px 28px rgba(0,0,0,.1); }
+@keyframes stCalIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.st-cal-g { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: stretch; }
+.st-cal-f { display: block; min-width: 0; cursor: text; border: 1px solid rgba(120,123,134,.16); border-radius: 6px; padding: 4px 8px; }
+.st-cal-f span { display: block; font-size: 9px; letter-spacing: .3px; color: var(--tv-muted); }
+.st-cal-f input {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 1px; padding: 0; min-height: 17px;
+  background: transparent; border: 0; outline: none; color: var(--tv-text); opacity: .9;
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; -webkit-appearance: none; appearance: none; color-scheme: dark; font-variant-numeric: tabular-nums;
+}
+[data-theme="light"] .st-cal-f input { color-scheme: light; }
+.st-cal-f input::-webkit-date-and-time-value { text-align: left; }
+.st-cal-f input::-webkit-calendar-picker-indicator { opacity: .45; cursor: pointer; margin-left: 0; padding: 0; width: 12px; height: 12px; }
+.st-cal-x {
+  align-self: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(120,123,134,.25); background: transparent; padding: 0;
+  color: var(--tv-muted); font-size: 14px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+@media (hover: hover) { .st-cal-x:hover { color: var(--tv-text); border-color: rgba(120,123,134,.5); } }
 
 /* ── Esporta ── */
 .st-exp { position: relative; z-index: 40; }
@@ -3866,7 +3919,8 @@ input[type="date"]::-webkit-date-and-time-value {
   .st-card.st-rev, .st-card.st-rev.st-vis, .st-tiles:not(.st-vis) .st-tile, .st-tiles.st-vis .st-tile,
   .st-hm:not(.st-vis) .st-hm-c, .st-pa-box:not(.st-vis) .st-pa, .st-pa-box.st-vis .st-pa { opacity: 1 !important; transform: none !important; transition: none !important; }
   .st-float .st-tile-fl, .st-spark .st-sp-dot { animation: none !important; }
-  .st-ring-rot, .st-ring-s, .st-ring-a, .st-pa-m i, .st-exp-m { transition: none !important; }
+  .st-pa-m i, .st-exp-m { transition: none !important; }
+  .st-pa-det.st-pa-in > *, .st-cal-box { animation: none !important; }
   .st-ring-c.st-pop b, .st-ring-c.st-pop span { animation: none !important; }
 }
 
@@ -4589,6 +4643,13 @@ input[type="date"]::-webkit-date-and-time-value {
         <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Rend. netto</span><span data-st-rend="rend" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
         <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Rend. annuo</span><span data-st-rend="annuo" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
         <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Max drawdown</span><span data-st-rend="dd" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
+      </div>
+    </div>
+    <div id="stCalBox" class="st-cal-box">
+      <div class="st-cal-g">
+        <label class="st-cal-f" for="stCalDal"><span>Dal</span><input type="date" id="stCalDal" onchange="stCalCambia()"></label>
+        <label class="st-cal-f" for="stCalAl"><span>Al</span><input type="date" id="stCalAl" onchange="stCalCambia()"></label>
+        <button type="button" class="st-cal-x" id="stCalX" onclick="stCalAzzera()" title="Togli le date" aria-label="Togli le date">×</button>
       </div>
     </div>
   </div>
@@ -6888,7 +6949,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '79';
+var OROS_BUILD = '80';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -18561,6 +18622,9 @@ var ST = {
   io: null,            // osservatore della comparsa allo scorrimento
   timers: [],
   anno: 'tutti',       // filtro periodo: 'tutti' o un anno
+  dal: null, al: null, // filtro per date (mezzanotte locale), alternativo all'anno
+  calAperto: false,
+  paeseSel: null,      // paese di cui si vedono le operazioni
   tipi: { csp: true, cc: true, bot: true, manual: true },
   tutte: [],           // tutte le chiuse
   ops: [],             // chiuse dopo i filtri
@@ -18570,9 +18634,17 @@ var ST = {
   tipChart: null,      // grafico che possiede il tooltip
   sync: null,          // linea verticale condivisa fra P&L cumulato e drawdown
   prossima: 0,         // istante dal quale puo' entrare la prossima card
+  coda: 0,             // istante dal quale puo' nascere il prossimo grafico
+  ampio: false,        // schermo largo con mouse: piu' card per riga, tempi piu' distesi
+  subito: false,       // dopo un cambio di filtro: le card gia' nello schermo compaiono senza entrata
   rm: false            // preferenza di sistema: movimento ridotto
 };
 try { ST.rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+// Su Mac entrano piu' card insieme e le tele sono piu' grandi: tempi un po' piu' lunghi
+function stAmpio() {
+  try { return window.matchMedia('(min-width: 769px) and (hover: hover)').matches; } catch (e) { return false; }
+}
+function stDur(ms) { return Math.round(ms * (ST.ampio ? 1.25 : 1)); }
 
 // ── Utilita' ───────────────────────────────────────────────────
 function stDark() { return document.documentElement.getAttribute('data-theme') !== 'light'; }
@@ -18740,16 +18812,23 @@ function stFiltriValidi() {
   var pres = stTipiPresenti(ST.tutte);
   if (pres.length && !pres.some(function(t) { return ST.tipi[t]; })) pres.forEach(function(t) { ST.tipi[t] = true; });
 }
+// Il periodo vale per la data di apertura, come i divisori del Portafoglio e le pillole degli anni
 function stFiltra(ops) {
+  var fineAl = ST.al != null ? stGiornoDopo(ST.al) : null;
   return ops.filter(function(o) {
     if (!ST.tipi[o.tipo]) return false;
     if (ST.anno !== 'tutti' && o.anno !== ST.anno) return false;
+    if (ST.dal != null && !(o.tA >= ST.dal)) return false;
+    if (fineAl != null && !(o.tA < fineAl)) return false;
     return true;
   });
 }
-// Fine del periodo: oggi per "Tutto" e per l'anno in corso, 31 dicembre per gli anni passati
+function stGiornoDopo(t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); }
+// Fine del periodo: oggi per "Tutto" e per l'anno in corso, 31 dicembre per gli anni passati,
+// la data "al" del calendario se e' gia' passata
 function stFineP() {
   var ora = Date.now();
+  if (ST.al != null) return Math.min(ora, stGiornoDopo(ST.al) - 1000);
   if (ST.anno === 'tutti' || ST.anno >= new Date().getFullYear()) return ora;
   return new Date(ST.anno, 11, 31, 23, 59, 59).getTime();
 }
@@ -19156,7 +19235,7 @@ function stTileHtml(k, i, col) {
         '<div class="st-tile-s" data-st-s="' + k + '"></div>' +
         '<div class="st-tile-m" data-st-mb="' + k + '"><div><i data-st-m="' + k + '"></i></div></div>' +
       '</div>' +
-      '<div class="st-tile-b"><b>' + t.l.replace(/&(?!amp;)/g, '&amp;') + '</b>' + t.b + '</div>' +
+      '<div class="st-tile-b"><b>' + t.l.replace(/&(?!amp;)/g, '&amp;') + '</b><div class="st-tile-bt">' + t.b + '</div></div>' +
     '</div></div></div>';
 }
 
@@ -19168,7 +19247,7 @@ function stRenderPills() {
   var sep = '<span class="st-sep">·</span>';
   var h = '<div class="st-pills">';
   if (anni.length > 1) {
-    h += '<span class="st-pill' + (ST.anno === 'tutti' ? ' on' : '') + '" role="button" onclick="stSetAnno(\'tutti\')">Tutto</span>';
+    h += '<span class="st-pill' + (ST.anno === 'tutti' && !stCalAttivo() ? ' on' : '') + '" role="button" onclick="stSetAnno(\'tutti\')">Tutto</span>';
     anni.forEach(function(a) {
       h += '<span class="st-pill' + (ST.anno === a ? ' on' : '') + '" role="button" onclick="stSetAnno(' + a + ')">' + a + '</span>';
     });
@@ -19185,13 +19264,91 @@ function stRenderPills() {
   var col = (!ok || pfPriv) ? 'var(--tv-muted)' : (d.netto >= 0 ? '#26a69a' : 'var(--tv-red)');
   h += '<span class="st-pill' + (ST.rendAperto ? ' on' : '') + '" id="stBoxTot" role="button" onclick="stRendToggle()">' +
          '<span class="st-pl-l">P&amp;L netto</span><span class="st-pl-v" style="color:' + col + ';">' + (ok ? stEur(d.netto, true) : '—') + '</span></span>';
+  var cal = stCalAttivo();
+  h += '<span class="st-pill st-cal' + (cal || ST.calAperto ? ' on' : '') + '" id="stCalBtn" role="button" title="Filtra per date" aria-label="Filtra per date" onclick="stCalToggle(event)">' +
+         ST_ICO_CAL + (cal ? '<span class="st-pl-v">' + stCalTesto() + '</span>' : '') + '</span>';
   h += '</div>';
   el.innerHTML = h;
 }
 function stSetAnno(a) {
   ST.anno = (a === 'tutti') ? 'tutti' : +a;
+  ST.dal = ST.al = null;   // anno e date sono due modi di scegliere il periodo: vale l'ultimo
   stRender({ anim: false });
 }
+
+// ── Calendario: periodo libero dal / al ────────────────────────
+var ST_ICO_CAL = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+function stCalAttivo() { return ST.dal != null || ST.al != null; }
+function stDataBreve(t) { var x = new Date(t); return stPad(x.getDate()) + '/' + stPad(x.getMonth() + 1) + '/' + String(x.getFullYear()).slice(2); }
+function stCalTesto() {
+  if (ST.dal != null && ST.al != null) return stDataBreve(ST.dal) + ' – ' + stDataBreve(ST.al);
+  return ST.dal != null ? 'dal ' + stDataBreve(ST.dal) : 'al ' + stDataBreve(ST.al);
+}
+function stIsoData(t) { var x = new Date(t); return x.getFullYear() + '-' + stPad(x.getMonth() + 1) + '-' + stPad(x.getDate()); }
+function stDaIso(v) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null;
+}
+function stCalRiempi() {
+  var a = document.getElementById('stCalDal'), b = document.getElementById('stCalAl'), x = document.getElementById('stCalX');
+  if (!a || !b) return;
+  a.value = ST.dal != null ? stIsoData(ST.dal) : '';
+  b.value = ST.al != null ? stIsoData(ST.al) : '';
+  var t0 = ST.tutte.reduce(function(m, o) { return Math.min(m, o.tA); }, Infinity);
+  var oggi = stIsoData(Date.now());
+  a.min = b.min = isFinite(t0) ? stIsoData(t0) : '';
+  a.max = b.max = oggi;
+  if (x) x.style.visibility = stCalAttivo() ? 'visible' : 'hidden';
+}
+function stCalSync() {
+  var box = document.getElementById('stCalBox');
+  if (!box) return;
+  box.style.display = ST.calAperto ? 'block' : 'none';
+  if (!ST.calAperto) return;
+  stCalRiempi();
+  stCalPosiziona();
+}
+function stCalPosiziona() {
+  var box = document.getElementById('stCalBox'), pill = document.getElementById('stCalBtn');
+  if (!box || !pill || box.style.display === 'none') return;
+  var max = box.parentNode.clientWidth - box.offsetWidth;
+  box.style.top  = (pill.offsetTop + pill.offsetHeight + 6) + 'px';
+  box.style.left = Math.max(0, Math.min(pill.offsetLeft + pill.offsetWidth - box.offsetWidth, max)) + 'px';
+}
+function stCalToggle(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  ST.calAperto = !ST.calAperto;
+  if (ST.calAperto && ST.rendAperto) { stRendToggle(); return stCalAccendi(); }
+  stRenderPills();
+  stCalSync();
+}
+function stCalAccendi() { ST.calAperto = true; stRenderPills(); stCalSync(); }
+function stCalChiudi() {
+  if (!ST.calAperto) return;
+  ST.calAperto = false;
+  stRenderPills();
+  stCalSync();
+}
+function stCalCambia() {
+  var a = stDaIso((document.getElementById('stCalDal') || {}).value);
+  var b = stDaIso((document.getElementById('stCalAl') || {}).value);
+  if (a != null && b != null && a > b) { var t = a; a = b; b = t; }
+  if (a === ST.dal && b === ST.al) return;
+  ST.dal = a; ST.al = b;
+  if (stCalAttivo()) ST.anno = 'tutti';
+  stRender({ anim: false });
+}
+function stCalAzzera() {
+  ST.dal = ST.al = null;
+  stRender({ anim: false });
+}
+document.addEventListener('click', function(e) {
+  if (!ST.calAperto) return;
+  var t = e.target;
+  if (t && t.closest && t.closest('#stCalBox, #stCalBtn')) return;
+  stCalChiudi();
+}, true);
+window.addEventListener('resize', function() { if (ST.calAperto) stCalPosiziona(); });
 function stToggleTipo(t) {
   if (!ST_TIPI[t]) return;
   var pres = stTipiPresenti(ST.tutte);
@@ -19249,6 +19406,7 @@ function stRendRiempi() {
 function stRendToggle() {
   if (ST.rendAperto) stRendSalva();
   ST.rendAperto = !ST.rendAperto;
+  if (ST.rendAperto && ST.calAperto) { ST.calAperto = false; stCalSync(); }
   if (ST.rendAperto) stRendRiempi();
   var box = document.getElementById('stRendBox');
   if (box) box.style.display = ST.rendAperto ? 'block' : 'none';
@@ -19682,7 +19840,7 @@ function stOpzioni(extra, tipFn) {
     responsive: true,
     maintainAspectRatio: false,
     devicePixelRatio: Math.min(2, window.devicePixelRatio || 1),
-    animation: ST.rm ? false : { duration: 1300, easing: 'easeOutCubic' },
+    animation: ST.rm ? false : { duration: stDur(1300), easing: 'easeOutCubic' },
     events: stEventi(),
     interaction: { mode: 'index', intersect: false },
     layout: { padding: { top: 6, right: 8, bottom: 0, left: 0 } },
@@ -19849,80 +20007,70 @@ var ST_PLUG_BOLLE = {
   }
 };
 
-// ── Anelli: le ciambelle in SVG ────────────────────────────────
-// Spicchi a tratto pieno con le estremita' arrotondate e un alone morbido.
-// Entrano disegnati come da una penna, lenti all'inizio e alla fine, mentre
-// l'anello ruota fino al suo posto. Al passaggio o al tocco lo spicchio si
-// ingrossa, gli altri si attenuano e il centro mostra la sua quota.
-// SVG e transizioni CSS: fluidi anche su iPhone, presenti anche senza Chart.js.
-var ST_AN = { R: 80, SP: 14, GAP: 3.5 };   // raggio, spessore e stacco, in unita' del viewBox 200x200
-ST_AN.C = 2 * Math.PI * ST_AN.R;
+// ── Anelli: le ciambelle ───────────────────────────────────────
+// Disegno sobrio: spicchi pieni e piatti, separati da uno stacco sottile,
+// percentuali fuori dall'anello. Si formano quando entrano nello schermo:
+// l'anello si apre in senso orario, lento all'inizio e alla fine, e ogni
+// percentuale compare quando lo spicchio e' completo. Al passaggio o al tocco
+// lo spicchio si stacca di poco, gli altri si attenuano, il centro ne mostra la quota.
+// Tutto calcolato in JavaScript fotogramma per fotogramma: Safari non anima
+// i tratteggi SVG via CSS, qui non serve.
+var ST_AN = { R: 76, r: 54, GAP: 2.4, LR: 90, MIN: 0.1, ENTRA: 1500, TW: 650 };
+var ST_GIRO = 2 * Math.PI;
 
-// Disposizione degli spicchi visibili: inizio, lunghezza del tratto, scostamento
-// Uno spicchio piccolo (sotto il 4% circa) tiene una lunghezza minima, cosi' resta
-// un tratto riconoscibile e non un punto sovrapposto al vicino: il resto si
-// divide in proporzione. Centro e tooltip mostrano sempre le quote esatte.
+function stAnEase(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }   // dolce in partenza e in arrivo
+function stAnOra() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+// Angoli degli spicchi visibili, da mezzogiorno in senso orario.
+// Uno spicchio piccolo tiene un'apertura minima, cosi' resta visibile;
+// centro, etichette e tooltip mostrano sempre le quote esatte.
 function stAnelloGeo(valori, vis) {
-  var C = ST_AN.C, MIN = ST_AN.SP + ST_AN.GAP + 4, tot = 0, quanti = 0, i;
   var on = valori.map(function(v, j) { return !!(vis[j] && v > 0); });
+  var tot = 0, quanti = 0, i;
   for (i = 0; i < valori.length; i++) if (on[i]) { tot += valori[i]; quanti++; }
-  var arco = valori.map(function(v, j) { return on[j] && tot > 0 ? v / tot * C : 0; });
-  if (quanti > 1 && quanti * MIN < C * 0.6) {
+  var ang = valori.map(function(v, j) { return on[j] && tot > 0 ? v / tot * ST_GIRO : 0; });
+  if (quanti > 1 && quanti * ST_AN.MIN < ST_GIRO * 0.6) {
     var piccolo = valori.map(function() { return false; }), cambia = true;
     while (cambia) {
       cambia = false;
       var nP = 0, totG = 0;
       for (i = 0; i < valori.length; i++) if (on[i]) { if (piccolo[i]) nP++; else totG += valori[i]; }
-      var resto = C - nP * MIN;
+      var resto = ST_GIRO - nP * ST_AN.MIN;
       for (i = 0; i < valori.length; i++) {
         if (!on[i]) continue;
-        arco[i] = piccolo[i] ? MIN : valori[i] / totG * resto;
-        if (!piccolo[i] && arco[i] < MIN) { piccolo[i] = true; cambia = true; }
+        ang[i] = piccolo[i] ? ST_AN.MIN : valori[i] / totG * resto;
+        if (!piccolo[i] && ang[i] < ST_AN.MIN) { piccolo[i] = true; cambia = true; }
       }
     }
   }
   var acc = 0, out = [];
-  for (i = 0; i < valori.length; i++) {
-    var q = arco[i] / C, s = acc * C, len = arco[i], g = { on: on[i] && tot > 0, q: q, a: acc, s: s, len: len };
-    var on_ = g.on;
-    if (on_ && quanti === 1) { g.dash = C + 1; g.off = 0; }
-    else {
-      // il tappo tondo sporge di meta' spessore per lato: si accorcia il tratto
-      var L = len - ST_AN.SP - ST_AN.GAP;
-      if (L > 0.5) { g.dash = L; g.off = -(s + (ST_AN.SP + ST_AN.GAP) / 2); }
-      else { g.dash = 0.01; g.off = -(s + len / 2); }   // quota minima: un punto tondo
-    }
-    if (!on_) { g.dash = 0.01; g.off = -s; }
-    acc += q;
-    out.push(g);
-  }
+  for (i = 0; i < valori.length; i++) { out.push({ on: on[i], a0: acc, a1: acc + ang[i], solo: on[i] && quanti === 1 }); acc += ang[i]; }
   return out;
 }
+function stAnPunto(rad, a) { return (100 + rad * Math.sin(a)).toFixed(2) + ' ' + (100 - rad * Math.cos(a)).toFixed(2); }
+// Settore di corona fra a0 e a1; lo stacco ha i lati paralleli (angolo diverso fuori e dentro)
+function stAnSettore(a0, a1, intero) {
+  var R = ST_AN.R, r = ST_AN.r;
+  if (intero) {
+    return 'M100 ' + (100 - R) + 'A' + R + ' ' + R + ' 0 1 1 100 ' + (100 + R) + 'A' + R + ' ' + R + ' 0 1 1 100 ' + (100 - R) + 'Z' +
+           'M100 ' + (100 - r) + 'A' + r + ' ' + r + ' 0 1 0 100 ' + (100 + r) + 'A' + r + ' ' + r + ' 0 1 0 100 ' + (100 - r) + 'Z';
+  }
+  var go = ST_AN.GAP / 2 / R, gi = ST_AN.GAP / 2 / r;
+  var o0 = a0 + go, o1 = a1 - go, i0 = a0 + gi, i1 = a1 - gi;
+  if (i1 <= i0) { var m = (a0 + a1) / 2; i0 = i1 = m; if (o1 <= o0) { o0 = o1 = m; } }
+  if (o1 - o0 < 0.002) return '';
+  var big = (o1 - o0) > Math.PI ? 1 : 0, bigI = (i1 - i0) > Math.PI ? 1 : 0;
+  return 'M' + stAnPunto(R, o0) + 'A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + stAnPunto(R, o1) +
+         'L' + stAnPunto(r, i1) + 'A' + r + ' ' + r + ' 0 ' + bigI + ' 0 ' + stAnPunto(r, i0) + 'Z';
+}
 function stAnelloHtml(nome, cfg) {
-  var C = ST_AN.C, R = ST_AN.R, id = 'stAn_' + nome + '_' + ST.gen, n = cfg.valori.length, i;
-  var vis = cfg.valori.map(function() { return true; });
-  var geo = stAnelloGeo(cfg.valori, vis);
-  var rot = ' transform="rotate(-90 100 100)"', base = ' cx="100" cy="100" r="' + R + '" fill="none"';
-  var h = '<svg class="st-ring" viewBox="0 0 200 200" data-st-ring="' + nome + '" aria-hidden="true"><defs>';
-  for (i = 0; i < n; i++) {
-    var col = cfg.cols[i] || ST_GRIGIO;
-    h += '<linearGradient id="' + id + '_g' + i + '" x1="0" y1="0" x2="1" y2="1">' +
-           '<stop offset="0" stop-color="' + stMix(col, 0.3) + '"/><stop offset="1" stop-color="' + col + '"/></linearGradient>';
-  }
-  h += '</defs><g class="st-ring-rot">';
-  h += '<circle class="st-ring-i" cx="100" cy="100" r="' + (R - 17) + '" fill="none"/>';
-  h += '<circle class="st-ring-t"' + base + '/>';
-  // stato iniziale: tratto lungo zero, spicchio spento; la comparsa lo allunga
-  for (i = 0; i < n; i++) {
-    h += '<circle class="st-ring-a" data-i="' + i + '"' + base + rot + ' stroke="' + (cfg.cols[i] || ST_GRIGIO) + '" style="stroke-dasharray:0 ' + (C + 50).toFixed(2) + ';stroke-dashoffset:' + geo[i].off.toFixed(2) + ';opacity:0"/>';
-  }
-  for (i = 0; i < n; i++) {
-    h += '<circle class="st-ring-s" data-i="' + i + '"' + base + rot + ' stroke="url(#' + id + '_g' + i + ')" style="stroke-dasharray:0 ' + (C + 50).toFixed(2) + ';stroke-dashoffset:' + geo[i].off.toFixed(2) + ';opacity:0"/>';
-  }
+  var n = cfg.valori.length, i, h = '<svg class="st-ring" viewBox="0 0 200 200" data-st-ring="' + nome + '" aria-hidden="true">';
+  h += '<g class="st-ring-g">';
+  h += '<path class="st-ring-t" fill-rule="evenodd" d="' + stAnSettore(0, ST_GIRO, true) + '" opacity="0"/>';
+  for (i = 0; i < n; i++) h += '<path class="st-ring-s" data-i="' + i + '" fill="' + (cfg.cols[i] || ST_GRIGIO) + '" fill-rule="evenodd" d=""/>';
+  for (i = 0; i < n; i++) h += '<text class="st-ring-l" data-i="' + i + '" opacity="0"></text>';
   h += '</g>';
   // un solo bersaglio largo per il dito: lo spicchio si ricava dall'angolo
-  // (Safari non tiene conto dei tratteggi quando decide cosa e' stato toccato)
-  h += '<circle class="st-ring-h" data-st-rh="1"' + base + '/>';
+  h += '<circle class="st-ring-h" data-st-rh="1" cx="100" cy="100" r="' + ((ST_AN.R + ST_AN.r) / 2) + '" fill="none"/>';
   return h + '</svg>';
 }
 // Contenitore dell'anello con la lettura al centro
@@ -19944,72 +20092,117 @@ function stCreaAnello(nome) {
     return null;
   }
   box.insertAdjacentHTML('afterbegin', stAnelloHtml(nome, cfg));
+  var n = cfg.valori.length;
   var A = {
     config: { type: 'doughnut' }, data: { labels: cfg.labels }, ctx: {}, $stNome: nome,
-    $stCol: cfg.cols, $stLegN: cfg.legN, cfg: cfg, box: box, att: -1, gen: ST.gen,
+    $stCol: cfg.cols, $stLegN: cfg.legN, cfg: cfg, box: box, att: -1,
     svg: box.querySelector('svg.st-ring'), centro: box.querySelector('[data-st-rc]'),
     vis: cfg.valori.map(function() { return true; }),
+    off: cfg.valori.map(function() { return 0; }), alfa: cfg.valori.map(function() { return 1; }),
+    giro: 0, scala: 0.94, sfondo: 0, raf: 0, t0: 0, tw: null,
     tooltip: { setActiveElements: function() {}, getActiveElements: function() { return []; } },
     getDataVisibility: function(i) { return this.vis[i] !== false; },
     toggleDataVisibility: function(i) { this.vis[i] = !this.getDataVisibility(i); },
     setActiveElements: function(arr) { stAnelloAttiva(this, (arr && arr.length) ? arr[0].index : -1); },
-    update: function() { stAnelloAttiva(this, -1); stAnelloApplica(this, false); },
-    draw: function() {},
-    destroy: function() { this.destroyed = true; }
+    update: function() { stAnelloAttiva(this, -1); stAnelloRiforma(this); },
+    draw: function() { stAnDisegna(this); },
+    destroy: function() { this.destroyed = true; if (this.raf && window.cancelAnimationFrame) cancelAnimationFrame(this.raf); this.raf = 0; }
   };
+  A.paths = Array.prototype.slice.call(A.svg.querySelectorAll('.st-ring-s'));
+  A.testi = Array.prototype.slice.call(A.svg.querySelectorAll('.st-ring-l'));
+  A.traccia = A.svg.querySelector('.st-ring-t');
+  A.gruppo = A.svg.querySelector('.st-ring-g');
   A.geo = stAnelloGeo(cfg.valori, A.vis);
+  A.cur = A.geo.map(function(g) { return { a0: g.a0, a1: g.a1 }; });
   ST.charts[nome] = A;
   stLegenda(nome);
   stAnelloCentro(A, -1, false);
-  stAnelloEntra(A);
+  if (ST.anim && typeof requestAnimationFrame === 'function') {
+    A.t0 = stAnOra();
+    var cifra = A.cfg.conta, b = A.centro && A.centro.querySelector('b');
+    if (cifra && b) stConta(b, cifra.a, cifra.f);
+    stAnGira(A);
+  } else {
+    A.giro = 1; A.scala = 1; A.sfondo = 1;
+    stAnDisegna(A);
+  }
   return A;
 }
-// Posizione degli spicchi; a comparsa avvenuta le transizioni CSS li fanno scorrere
-function stAnelloApplica(A, subito) {
-  if (!A.svg) return;
-  var C = ST_AN.C, i;
+// Legenda: gli spicchi scivolano verso le nuove aperture
+function stAnelloRiforma(A) {
+  if (!A.svg || A.destroyed) return;
   A.geo = stAnelloGeo(A.cfg.valori, A.vis);
-  var tratti = A.svg.querySelectorAll('.st-ring-s, .st-ring-a');
-  for (i = 0; i < tratti.length; i++) {
-    var el = tratti[i], g = A.geo[+el.getAttribute('data-i')];
-    if (subito) el.style.transition = 'none';
-    el.style.strokeDasharray = g.dash.toFixed(2) + ' ' + (C + 50).toFixed(2);
-    el.style.strokeDashoffset = g.off.toFixed(2);
-    el.style.opacity = '';
-    el.classList.toggle('st-off', !g.on);
-  }
-  if (subito) { void A.svg.getBoundingClientRect(); for (i = 0; i < tratti.length; i++) tratti[i].style.transition = ''; }
-}
-// Comparsa: un tratto continuo, lento all'inizio e alla fine (curva sinusoidale),
-// ogni spicchio parte quando la penna arriva al suo inizio
-function stAnelloEntra(A) {
-  var C = ST_AN.C, svg = A.svg;
-  if (!svg) return;
-  if (!ST.anim) {
-    stAnelloApplica(A, true);
-    svg.classList.add('st-subito', 'st-in');
+  if (ST.rm || typeof requestAnimationFrame !== 'function') {
+    A.cur = A.geo.map(function(g) { return { a0: g.a0, a1: g.a1 }; });
+    stAnDisegna(A);
     return;
   }
-  var T = 1500;
-  function tempo(p) { return T * Math.acos(1 - 2 * Math.max(0, Math.min(1, p))) / Math.PI; }   // inversa di (1 - cos(pi t)) / 2
-  var tratti = svg.querySelectorAll('.st-ring-s, .st-ring-a');
-  for (var i = 0; i < tratti.length; i++) {
-    var el = tratti[i], g = A.geo[+el.getAttribute('data-i')];
-    if (!g.on) { el.classList.add('st-off'); continue; }
-    var t0 = Math.round(tempo(g.a)), t1 = Math.round(tempo(g.a + g.q)), dur = Math.max(80, t1 - t0);
-    el.style.transition = 'stroke-dasharray ' + dur + 'ms linear ' + t0 + 'ms, opacity 1ms linear ' + t0 + 'ms';
-    el.style.strokeDasharray = g.dash.toFixed(2) + ' ' + (C + 50).toFixed(2);
-    el.style.opacity = '';
+  A.tw = { t0: stAnOra(), da: A.cur.map(function(c) { return { a0: c.a0, a1: c.a1 }; }) };
+  stAnGira(A);
+}
+// Un solo ciclo di fotogrammi per anello, fermo quando non c'e' nulla da muovere
+function stAnGira(A) {
+  if (A.raf || A.destroyed || typeof requestAnimationFrame !== 'function') { if (typeof requestAnimationFrame !== 'function') stAnDisegna(A); return; }
+  var prima = stAnOra();
+  function passo() {
+    A.raf = 0;
+    if (A.destroyed || !A.svg || !A.svg.isConnected) return;
+    var ora = stAnOra(), dt = Math.min(64, ora - prima), vivo = false, i;
+    prima = ora;
+    if (A.t0) {
+      var k = Math.min(1, (ora - A.t0) / stDur(ST_AN.ENTRA));
+      A.giro = stAnEase(k);
+      A.scala = 0.94 + 0.06 * (1 - Math.pow(1 - Math.min(1, k * 1.4), 3));
+      A.sfondo = Math.min(1, k * 3);
+      if (k < 1) vivo = true; else A.t0 = 0;
+    }
+    if (A.tw) {
+      var q = Math.min(1, (ora - A.tw.t0) / ST_AN.TW), e = stAnEase(q);
+      A.cur = A.geo.map(function(g, j) { var da = A.tw.da[j]; return { a0: da.a0 + (g.a0 - da.a0) * e, a1: da.a1 + (g.a1 - da.a1) * e }; });
+      if (q < 1) vivo = true; else A.tw = null;
+    }
+    // passaggio: inseguimento morbido dei valori di arrivo
+    var f = ST.rm ? 1 : 1 - Math.exp(-dt / 70);
+    for (i = 0; i < A.off.length; i++) {
+      var tOff = i === A.att ? 1 : 0, tAl = (A.att >= 0 && i !== A.att) ? 0.32 : 1;
+      A.off[i] += (tOff - A.off[i]) * f;
+      A.alfa[i] += (tAl - A.alfa[i]) * f;
+      if (Math.abs(tOff - A.off[i]) > 0.003 || Math.abs(tAl - A.alfa[i]) > 0.003) vivo = true;
+      else { A.off[i] = tOff; A.alfa[i] = tAl; }
+    }
+    stAnDisegna(A);
+    if (vivo) A.raf = requestAnimationFrame(passo);
   }
-  svg.classList.add('st-in');
-  var cifra = A.cfg.conta;
-  if (cifra && !(pfPriv && cifra.soldi)) {
-    var b = A.centro && A.centro.querySelector('b');
-    if (b) stConta(b, cifra.a, cifra.f);
+  A.raf = requestAnimationFrame(passo);
+}
+function stAnDisegna(A) {
+  if (!A.svg) return;
+  var fine = A.giro * ST_GIRO, tot = 0, i, ultimo = -9;
+  A.cfg.valori.forEach(function(v) { tot += v; });
+  if (A.gruppo) A.gruppo.setAttribute('transform', A.scala < 0.9999 ? 'translate(100 100) scale(' + A.scala.toFixed(4) + ') translate(-100 -100)' : '');
+  if (A.traccia) A.traccia.setAttribute('opacity', (A.sfondo).toFixed(3));
+  for (i = 0; i < A.paths.length; i++) {
+    var g = A.geo[i], c = A.cur[i], p = A.paths[i], t = A.testi[i];
+    var a0 = c.a0, a1 = Math.min(c.a1, fine);
+    var d = (a1 > a0 + 0.001) ? stAnSettore(a0, a1, g.solo && A.giro >= 1 && !A.tw) : '';
+    p.setAttribute('d', d);
+    var mid = (c.a0 + c.a1) / 2, sp = 5 * A.off[i];
+    p.setAttribute('transform', sp > 0.05 ? 'translate(' + (sp * Math.sin(mid)).toFixed(2) + ' ' + (-sp * Math.cos(mid)).toFixed(2) + ')' : '');
+    p.setAttribute('opacity', A.alfa[i].toFixed(3));
+    // percentuale fuori dall'anello: solo se lo spicchio e' abbastanza grande e non tocca la precedente
+    var q = tot ? A.cfg.valori[i] / tot : 0, largo = (c.a1 - c.a0) > 0.32 && g.on, lontano = mid - ultimo > 0.36;
+    if (largo && lontano) {
+      ultimo = mid;
+      var rr = ST_AN.LR + sp, x = 100 + rr * Math.sin(mid), y = 100 - rr * Math.cos(mid) + 3.6;
+      var anc = Math.sin(mid) > 0.25 ? 'start' : (Math.sin(mid) < -0.25 ? 'end' : 'middle');
+      var testo = stPct1(q);
+      if (t.textContent !== testo) t.textContent = testo;
+      t.setAttribute('x', x.toFixed(2)); t.setAttribute('y', y.toFixed(2)); t.setAttribute('text-anchor', anc);
+      var vede = Math.max(0, Math.min(1, (fine - c.a1) / 0.5 + 1));
+      t.setAttribute('opacity', (vede * (A.att >= 0 && i !== A.att ? 0.35 : 1)).toFixed(3));
+      t.classList.toggle('on', i === A.att);
+    } else t.setAttribute('opacity', '0');
   }
-  stDopo(function() {
-    for (var j = 0; j < tratti.length; j++) tratti[j].style.transition = '';
-  }, T + 120);
 }
 function stAnelloCentro(A, i, pop) {
   var c = A.centro;
@@ -20026,10 +20219,7 @@ function stAnelloAttiva(A, i, x, y) {
   if (!A || A.destroyed || !A.svg) return;
   var cambia = A.att !== i;
   A.att = i;
-  A.svg.classList.toggle('st-hl', i >= 0);
-  var tratti = A.svg.querySelectorAll('.st-ring-s, .st-ring-a');
-  for (var k = 0; k < tratti.length; k++) tratti[k].classList.toggle('on', +tratti[k].getAttribute('data-i') === i);
-  if (cambia) stAnelloCentro(A, i, true);
+  if (cambia) { stAnelloCentro(A, i, true); stAnGira(A); }
   if (i >= 0 && x != null) {
     var info = null;
     try { info = A.cfg.tip(i); } catch (e) { info = null; }
@@ -20052,13 +20242,11 @@ function stAnelloIndice(A, x, y) {
   var pt = A.svg.createSVGPoint();
   pt.x = x; pt.y = y;
   var p = pt.matrixTransform(m.inverse()), dx = p.x - 100, dy = p.y - 100, r = Math.sqrt(dx * dx + dy * dy);
-  if (r < ST_AN.R - 26 || r > ST_AN.R + 26) return -1;
+  if (r < ST_AN.r - 10 || r > ST_AN.R + 14) return -1;
   var a = Math.atan2(dx, -dy);
-  if (a < 0) a += 2 * Math.PI;
-  var pos = a / (2 * Math.PI) * ST_AN.C;
-  for (var i = 0; i < A.geo.length; i++) {
-    var g = A.geo[i];
-    if (g.on && pos >= g.s && pos < g.s + g.len) return i;
+  if (a < 0) a += ST_GIRO;
+  for (var i = 0; i < A.cur.length; i++) {
+    if (A.geo[i].on && a >= A.cur[i].a0 && a < A.cur[i].a1) return i;
   }
   return -1;
 }
@@ -20194,7 +20382,7 @@ var ST_INDICI_SIGLE = {
   FR: 'CAC|CAC40|CAC 40|PX1|FCE|FR40',
   DE: 'DAX|DAX40|DAX 40|ODAX|FDAX|FDXM|GDAXI|DE40',
   EZ: 'SX5E|ESTX50|EUROSTOXX50|EURO STOXX 50|STOXX50E|OESX|FESX|EU50',
-  US: 'SPX|SPXW|XSP|SPY|ES|MES|NDX|NQ|QQQ|RUT|IWM|DJI|DIA|US500|US100|SP500|S&P 500|S&P500'
+  US: 'SPX|SPXW|XSP|SPY|NDX|QQQ|RUT|IWM|DJI|US500|US100|SP500|S&P 500|S&P500'
 };
 // Borsa scritta prima dei due punti (TradingView) o dopo il punto (Yahoo, Reuters)
 var ST_BORSE_PREF = { MIL: 'IT', BIT: 'IT', MTA: 'IT', EPA: 'FR', PAR: 'FR', XPAR: 'FR', XETR: 'DE', XETRA: 'DE', ETR: 'DE',
@@ -20244,16 +20432,26 @@ function stPaeseCerca(s, px) {
   var m = /\.([A-Z]{1,2})$/.exec(t), suf = '';
   if (m && ST_BORSE_SUF[m[1]]) { suf = m[1]; t = t.slice(0, m.index).trim(); }
   var k = t.replace(/\s+/g, ' ');
-  var sig = px.sigle[k] || px.sigle[k.replace(/ /g, '')];
-  if (sig) return sig;
   var borsa = (pref && ST_BORSE_PREF[pref]) || (suf && ST_BORSE_SUF[suf]) || '';
   if (borsa === '?') return px.cod.FR[k] ? 'FR' : 'XX';   // Euronext: Parigi se e' del CAC 40, altrimenti Amsterdam, Bruxelles...
   if (borsa) return borsa;
+  // i codici italiani prima di tutto: DIA e' DiaSorin, non l'ETF americano
   if (px.cod.IT[k] || stLottoIt(k)) return 'IT';
+  var sig = px.sigle[k] || px.sigle[k.replace(/ /g, '')];
+  if (sig) return sig;
   if (px.cod.FR[k]) return 'FR';
   if (px.cod.DE[k]) return 'DE';
   var nm = stNormNome(t);
   if (nm.length >= 3 && px.nomi[nm]) return px.nomi[nm];
+  // nome scritto a meta' ("Intesa", "Unicredit spa"): vale se porta a una sola societa'
+  if (nm.length >= 4) {
+    var trovato = null, quanti = 0;
+    for (var n in px.nomi) {
+      if (n.indexOf(nm) === 0 || nm.indexOf(n) === 0 && n.length >= 4) { if (trovato !== px.nomi[n]) { trovato = px.nomi[n]; quanti++; } }
+      if (quanti > 1) break;
+    }
+    if (quanti === 1) return trovato;
+  }
   return 'XX';
 }
 
@@ -20313,7 +20511,7 @@ function stPaesiHtml(d) {
   var h = '<div class="st-pa-g">';
   (d.paesi || []).forEach(function(p, i) {
     var soldi = stEur(p.pnl, true);
-    h += '<div class="st-pa" style="--i:' + i + ';--st-acc:' + p.col + ';--st-acc-d:' + stRgba(p.col, 0.16) + ';">' +
+    h += '<div class="st-pa' + (ST.paeseSel === p.k ? ' on' : '') + '" data-st-pa="' + p.k + '" role="button" tabindex="0" aria-expanded="' + (ST.paeseSel === p.k ? 'true' : 'false') + '" style="--i:' + i + ';--st-acc:' + p.col + ';--st-acc-d:' + stRgba(p.col, 0.16) + ';">' +
       '<div class="st-pa-h">' + stBandiera(p.k) + '<span class="st-pa-n">' + p.nome + '</span><span class="st-pa-q">' + stPct1(p.quota) + '</span></div>' +
       '<div class="st-pa-v ' + (pfPriv ? 'st-mut' : stCls(p.pnl)) + '" data-st-pav="' + p.k + '">' + escapeHtml(soldi) + '</div>' +
       '<div class="st-pa-s">' + (isFinite(d.cap) ? '<b class="' + stCls(p.pnl) + '">' + stPct(p.pnl / d.cap, true) + '</b> sul capitale' : p.nTitoli + (p.nTitoli === 1 ? ' titolo' : ' titoli')) + '</div>' +
@@ -20325,7 +20523,63 @@ function stPaesiHtml(d) {
       '<div class="st-pa-m"><i data-st-m="pa_' + p.k + '" data-st-mv="' + p.quota.toFixed(4) + '"></i></div>' +
     '</div>';
   });
-  return h + '</div>';
+  h += '</div>';
+  var sel = ST.paeseSel && (d.paesi || []).filter(function(p) { return p.k === ST.paeseSel; })[0];
+  return h + '<div class="st-pa-det" data-st-padet>' + (sel ? stPaeseDettaglio(d, sel) : '') + '</div>';
+}
+// Le operazioni dietro un paese: i titoli in cima, poi ogni operazione dalla piu' recente
+function stPaeseDettaglio(d, p) {
+  var ops = d.ops.filter(function(o) { return o.paese === p.k; }).slice().sort(function(a, b) { return b.tC - a.tC; });
+  var tk = Object.create(null), ord = [];
+  ops.forEach(function(o) {
+    if (!tk[o.ticker]) { tk[o.ticker] = { n: 0, pnl: 0 }; ord.push(o.ticker); }
+    tk[o.ticker].n++; tk[o.ticker].pnl += o.pnl;
+  });
+  ord.sort(function(a, b) { return tk[b].n - tk[a].n || tk[b].pnl - tk[a].pnl; });
+  var h = '<div class="st-pa-dh">' + stBandiera(p.k) + '<b>' + p.nome + '</b><span>' + ops.length + (ops.length === 1 ? ' operazione' : ' operazioni') + ' · ' +
+          ord.length + (ord.length === 1 ? ' titolo' : ' titoli') + '</span>' +
+          '<button type="button" class="st-pa-x" data-st-pa-x aria-label="Chiudi">×</button></div>';
+  h += '<div class="st-pa-tk">' + ord.map(function(t) {
+    var x = tk[t];
+    return '<span class="st-pa-chip"><b>' + escapeHtml(t) + '</b>' + (x.n > 1 ? '<i>×' + x.n + '</i>' : '') + '</span>';
+  }).join('') + '</div>';
+  h += '<div class="st-pa-ops">' + ops.map(function(o) {
+    var dur = o.durata != null ? stData(o.tA) + ' → ' + stData(o.tC) : stData(o.tC);
+    return '<div class="st-pa-op">' +
+      '<span class="st-pa-ot"><i style="background:' + ST_TIPI[o.tipo].col + '"></i>' + ST_TIPI[o.tipo].nome + '</span>' +
+      '<b class="st-pa-on">' + escapeHtml(o.ticker) + '</b>' +
+      '<span class="st-pa-od">' + dur + '</span>' +
+      '<span class="st-pa-ov ' + (pfPriv ? 'st-mut' : stCls(o.pnl)) + '">' + escapeHtml(stEur(o.pnl, true)) + '</span>' +
+    '</div>';
+  }).join('') + '</div>';
+  return h;
+}
+function stPaeseApri(k) {
+  ST.paeseSel = (k && ST.paeseSel !== k) ? k : null;
+  var box = document.querySelector('#stBody [data-st-paesi]');
+  if (!box || !ST.d) return;
+  var pannelli = box.querySelectorAll('.st-pa[data-st-pa]');
+  for (var i = 0; i < pannelli.length; i++) {
+    var on = pannelli[i].getAttribute('data-st-pa') === ST.paeseSel;
+    pannelli[i].classList.toggle('on', on);
+    pannelli[i].setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  var det = box.querySelector('[data-st-padet]');
+  if (!det) return;
+  var sel = ST.paeseSel && ST.d.paesi.filter(function(p) { return p.k === ST.paeseSel; })[0];
+  var prima = det.offsetHeight;
+  det.innerHTML = sel ? stPaeseDettaglio(ST.d, sel) : '';
+  if (ST.rm) return;
+  // altezza che scorre dalla vecchia alla nuova, poi torna libera
+  var dopo = det.scrollHeight;
+  det.style.height = prima + 'px';
+  det.style.overflow = 'hidden';
+  void det.offsetHeight;
+  det.style.transition = 'height .5s cubic-bezier(.22,1,.36,1)';
+  det.style.height = dopo + 'px';
+  clearTimeout(det._stT);
+  det._stT = setTimeout(function() { det.style.height = ''; det.style.overflow = ''; det.style.transition = ''; }, 520);
+  if (sel) { det.classList.remove('st-pa-in'); void det.offsetWidth; det.classList.add('st-pa-in'); }
 }
 function stPaesiAggiorna() {
   var box = document.querySelector('#stBody [data-st-paesi]');
@@ -20465,7 +20719,8 @@ function stSalvaFile(blob, nome, tipo) {
 function stFiltriTesto(d) {
   var pres = stTipiPresenti(ST.tutte).filter(function(t) { return ST.tipi[t]; });
   return {
-    periodo: ST.anno === 'tutti' ? 'dal ' + stData(d.t0) + ' al ' + stData(d.tFine) : 'anno ' + ST.anno,
+    periodo: stCalAttivo() ? 'dal ' + stData(ST.dal != null ? ST.dal : d.t0) + ' al ' + stData(ST.al != null ? ST.al : d.tFine) :
+             (ST.anno === 'tutti' ? 'dal ' + stData(d.t0) + ' al ' + stData(d.tFine) : 'anno ' + ST.anno),
     strategie: pres.map(function(t) { return ST_TIPI[t].nome; }).join(' · ')
   };
 }
@@ -20662,7 +20917,7 @@ function stXlsxFogli(d) {
   var met = [];
   met.push(['Periodo', 'Dal', { v: stXData(d.t0), s: ST_XS.data }, '', 'Prima apertura del periodo.']);
   met.push(['Periodo', 'Al', { v: stXData(d.tFine), s: ST_XS.data }, '', 'Fine del periodo: oggi se è in corso, 31 dicembre per un anno passato.']);
-  met.push(['Periodo', 'Filtro', ST.anno === 'tutti' ? 'Tutto' : String(ST.anno), F.strategie, '']);
+  met.push(['Periodo', 'Filtro', stCalAttivo() ? stCalTesto() : (ST.anno === 'tutti' ? 'Tutto' : String(ST.anno)), F.strategie, 'Il periodo conta le operazioni per data di apertura.']);
   met.push(['Periodo', 'Capitale investito', stXv(d.cap, 'eur') || 'non impostato', '', 'Il capitale del riquadro P&L netto, lo stesso del Portafoglio.']);
   met.push(['Sintesi', 'P&L netto', stXv(d.netto, 'eur'), d.n + ' operazioni chiuse', 'Somma dei P&L netti delle operazioni chiuse nel periodo.']);
   var gruppi = [{ g: 'sint', tiles: ST_SINTESI }].concat(ST_GRUPPI);
@@ -20868,7 +21123,7 @@ function stRpLegenda(lista) {
 // Frasi di sintesi ricavate dai numeri, senza importi se sono nascosti
 function stRpFrasi(d) {
   var f = [];
-  f.push(d.n + ' operazioni chiuse ' + (ST.anno === 'tutti' ? 'dal ' + stData(d.t0) + ' al ' + stData(d.t1) : 'nel ' + ST.anno) + ': il ' + stPct1(d.winRate) + ' in utile, fino a ' + d.serieW + ' vincenti di fila.');
+  f.push(d.n + ' operazioni chiuse ' + (ST.anno === 'tutti' || stCalAttivo() ? 'dal ' + stData(d.t0) + ' al ' + stData(d.t1) : 'nel ' + ST.anno) + ': il ' + stPct1(d.winRate) + ' in utile, fino a ' + d.serieW + ' vincenti di fila.');
   if (isFinite(d.pf)) f.push('Profit factor ' + stRatio(d.pf) + ': ogni euro perso è stato compensato da ' + stRatio(d.pf) + ' euro guadagnati.');
   if (isFinite(d.payoff) && d.payoff > 0) f.push(d.payoff >= 1 ? 'La vincita media vale ' + stRatio(d.payoff) + ' volte la perdita media.' :
     'La perdita media pesa ' + stRatio(1 / d.payoff) + ' volte la vincita media: poche perdite più ampie di molte vincite piccole, tipico di chi vende opzioni.');
@@ -21110,7 +21365,7 @@ function stAsseTempo(d, mostra) {
 // la penna parte piano, accelera e rallenta in fondo (curva sinusoidale)
 function stLineaProgressiva(nPunti) {
   if (ST.rm) return {};
-  var dur = 1900, n = Math.max(1, nPunti);
+  var dur = stDur(1900), n = Math.max(1, nPunti);
   function quando(i) { var k = Math.max(0, Math.min(1, i / n)); return dur * Math.acos(1 - 2 * k) / Math.PI; }
   function passo(c) { return Math.max(16, quando(c.index + 1) - quando(c.index)); }
   function prevY(c) {
@@ -21222,7 +21477,7 @@ function stGrDD(d) {
 }
 function stAnimBarre(totale) {
   return ST.rm ? false : {
-    duration: 1050, easing: 'easeOutCubic', delay: stCascata(totale),
+    duration: stDur(1050), easing: 'easeOutCubic', delay: stCascata(totale),
     onComplete: function(e) { if (e && e.chart) e.chart.$stCostruito = true; }
   };
 }
@@ -21295,7 +21550,7 @@ function stGrRuota(d) {
     options: stOpzioni({
       interaction: { mode: 'nearest', intersect: true },
       layout: { padding: 4 },
-      animation: ST.rm ? false : { duration: 1600, easing: 'easeOutCubic', animateRotate: true, animateScale: true },
+      animation: ST.rm ? false : { duration: stDur(1600), easing: 'easeOutCubic', animateRotate: true, animateScale: true },
       scales: { r: {
         min: 0, max: 100,
         grid: { color: T.grid }, angleLines: { display: true, color: T.grid },
@@ -21387,7 +21642,7 @@ function stGrBolle(d) {
     options: stOpzioni({
       interaction: { mode: 'nearest', intersect: false },
       layout: { padding: { top: 14, right: 18, bottom: 4, left: 4 } },
-      animation: ST.rm ? false : { duration: 1400, easing: 'easeOutCubic',
+      animation: ST.rm ? false : { duration: stDur(1400), easing: 'easeOutCubic',
         delay: function(c) { return (c.type === 'data' && c.mode === 'default') ? Math.round(c.dataIndex * Math.min(45, 800 / Math.max(1, d.titoli.length))) : 0; } },
       scales: {
         x: { type: 'linear', min: 0, max: maxN + 1, grid: { color: T.grid, drawTicks: false }, border: { display: false },
@@ -21473,7 +21728,7 @@ function stGrDurata(d) {
     data: { datasets: dss },
     options: stOpzioni({
       interaction: { mode: 'nearest', intersect: false },
-      animation: ST.rm ? false : { duration: 1300, easing: 'easeOutCubic' },
+      animation: ST.rm ? false : { duration: stDur(1300), easing: 'easeOutCubic' },
       scales: {
         x: { type: 'linear', min: 0, suggestedMax: maxG + 1, grid: { color: T.grid, drawTicks: false }, border: { display: false },
              title: { display: true, text: 'Giorni fra apertura e chiusura', color: T.tick, font: { family: 'Inter', size: 10 } },
@@ -21639,22 +21894,13 @@ function stTileFlip(el) {
   el._stFlipT = Date.now();
   el.style.transition = 'transform .7s cubic-bezier(.22,1,.36,1)';
   el.style.transform = f ? 'rotateY(180deg)' : 'rotateY(0deg)';
-  var b = el.querySelector('.st-tile-b');
-  if (b) { b.scrollTop = 0; b.classList.remove('st-lungo', 'st-fondo'); }
+  var bt = el.querySelector('.st-tile-bt');
+  if (bt) bt.scrollTop = 0;
   if (f) {
     el._stPiattoT = setTimeout(function() {
-      if (!el.classList.contains('flip')) return;
-      el.classList.add('st-piatto');
-      stTileLungo(b);
+      if (el.classList.contains('flip')) el.classList.add('st-piatto');
     }, ST.rm ? 0 : 720);
   }
-}
-// Testo piu' lungo del riquadro: sfuma in fondo finche' non si arriva alla fine
-function stTileLungo(b) {
-  if (!b) return;
-  var lungo = b.scrollHeight > b.clientHeight + 2;
-  b.classList.toggle('st-lungo', lungo);
-  b.classList.toggle('st-fondo', lungo && b.scrollTop + b.clientHeight >= b.scrollHeight - 3);
 }
 function stTileTilt(el, e) {
   if (el._stFlipT && Date.now() - el._stFlipT < 650) return;
@@ -21698,6 +21944,9 @@ function stLegaEventi(body) {
     if (lg) { stLegClick(lg); return; }
     var rh = vicino(e.target, '[data-st-rh]');
     if (rh) { stAnelloPuntatore(rh, e); return; }
+    var pa = vicino(e.target, '.st-pa[data-st-pa]');
+    if (pa) { stPaeseApri(pa.getAttribute('data-st-pa')); return; }
+    if (vicino(e.target, '[data-st-pa-x]')) { stPaeseApri(null); return; }
     var tile = vicino(e.target, '.st-tile-in');
     if (tile) { stTileFlip(tile); return; }
     var cell = vicino(e.target, '.st-hm-c[data-st-hk]');
@@ -21707,6 +21956,8 @@ function stLegaEventi(body) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     var tile = vicino(e.target, '.st-tile-in');
     if (tile) { e.preventDefault(); stTileFlip(tile); }
+    var pa = vicino(e.target, '.st-pa[data-st-pa]');
+    if (pa) { e.preventDefault(); stPaeseApri(pa.getAttribute('data-st-pa')); }
   });
   body.addEventListener('pointermove', function(e) {
     if (e.pointerType !== 'mouse') return;
@@ -21731,10 +21982,6 @@ function stLegaEventi(body) {
     var r1 = vicino(e.target, '[data-st-rh]');
     if (r1 && !vicino(a, '[data-st-rh]')) stAnelloAttiva(stAnelloDi(r1), -1);
   });
-  body.addEventListener('scroll', function(e) {
-    var b = e.target;
-    if (b && b.classList && b.classList.contains('st-tile-b')) stTileLungo(b);
-  }, true);
 }
 
 // ── Comparsa allo scorrimento: la card entra, poi il grafico si costruisce ──
@@ -21756,11 +22003,29 @@ function stAnimaTiles(box) {
 // La card sale e si schiarisce con una curva lunga e morbida; il contenuto
 // comincia a costruirsi mentre e' ancora in movimento, cosi' non c'e' pausa.
 // Se entrano piu' card insieme partono una dopo l'altra, mai tutte nello stesso istante.
-var ST_SFALSA = 120;      // ms fra una card e la successiva
-var ST_ANTICIPO = 280;    // ms dall'inizio della comparsa all'avvio del contenuto
-function stRivela(card, ritardo) {
+var ST_SFALSA = 120;      // ms fra una card e la successiva (Mac: 200)
+var ST_ANTICIPO = 280;    // ms dall'inizio della comparsa all'avvio del contenuto (Mac: 380)
+function stSfalsa() { return ST.ampio ? 200 : ST_SFALSA; }
+function stAnticipo() { return ST.ampio ? 380 : ST_ANTICIPO; }
+// I grafici nascono uno alla volta: due costruzioni nello stesso istante
+// rubano fotogrammi alle animazioni gia' in corso
+function stInCoda(fn) {
+  var ora = stAdesso(), t = Math.max(ora, ST.coda || 0);
+  ST.coda = t + (ST.ampio ? 240 : 140);
+  if (t - ora < 4) fn(); else stDopo(fn, Math.round(t - ora));
+}
+// subito: card gia' nello schermo quando si cambia un filtro, compare senza entrata
+function stRivela(card, ritardo, subito) {
   if (card.getAttribute('data-st-fatto') === '1') return;
   card.setAttribute('data-st-fatto', '1');
+  if (subito && ST.anim) {
+    card.classList.add('st-subito', 'st-vis');
+    card.classList.remove('st-rev');
+    if (card.classList.contains('st-tiles')) stMisure(card);
+    else stContenuto(card, card.getAttribute('data-st-card'), true);
+    stDopo(function() { card.classList.remove('st-subito'); }, 60);
+    return;
+  }
   ritardo = ST.anim ? (ritardo || 0) : 0;
   if (ritardo) card.style.setProperty('--st-dl', ritardo + 'ms');
   card.classList.add('st-vis');
@@ -21771,16 +22036,16 @@ function stRivela(card, ritardo) {
     return;
   }
   if (!ST.anim) { stContenuto(card, k); return; }
-  stDopo(function() { stContenuto(card, k); }, ritardo + ST_ANTICIPO);
+  stDopo(function() { stContenuto(card, k); }, ritardo + stAnticipo());
   if (card.classList.contains('st-rev')) {
-    stDopo(function() { card.classList.remove('st-rev'); card.style.removeProperty('--st-dl'); }, ritardo + 1250);
+    stDopo(function() { card.classList.remove('st-rev'); card.style.removeProperty('--st-dl'); }, ritardo + (ST.ampio ? 1600 : 1250));
   }
 }
-function stContenuto(card, k) {
+function stContenuto(card, k, subito) {
   if (k === 'hero') {
     var sp = card.querySelector('[data-st-spark]');
-    if (sp) stSparkMostra(sp, ST.anim);
-    if (ST.anim && ST.d && !pfPriv) {
+    if (sp) stSparkMostra(sp, ST.anim && !subito);
+    if (ST.anim && !subito && ST.d && !pfPriv) {
       var el = card.querySelector('[data-st="hNetto"]');
       if (el) stConta(el, ST.d.netto, function(x) { return pfFmtAmount(x, true); });
     }
@@ -21790,17 +22055,16 @@ function stContenuto(card, k) {
     var box = card.querySelector('[data-st-heat]');
     if (box) box.setAttribute('data-st-visto', '1');
     var hm = card.querySelector('.st-hm');
-    if (hm) { hm.classList.add('st-vis'); stDopo(function() { hm.classList.add('st-done'); }, ST.anim ? 1600 : 0); }
+    if (hm) { hm.classList.add('st-vis'); if (subito) hm.classList.add('st-done'); else stDopo(function() { hm.classList.add('st-done'); }, ST.anim ? 1600 : 0); }
     return;
   }
   if (k === 'paesi') {
     var pb = card.querySelector('[data-st-paesi]');
-    if (pb) { pb.setAttribute('data-st-visto', '1'); pb.classList.add('st-vis'); stMisure(pb); stPaesiConta(pb); }
+    if (pb) { pb.setAttribute('data-st-visto', '1'); pb.classList.add('st-vis'); stMisure(pb); if (!subito) stPaesiConta(pb); }
     return;
   }
-  // due grafici nella stessa card: il secondo parte poco dopo, il lavoro non si somma
-  (ST_CARD_GR[k] || []).forEach(function(nome, i) {
-    if (i && ST.anim) stDopo(function() { stCreaGrafico(nome); }, 140 * i);
+  (ST_CARD_GR[k] || []).forEach(function(nome) {
+    if (ST.anim && !subito) stInCoda(function() { stCreaGrafico(nome); });
     else stCreaGrafico(nome);
   });
 }
@@ -21809,8 +22073,16 @@ function stOsserva() {
   var cards = document.querySelectorAll('#stBody [data-st-card]');
   var i;
   ST.prossima = 0;
-  if (!('IntersectionObserver' in window)) { for (i = 0; i < cards.length; i++) stRivela(cards[i]); return; }
+  ST.coda = 0;
+  if (!('IntersectionObserver' in window)) {
+    for (i = 0; i < cards.length; i++) stRivela(cards[i], 0, ST.subito);
+    ST.subito = false;
+    return;
+  }
   ST.io = new IntersectionObserver(function(ents) {
+    // la prima lettura dice cosa e' gia' nello schermo: dopo un cambio di filtro compare subito
+    var subito = ST.subito;
+    ST.subito = false;
     var nuove = [];
     ents.forEach(function(en) {
       if (!en.isIntersecting && !(en.intersectionRatio > 0)) return;
@@ -21818,12 +22090,13 @@ function stOsserva() {
       nuove.push(en.target);
     });
     if (!nuove.length) return;
+    if (subito) { nuove.forEach(function(card) { stRivela(card, 0, true); }); return; }
     // in ordine di pagina: dall'alto in basso, da sinistra a destra
     nuove.sort(function(a, b) { return (a.compareDocumentPosition(b) & 4) ? -1 : 1; });
     var ora = stAdesso(), t = Math.max(ora, ST.prossima || 0);
     nuove.forEach(function(card) {
       stRivela(card, Math.round(t - ora));
-      t += ST_SFALSA;
+      t += stSfalsa();
     });
     ST.prossima = t;
   }, { root: null, rootMargin: '0px 0px -8% 0px', threshold: 0 });
@@ -21846,7 +22119,11 @@ function stStop() {
 function stRender(opz) {
   opz = opz || {};
   stStop();
-  ST.anim = opz.anim !== false && !ST.rm;
+  // anim: false (filtri, dati dal cloud, tema): cio' che e' gia' nello schermo
+  // compare subito, il resto entra scorrendo come sempre
+  ST.anim = !ST.rm;
+  ST.subito = opz.anim === false && ST.anim;
+  ST.ampio = stAmpio();
   ST.tutte = stOperazioniTutte();
   ST.firma = stFirma(ST.tutte);
   stFiltriValidi();
@@ -21854,6 +22131,7 @@ function stRender(opz) {
   ST.d = stCalcola(ST.ops, stCapitale(), stFineP());
   stPrivBtnSync();
   stRenderPills();
+  stCalSync();
   var box = document.getElementById('stRendBox');
   if (box) box.style.display = ST.rendAperto ? 'block' : 'none';
   if (ST.rendAperto) stRendSync();
@@ -21890,6 +22168,7 @@ function statOpenPage() {
 function statChiudi() {
   if (ST.rendAperto) stRendSalva();
   stExpChiudi();
+  stCalChiudi();
   stStop();
 }
 // Dati arrivati dal cloud mentre la pagina e' aperta
@@ -21904,6 +22183,17 @@ function statRefresh() {
     if (ST.tipChart || ST.sync || (t && t.classList.contains('on'))) stTipNascondi(true);
   }
   document.addEventListener('scroll', via, { passive: true, capture: true });
+  // Mac: mentre la pagina scorre sotto il puntatore fermo, le card non devono
+  // alzarsi e abbassarsi una dopo l'altra (sembrerebbero scatti)
+  var fermo = null;
+  document.addEventListener('scroll', function() {
+    if (!ST.ampio || window.__orosCurPage !== 'statistiche') return;
+    var pg = document.getElementById('pageStatistiche');
+    if (!pg) return;
+    if (!fermo) pg.classList.add('st-scorre');
+    clearTimeout(fermo);
+    fermo = setTimeout(function() { fermo = null; pg.classList.remove('st-scorre'); }, 160);
+  }, { passive: true, capture: true });
   document.addEventListener('touchstart', function(e) {
     var t = e.target;
     if (t && t.closest && t.closest('#pageStatistiche canvas, #pageStatistiche .st-hm-c, #pageStatistiche .st-ring')) return;
