@@ -3586,7 +3586,13 @@ input[type="date"]::-webkit-date-and-time-value {
   font-family: 'Inter', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1.1;
   color: var(--tv-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.st-hero-row { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+/* valore grande a sinistra, accanto i tre dati in colonna, tutti larghi uguale */
+.st-hero-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin-top: 10px; }
+.st-hero-top .st-hero-v { margin-top: 0; flex: 0 1 auto; min-width: 0; }
+.st-hero-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; flex: 1 1 0; min-width: 170px; max-width: 230px; }
+.st-hero-row .st-chip { justify-content: space-between; gap: 10px; min-width: 0; }
+.st-hero-row .st-chip > span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.st-hero-row .st-chip > b { flex-shrink: 0; }
 .st-chip {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 3px 9px; border-radius: 20px; border: 1px solid var(--tv-bord);
@@ -3595,6 +3601,7 @@ input[type="date"]::-webkit-date-and-time-value {
 .st-chip b { font-weight: 700; color: var(--tv-text); }
 .st-chip svg { display: block; }
 .st-spark-box { position: relative; flex: 1 1 auto; min-height: 84px; margin-top: 14px; }
+@media (max-width: 1100px) { .st-spark-box { min-height: 120px; } }
 .st-spark { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .st-spark .st-sp-l { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .st-spark .st-sp-dot { transform-box: fill-box; transform-origin: center; animation: stPulse 2.2s ease-in-out infinite; }
@@ -3935,7 +3942,10 @@ input[type="date"]::-webkit-date-and-time-value {
 /* Movimenti di capitale: lo scontrino nel suo riquadro */
 .st-mov { flex: 1 1 auto; display: flex; flex-direction: column; font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
 .st-mov .st-mov-l { flex: 1 1 auto; display: flex; flex-direction: column; }
-.st-mov .st-mov-tot { margin-top: auto; }
+/* le righe scorrono dentro uno spazio fisso: il riquadro non cresce con loro */
+.st-mov-v { position: relative; flex: 1 1 auto; min-height: 104px; }
+.st-mov-sc { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.st-mov-sc.st-mov-su { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px); mask-image: linear-gradient(to bottom, transparent 0, #000 16px); }
 .st-cap-g, .st-mov { margin-top: 6px; }
 
 /* Ciambelle con l'elenco accanto */
@@ -3980,7 +3990,7 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 @media (hover: hover) { .st-mov-ok:hover { border-color: rgba(61,155,255,.5); background: rgba(61,155,255,.1); color: #3d9bff; } }
 .st-mov-ok:active { border-color: rgba(61,155,255,.5); background: rgba(61,155,255,.16); color: #3d9bff; }
-.st-mov-l { max-height: 240px; overflow-y: auto; margin-top: 8px; border-top: 1px dashed rgba(120,123,134,.38); padding-top: 4px; font-size: 11.5px; }
+.st-mov-l { margin-top: 8px; border-top: 1px dashed rgba(120,123,134,.38); padding-top: 4px; font-size: 11.5px; }
 .st-mov-0 { color: var(--tv-muted); font-size: 11px; text-align: center; padding: 6px 0 2px; }
 .st-mov-r { display: grid; grid-template-columns: auto 1fr 18px; align-items: center; gap: 6px; padding: 3px 2px; }
 .st-mov-r > span { color: var(--tv-muted); }
@@ -7062,7 +7072,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '84';
+var OROS_BUILD = '85';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -19921,15 +19931,32 @@ function stMovLista() {
   var el = document.getElementById('stMovLista');
   if (!el) return;
   var mov = stMovimenti();
-  if (!mov.length) { el.innerHTML = '<div class="st-mov-0">Nessun movimento</div>'; return; }
-  var h = '';
+  if (!mov.length) { el.innerHTML = '<div class="st-mov-v"><div class="st-mov-sc"><div class="st-mov-0">Nessun movimento</div></div></div>'; ST.movNuovo = null; return; }
+  var h = '<div class="st-mov-v"><div class="st-mov-sc">', nuovo = -1, mn = ST.movNuovo;
+  ST.movNuovo = null;
   mov.forEach(function(m, i) {
+    if (mn && m.d === mn.d && m.v === mn.v) nuovo = i;
     h += '<div class="st-mov-r"><span>' + stData(stDaIso(m.d)) + '</span>' +
       '<b class="' + (pfPriv ? 'st-mut' : stCls(m.v)) + '">' + escapeHtml(stEur(m.v, true)) + '</b>' +
       '<button type="button" class="st-mov-x" onclick="stMovTogli(' + i + ')" title="Togli" aria-label="Togli il movimento">×</button></div>';
   });
-  h += '<div class="st-mov-tot"><span>Totale</span><b>' + escapeHtml(stEur(stMovTotale())) + '</b></div>';
+  h += '</div></div><div class="st-mov-tot"><span>Totale</span><b>' + escapeHtml(stEur(stMovTotale())) + '</b></div>';
   el.innerHTML = h;
+  stMovScorri(el.querySelector('.st-mov-sc'), nuovo);
+}
+// Come uno scontrino: in vista le ultime righe, le vecchie salgono e si
+// rivedono scorrendo. Un movimento appena aggiunto con data passata si porta in vista
+function stMovScorri(sc, nuovo) {
+  if (!sc) return;
+  var su = function() { sc.classList.toggle('st-mov-su', sc.scrollTop > 1); };
+  sc.addEventListener('scroll', su, { passive: true });
+  var r = nuovo >= 0 ? sc.children[nuovo] : null, fine = sc.scrollHeight - sc.clientHeight;
+  var top = (r && nuovo < sc.children.length - 1) ? Math.max(0, Math.min(fine, r.offsetTop - (sc.clientHeight - r.offsetHeight) / 2)) : fine;
+  if (nuovo >= 0 && sc.scrollTo) {
+    sc.scrollTop = Math.max(0, top - 60);
+    sc.scrollTo({ top: top, behavior: 'smooth' });
+  } else sc.scrollTop = top;
+  su();
 }
 function stMovAggiungi() {
   var imp = document.getElementById('stMovImp'), dt = document.getElementById('stMovData');
@@ -19942,6 +19969,7 @@ function stMovAggiungi() {
   dt.value = stData(t); dt._dpPrima = dt.value;
   var mov = stMovimenti().slice();
   mov.push({ d: stIsoData(t), v: (ST.movSegno < 0 ? -1 : 1) * v });
+  ST.movNuovo = mov[mov.length - 1];
   imp.value = ''; imp._orosPrima = '';
   ST.movSegno = 1;
   stMovSalva(mov);
@@ -20023,13 +20051,14 @@ var ST_FRECCIA_GIU = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none
 function stHeroHtml(d) {
   return '<section class="st-card st-hero st-c4 st-r1 st-rev" data-st-card="hero" style="--st-d:0;">' +
       '<div class="st-hero-glow" data-st-glow></div>' +
-      '<div class="st-h" data-st-hero-t><i style="background:' + ST_ARANCIO + ';"></i>' + (isFinite(d.cap) ? 'Valore quota' : 'P&amp;L netto') + '</div>' +
-      '<div class="st-hero-v" data-st="hNetto">—</div>' +
-      '<div class="st-hero-row">' +
-        '<span class="st-chip" data-st-chip="rend"></span>' +
-        '<span class="st-chip" data-st-chip="nav"></span>' +
-        '<span class="st-chip" data-st-chip="30"></span>' +
-        '<span class="st-chip" data-st-chip="ult"></span>' +
+      '<div class="st-h" data-st-hero-t><i style="background:' + ST_ARANCIO + ';"></i>' + (isFinite(d.cap) ? 'Valore quota fondo' : 'P&amp;L netto') + '</div>' +
+      '<div class="st-hero-top">' +
+        '<div class="st-hero-v" data-st="hNetto">—</div>' +
+        '<div class="st-hero-row">' +
+          '<span class="st-chip" data-st-chip="rend"></span>' +
+          '<span class="st-chip" data-st-chip="nav"></span>' +
+          '<span class="st-chip" data-st-chip="30"></span>' +
+        '</div>' +
       '</div>' +
       '<div class="st-spark-box" data-st-spark>' + stSparkSvg(d) + '</div>' +
       '<div class="st-hero-f"><span data-st="hN"></span><span data-st="hDate"></span></div>' +
@@ -20038,7 +20067,7 @@ function stHeroHtml(d) {
 // Con il capitale la card grande e' il valore della quota (base 100, non e' un
 // importo: resta visibile anche con la privacy); senza e' il P&L netto
 function stHeroValore(d) {
-  if (isFinite(d.cap)) return { t: 'Valore quota', testo: fmtDec(d.quota, 2), cls: stCls(d.quota - 100), soldi: false,
+  if (isFinite(d.cap)) return { t: 'Valore quota fondo', testo: fmtDec(d.quota, 2), cls: stCls(d.quota - 100), soldi: false,
     a: d.quota - 100, f: function(x) { return fmtDec(100 + x, 2); } };
   return { t: 'P&L netto', testo: stEur(d.netto, true), cls: stCls(d.netto), soldi: true,
     a: d.netto, f: function(x) { return pfFmtAmount(x, true); } };
@@ -20056,23 +20085,18 @@ function stHeroTesti(conta) {
   c = document.querySelector('#stBody [data-st-chip="rend"]');
   if (c) {
     c.style.display = isFinite(d.cap) ? '' : 'none';
-    c.innerHTML = '<b class="' + stCls(d.rendCap) + '">' + escapeHtml(stPct(d.rendCap, true)) + '</b> ' + (d.conMov ? 'TWR' : 'sul capitale');
+    c.innerHTML = '<span>' + (d.conMov ? 'TWR' : 'Rendimento') + '</span><b class="' + stCls(d.rendCap) + '">' + escapeHtml(stPct(d.rendCap, true)) + '</b>';
   }
   c = document.querySelector('#stBody [data-st-chip="nav"]');
   if (c) {
     c.style.display = isFinite(d.cap) ? '' : 'none';
-    c.innerHTML = 'NAV <b>' + escapeHtml(stEur(d.nav)) + '</b>';
+    c.innerHTML = '<span>NAV</span><b>' + escapeHtml(stEur(d.nav)) + '</b>';
   }
   c = document.querySelector('#stBody [data-st-chip="30"]');
   if (c) {
     c.style.display = d.n30 ? '' : 'none';
     var su = d.p30 >= 0;
-    c.innerHTML = '<span class="' + (su ? 'st-pos' : 'st-neg') + '" style="display:inline-flex;">' + (su ? ST_FRECCIA_SU : ST_FRECCIA_GIU) + '</span>Ultimi 30 giorni <b class="' + (pfPriv ? 'st-mut' : stCls(d.p30)) + '">' + escapeHtml(stEur(d.p30, true)) + '</b>';
-  }
-  c = document.querySelector('#stBody [data-st-chip="ult"]');
-  if (c) {
-    c.style.display = d.n >= 2 ? '' : 'none';
-    c.innerHTML = 'Ultime ' + d.finestra + ' <b>' + escapeHtml(stPct1(d.ultWr)) + '</b> vinte';
+    c.innerHTML = '<span><span class="' + (su ? 'st-pos' : 'st-neg') + '" style="display:inline-flex;">' + (su ? ST_FRECCIA_SU : ST_FRECCIA_GIU) + '</span>Ultimi 30 giorni</span><b class="' + (pfPriv ? 'st-mut' : stCls(d.p30)) + '">' + escapeHtml(stEur(d.p30, true)) + '</b>';
   }
   var hn = document.querySelector('#stBody [data-st="hN"]');
   if (hn) hn.textContent = d.n + (d.n === 1 ? ' operazione chiusa' : ' operazioni chiuse') + ' · ' + d.nTitoli + (d.nTitoli === 1 ? ' titolo' : ' titoli');
