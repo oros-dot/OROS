@@ -3574,7 +3574,44 @@ input[type="date"]::-webkit-date-and-time-value {
 .st-ring-c span { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--tv-muted); margin-top: 2px; }
 
 /* Hero: P&L netto e direzione */
-.st-hero { overflow: hidden; display: flex; flex-direction: column; }
+.st-hero {
+  display: flex; flex-direction: column; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+}
+.st-hero:focus { outline: none; }
+.st-hero:focus-visible { box-shadow: 0 0 0 2px rgba(61,155,255,.45); }
+.st-hero-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.st-hero-fr {
+  position: relative; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: translateZ(1px);
+}
+.st-h .st-tile-q {
+  margin-left: auto; flex-shrink: 0; width: 13px; height: 13px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--tv-bord); color: var(--tv-muted); font-size: 8px; font-weight: 800; letter-spacing: 0; opacity: .7;
+  line-height: 1; text-transform: none; font-family: Georgia, 'Times New Roman', serif; font-style: italic;
+}
+/* Retro: copre tutta la card, titolo fermo in alto e testo che scorre */
+.st-hero-bk {
+  position: absolute; inset: -1px; box-sizing: border-box; border-radius: 8px; overflow: hidden;
+  display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; pointer-events: none;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: rotateY(180deg) translateZ(1px);
+  border: 1px solid rgba(255,152,0,.4);
+  background: linear-gradient(140deg, rgba(255,152,0,.13), var(--tv-surf) 70%), var(--tv-surf);
+  font-family: 'Inter', sans-serif; font-size: 11.5px; line-height: 1.5; color: var(--tv-text);
+}
+.st-hero-bk > b { flex-shrink: 0; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tv-muted); }
+.st-hero-bk p { margin: 0 0 7px; }
+.st-hero-bk p em { display: block; font-style: normal; font-weight: 700; color: #f0965c; font-size: 10.5px; letter-spacing: .3px; }
+.st-hero-bk p.st-hb-n { margin: 2px 0 0; font-size: 10.5px; color: var(--tv-muted); }
+.st-hero.flip .st-hero-fr { pointer-events: none; }
+.st-hero.flip .st-hero-bk { pointer-events: auto; }
+.st-hero.st-piatto { transform: none !important; transition: none !important; }
+.st-hero.st-piatto .st-hero-fr { visibility: hidden; }
+.st-hero.st-piatto .st-hero-bk { transform: none; }
+.st-hero.st-piatto .st-tile-bt { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.st-hero-bk .st-tile-bt.st-piu { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); }
+@media (max-width: 768px) { .st-hero-bk { padding: 16px 14px; } }
 .st-hero-glow {
   position: absolute; width: 320px; height: 320px; right: -110px; top: -150px;
   border-radius: 50%; pointer-events: none; opacity: .9;
@@ -7072,7 +7109,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '85';
+var OROS_BUILD = '86';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -19472,16 +19509,25 @@ function stCalSync() {
   box.style.display = ST.calAperto ? 'block' : 'none';
   if (!ST.calAperto) { if (ST_DP.id === 'stCalDal' || ST_DP.id === 'stCalAl') stDpChiudi(); return; }
   stCalRiempi();
-  // Mentre si lavora dentro il riquadro resta fermo: la pillola che si
-  // allarga con le date non lo sposta sotto il mouse
-  if (!era || !box.contains(document.activeElement)) { stCalPosiziona(); stDpPosiziona(); }
+  // Sempre centrato sotto la sua pillola, con o senza le date scritte dentro
+  if (!era) ST.calY = stCalScrollY();
+  stCalPosiziona(era);
+  stDpPosiziona();
 }
-function stCalPosiziona() {
+function stCalScrollY() {
+  var pg = document.getElementById('pageStatistiche');
+  if (pg && getComputedStyle(pg).position === 'fixed') return pg.scrollTop;
+  return window.pageYOffset || (document.scrollingElement && document.scrollingElement.scrollTop) || 0;
+}
+function stCalPosiziona(scivola) {
   var box = document.getElementById('stCalBox'), pill = document.getElementById('stCalBtn');
   if (!box || !pill || box.style.display === 'none') return;
   var max = box.parentNode.clientWidth - box.offsetWidth;
+  // Si sposta piano quando la pillola cambia larghezza; all'apertura e' subito al suo posto
+  box.style.transition = (scivola && !ST.rm) ? 'left .25s cubic-bezier(.2,.8,.2,1), top .25s cubic-bezier(.2,.8,.2,1)' : 'none';
   box.style.top  = (pill.offsetTop + pill.offsetHeight + 6) + 'px';
-  box.style.left = Math.max(0, Math.min(pill.offsetLeft + pill.offsetWidth - box.offsetWidth, max)) + 'px';
+  box.style.left = Math.round(Math.max(0, Math.min(pill.offsetLeft + (pill.offsetWidth - box.offsetWidth) / 2, max))) + 'px';
+  if (scivola && ST_DP.id) setTimeout(stDpPosiziona, 270);
 }
 function stCalToggle(e) {
   if (e && e.stopPropagation) e.stopPropagation();
@@ -19538,6 +19584,17 @@ document.addEventListener('click', function(e) {
   stCalChiudi();
 }, true);
 window.addEventListener('resize', function() { if (ST.calAperto) stCalPosiziona(); stDpPosiziona(); });
+// Con le date scritte, scendendo nella pagina di un bel tratto il riquadro se ne
+// va e resta la pillola azzurra con le date. Un piccolo movimento non lo chiude.
+var ST_CAL_SCENDI = 140;
+document.addEventListener('scroll', function(e) {
+  if (!ST.calAperto || !stCalAttivo()) return;
+  var t = e.target, pg = document.getElementById('pageStatistiche');
+  if (t !== document && t !== document.documentElement && t !== document.body && t !== pg) return;
+  var y = stCalScrollY();
+  if (ST.calY == null || y < ST.calY) ST.calY = y;
+  if (y - ST.calY > ST_CAL_SCENDI) stCalChiudi();
+}, { passive: true, capture: true });
 
 // ── Calendario a comparsa: lo stesso per il filtro, i movimenti e il Portafoglio ──
 // Il titolo apre i mesi dell'anno e, toccato di nuovo, torna ai giorni. Sta
@@ -20049,9 +20106,11 @@ function stMisure(box) {
 var ST_FRECCIA_SU = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 8.5V1.8M2 4.6l3-3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var ST_FRECCIA_GIU = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1.5v6.7M2 5.4l3 3 3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function stHeroHtml(d) {
-  return '<section class="st-card st-hero st-c4 st-r1 st-rev" data-st-card="hero" style="--st-d:0;">' +
-      '<div class="st-hero-glow" data-st-glow></div>' +
-      '<div class="st-h" data-st-hero-t><i style="background:' + ST_ARANCIO + ';"></i>' + (isFinite(d.cap) ? 'Valore quota fondo' : 'P&amp;L netto') + '</div>' +
+  var t = isFinite(d.cap) ? 'Valore quota fondo' : 'P&amp;L netto';
+  return '<section class="st-card st-hero st-c4 st-r1 st-rev" data-st-card="hero" style="--st-d:0;" role="button" tabindex="0" aria-label="Tocca per la spiegazione">' +
+      '<div class="st-hero-clip"><div class="st-hero-glow" data-st-glow></div></div>' +
+      '<div class="st-hero-fr">' +
+      '<div class="st-h"><i style="background:' + ST_ARANCIO + ';"></i><span data-st-hero-t>' + t + '</span><span class="st-tile-q" aria-hidden="true">i</span></div>' +
       '<div class="st-hero-top">' +
         '<div class="st-hero-v" data-st="hNetto">—</div>' +
         '<div class="st-hero-row">' +
@@ -20062,7 +20121,27 @@ function stHeroHtml(d) {
       '</div>' +
       '<div class="st-spark-box" data-st-spark>' + stSparkSvg(d) + '</div>' +
       '<div class="st-hero-f"><span data-st="hN"></span><span data-st="hDate"></span></div>' +
+      '</div>' +
+      '<div class="st-hero-bk"><b data-st-hero-bt>' + t + '</b><div class="st-tile-bt" data-st-hero-b></div></div>' +
     '</section>';
+}
+// Retro della card grande: cosa sono le voci, come si calcolano, a cosa si riferiscono
+function stHeroRetro(d) {
+  var v = function(l, t) { return '<p><em>' + l + '</em>' + t + '</p>'; };
+  var trenta = v('Ultimi 30 giorni', 'Somma del P&amp;L netto delle operazioni chiuse nei 30 giorni di calendario prima della fine del periodo. La freccia ne indica il segno; compare solo se in quei giorni c’è almeno una chiusura.');
+  var piede = v('In basso', 'Operazioni chiuse e titoli diversi nel periodo; le date vanno dalla prima apertura all’ultima chiusura.');
+  var fine = '<p class="st-hb-n">Tutto segue i filtri in alto (anno, strategie, date). Il P&amp;L netto è quello registrato alla chiusura in Portafoglio e conta alla data di chiusura.</p>';
+  if (!isFinite(d.cap)) return v('P&amp;L netto', 'Somma del P&amp;L netto delle operazioni chiuse nel periodo.') + trenta +
+    v('Grafico', 'P&amp;L cumulato nel tempo: la linea sottile è lo zero, il punto è il valore attuale. Ogni gradino è un’operazione chiusa.') + piede +
+    v('Valore quota', 'Scrivi il capitale investito in Capitale e rendimenti: qui comparirà il valore della quota del fondo, con TWR e NAV.') + fine;
+  return v('Valore quota', 'Quanto vale una quota del fondo. Parte da 100 alla prima apertura del periodo e si muove solo con il P&amp;L netto: ' + fmtDec(d.quota, 2) + ' vuol dire ' + escapeHtml(stPct(d.quota / 100 - 1, true)) + ' dall’inizio. Versamenti e prelievi comprano o rimborsano quote al valore del giorno: cambia il numero di quote, non il loro valore.') +
+    v(d.conMov ? 'TWR' : 'Rendimento', d.conMov
+      ? 'Rendimento ponderato per il tempo: valore quota finale ÷ 100 − 1. Toglie l’effetto di quando e quanto hai versato o prelevato, quindi misura la strategia e non il calendario dei movimenti.'
+      : 'P&amp;L netto ÷ capitale investito. Senza versamenti né prelievi coincide con il TWR, il rendimento della quota.') +
+    v('NAV', 'Patrimonio del fondo a fine periodo: capitale versato meno i prelievi, più il P&amp;L netto realizzato. È anche numero di quote × valore quota. Con l’occhio chiuso resta nascosto.') +
+    trenta +
+    v('Grafico', 'Il valore della quota nel tempo: la linea sottile è 100, il punto è il valore attuale. Ogni gradino è un’operazione chiusa.') +
+    piede + fine;
 }
 // Con il capitale la card grande e' il valore della quota (base 100, non e' un
 // importo: resta visibile anche con la privacy); senza e' il P&L netto
@@ -20075,7 +20154,11 @@ function stHeroValore(d) {
 function stHeroTesti(conta) {
   var d = ST.d, H = stHeroValore(d);
   var tit = document.querySelector('#stBody [data-st-hero-t]');
-  if (tit && tit.lastChild && tit.lastChild.textContent !== H.t) tit.lastChild.textContent = H.t;
+  if (tit && tit.textContent !== H.t) tit.textContent = H.t;
+  var bt = document.querySelector('#stBody [data-st-hero-bt]');
+  if (bt && bt.textContent !== H.t) bt.textContent = H.t;
+  var bk = document.querySelector('#stBody [data-st-hero-b]');
+  if (bk) { var hb = stHeroRetro(d); if (bk._stH !== hb) { bk.innerHTML = hb; bk._stH = hb; } }
   var nasc = H.soldi && pfPriv;
   var el = stTesto('hNetto', H.testo, nasc ? 'st-mut' : H.cls);
   if (el && conta && !nasc) stConta(el, H.a, H.f);
@@ -22621,17 +22704,48 @@ function stTileReset(el) {
 }
 // Hero: stessa rotazione, piu' lieve (nessun grafico Chart.js dentro)
 function stHeroTilt(el, e) {
+  if (el._stFlipT && Date.now() - el._stFlipT < 850) return;
   var r = el.getBoundingClientRect();
   if (!r.width || !r.height) return;
   var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
   el.style.transition = 'transform .15s ease-out, box-shadow .25s';
-  el.style.transform = 'perspective(1200px) rotateX(' + ((0.5 - py) * 5).toFixed(2) + 'deg) rotateY(' + ((px - 0.5) * 6).toFixed(2) + 'deg) translateY(-2px)';
+  el.style.transform = 'perspective(1200px) rotateX(' + ((0.5 - py) * 5).toFixed(2) + 'deg) rotateY(' + ((px - 0.5) * 6 + (el.classList.contains('flip') ? 180 : 0)).toFixed(2) + 'deg) translateY(-2px)';
   el.style.boxShadow = '0 16px 40px var(--tv-shadow)';
 }
 function stHeroReset(el) {
   el.style.transition = 'transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .3s';
-  el.style.transform = '';
+  el.style.transform = el.classList.contains('flip') ? 'perspective(1200px) rotateY(180deg)' : '';
   el.style.boxShadow = '';
+}
+// Card grande: un tocco ovunque la gira, sul retro la spiegazione delle voci.
+// Come i riquadri, a giro finito il retro torna piatto e il testo scorre.
+function stHeroFlip(el) {
+  var f = !el.classList.contains('flip');
+  clearTimeout(el._stPiattoT);
+  if (el.classList.contains('st-piatto')) {
+    el.style.transition = 'none';
+    el.style.transform = 'perspective(1200px) rotateY(180deg)';
+    el.classList.remove('st-piatto');
+    void el.offsetWidth;
+  }
+  el.classList.toggle('flip', f);
+  el._stFlipT = Date.now();
+  el.style.transition = ST.rm ? 'none' : 'transform .8s cubic-bezier(.22,1,.36,1), box-shadow .3s';
+  el.style.transform = 'perspective(1200px) rotateY(' + (f ? 180 : 0) + 'deg)';
+  var bt = el.querySelector('[data-st-hero-b]');
+  if (bt) { bt.scrollTop = 0; bt.classList.remove('st-piu'); }
+  if (f) {
+    el._stPiattoT = setTimeout(function() {
+      if (!el.classList.contains('flip')) return;
+      el.classList.add('st-piatto');
+      if (bt) stHeroPiu(bt);
+    }, ST.rm ? 0 : 820);
+  }
+}
+// Sfumatura in fondo al retro finche' c'e' altro testo da leggere
+function stHeroPiu(bt) {
+  if (!bt._stPiu) { bt._stPiu = true; bt.addEventListener('scroll', function() { stHeroPiu(bt); }, { passive: true }); }
+  bt.classList.toggle('st-piu', bt.scrollHeight - bt.clientHeight - bt.scrollTop > 2);
 }
 
 function stLegaEventi(body) {
@@ -22648,6 +22762,8 @@ function stLegaEventi(body) {
     if (vicino(e.target, '[data-st-pa-x]')) { stPaeseApri(null); return; }
     var tile = vicino(e.target, '.st-tile-in');
     if (tile) { stTileFlip(tile); return; }
+    var hero = vicino(e.target, '.st-hero');
+    if (hero) { stHeroFlip(hero); return; }
     var cell = vicino(e.target, '.st-hm-c[data-st-hk]');
     if (cell) stHeatTip(cell);
   });
@@ -22655,6 +22771,7 @@ function stLegaEventi(body) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     var tile = vicino(e.target, '.st-tile-in');
     if (tile) { e.preventDefault(); stTileFlip(tile); }
+    if (e.target && e.target.classList && e.target.classList.contains('st-hero')) { e.preventDefault(); stHeroFlip(e.target); }
     var pa = vicino(e.target, '.st-pa[data-st-pa]');
     if (pa) { e.preventDefault(); stPaeseApri(pa.getAttribute('data-st-pa')); }
   });
