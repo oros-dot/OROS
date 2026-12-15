@@ -3916,11 +3916,15 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 /* Capitale e rendimenti: celle sempre visibili nella pagina */
-#stBody [data-st-card="capitale"] { align-self: start; }
-.st-cap-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-/* quattro colonne solo dove c'e' spazio (Mac); iPad e iPhone due */
-@media (max-width: 1200px) { .st-cap-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.st-cap-c { display: block; min-width: 0; border: 1px solid rgba(120,123,134,.16); border-radius: 8px; padding: 8px 12px; font-family: 'Inter', sans-serif; }
+/* Prima riga: quota, capitale, movimenti alti uguali. Su iPad la quota prende
+   tutta la riga e gli altri due la meta' ciascuno; su iPhone uno sotto l'altro */
+@media (min-width: 769px) and (max-width: 1100px) {
+  #pageStatistiche .st-r1.st-hero { grid-column: span 12; }
+  #pageStatistiche .st-r1:not(.st-hero) { grid-column: span 6; }
+}
+#stBody [data-st-card="capitale"], #stBody [data-st-card="movimenti"] { display: flex; flex-direction: column; }
+.st-cap-g { flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+.st-cap-c { display: flex; flex-direction: column; justify-content: center; min-width: 0; border: 1px solid rgba(120,123,134,.16); border-radius: 8px; padding: 8px 12px; font-family: 'Inter', sans-serif; }
 .st-cap-c > span { display: block; font-size: 10px; letter-spacing: .3px; color: var(--tv-muted); white-space: nowrap; }
 .st-cap-c > b, .st-cap-c > input { display: block; margin-top: 3px; font-size: 15px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
 .st-cap-c > input { width: 100%; box-sizing: border-box; padding: 0; background: transparent; border: 0; outline: none; color: var(--tv-text); font-family: 'Inter', sans-serif; }
@@ -3929,17 +3933,53 @@ input[type="date"]::-webkit-date-and-time-value {
 .st-cap-in:focus-within { border-color: rgba(61,155,255,.45); }
 #stRendCap[readonly] { cursor: default; }
 /* Movimenti di capitale: lo scontrino nel suo riquadro */
-.st-mov { font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+.st-mov { flex: 1 1 auto; display: flex; flex-direction: column; font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+.st-mov .st-mov-l { flex: 1 1 auto; display: flex; flex-direction: column; }
+.st-mov .st-mov-tot { margin-top: auto; }
+.st-cap-g, .st-mov { margin-top: 6px; }
+
+/* Ciambelle con l'elenco accanto */
+#stBody [data-st-card="esito"], #stBody [data-st-card="tipi"] { display: flex; flex-direction: column; }
+.st-pie { flex: 1 1 auto; display: flex; align-items: center; gap: 22px; }
+.st-pie > .st-cv-ring { flex: 0 0 210px; width: 210px; height: 210px; }
+.st-rl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.st-rl-r {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "m m" "s s"; align-items: center; row-gap: 5px;
+  width: 100%; padding: 9px 12px; border: 1px solid rgba(120,123,134,.16); border-radius: 8px; background: transparent;
+  font-family: 'Inter', sans-serif; text-align: left; color: var(--tv-text); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: border-color .2s, background .2s, opacity .2s, transform .2s;
+}
+.st-rl-r.on { border-color: var(--st-rlc); background: rgba(120,123,134,.07); transform: translateX(2px); }
+.st-rl-r.st-off { opacity: .4; }
+.st-rl-r.st-off .st-rl-n { text-decoration: line-through; }
+@media (hover: hover) { .st-rl-r:hover { border-color: var(--st-rlc); } }
+.st-rl-n { grid-area: n; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-rl-n i { flex-shrink: 0; width: 9px; height: 9px; border-radius: 3px; background: var(--st-rlc); box-shadow: 0 0 8px var(--st-rlc); }
+.st-rl-v { grid-area: v; font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st-rl-m { grid-area: m; height: 4px; border-radius: 2px; background: rgba(120,123,134,.13); overflow: hidden; }
+.st-rl-m i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--st-rlc); transition: width 1.1s cubic-bezier(.25,1,.5,1); }
+.st-rl-s { grid-area: s; font-size: 10.5px; color: var(--tv-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-rl-x { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
+.st-rl-x > div { border: 1px solid rgba(120,123,134,.16); border-radius: 8px; padding: 6px 10px; }
+.st-rl-x span { display: block; font-size: 9.5px; letter-spacing: .3px; color: var(--tv-muted); }
+.st-rl-x b { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-ring-a { pointer-events: none; }
+@media (max-width: 560px) {
+  .st-pie { flex-direction: column; align-items: stretch; gap: 14px; }
+  .st-pie > .st-cv-ring { flex-basis: auto; width: 100%; height: 200px; }
+}
 .st-mov-g { display: grid; grid-template-columns: 1fr 30px; gap: 6px; margin-top: 6px; }
 .st-mov-s {
   flex-shrink: 0; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px; background: rgba(120,123,134,.14); cursor: pointer;
   font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
 }
+/* la spunta e' neutra come gli altri pulsanti; azzurra solo al passaggio */
 .st-mov-ok {
-  padding: 0; border: 1px solid rgba(61,155,255,.45); border-radius: 6px; background: rgba(61,155,255,.08); color: #3d9bff; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; transition: background .15s;
+  padding: 0; border: 1px solid rgba(120,123,134,.28); border-radius: 6px; background: transparent; color: var(--tv-muted); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s, border-color .15s;
 }
-@media (hover: hover) { .st-mov-ok:hover { background: rgba(61,155,255,.18); } }
+@media (hover: hover) { .st-mov-ok:hover { border-color: rgba(61,155,255,.5); background: rgba(61,155,255,.1); color: #3d9bff; } }
+.st-mov-ok:active { border-color: rgba(61,155,255,.5); background: rgba(61,155,255,.16); color: #3d9bff; }
 .st-mov-l { max-height: 240px; overflow-y: auto; margin-top: 8px; border-top: 1px dashed rgba(120,123,134,.38); padding-top: 4px; font-size: 11.5px; }
 .st-mov-0 { color: var(--tv-muted); font-size: 11px; text-align: center; padding: 6px 0 2px; }
 .st-mov-r { display: grid; grid-template-columns: auto 1fr 18px; align-items: center; gap: 6px; padding: 3px 2px; }
@@ -7022,7 +7062,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '83';
+var OROS_BUILD = '84';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -18925,22 +18965,20 @@ function stCapAl(fl, t) {
 function stNav(ops, fl, t0, tFine) {
   var V = stCapAl(fl, t0);
   if (!(V > 0)) return null;
-  var q = V / 100, nav = 100, j = 0, out = [], mov = [], serie = [{ t: t0, v: V }];
+  var q = V / 100, nav = 100, j = 0, out = [], mov = [];
   // iniz: capitale di partenza del periodo, non un movimento dentro il periodo
   while (j < fl.length && fl[j].t <= t0) mov.push({ t: fl[j].t, v: fl[j++].v, quota: 100, iniz: true });
   if (!j) mov.push({ t: fl[0].t, v: fl[j++].v, quota: 100, iniz: true });
-  // nella serie un movimento e' un gradino: il valore prima e dopo, alla stessa data
-  function entra(f) { serie.push({ t: f.t, v: V }); q += f.v / nav; V += f.v; mov.push({ t: f.t, v: f.v, quota: nav }); serie.push({ t: f.t, v: V }); return q > 0 && V > 0; }
+  function entra(f) { q += f.v / nav; V += f.v; mov.push({ t: f.t, v: f.v, quota: nav }); return q > 0 && V > 0; }
   for (var i = 0; i < ops.length; i++) {
     while (j < fl.length && fl[j].t <= ops[i].tC) if (!entra(fl[j++])) return null;
     V += ops[i].pnl;
     if (!(V > 0)) return null;
     nav = V / q;
     out.push(nav);
-    serie.push({ t: ops[i].tC, v: V });
   }
   while (j < fl.length && fl[j].t <= tFine) if (!entra(fl[j++])) return null;
-  return { q: out, fine: nav, valore: V, mov: mov, serie: serie };
+  return { q: out, fine: nav, valore: V, mov: mov };
 }
 
 // ── Calcolo di tutte le statistiche ────────────────────────────
@@ -19013,7 +19051,6 @@ function stCalcola(ops, cap, tFine, mov) {
   d.nav = conCap ? NV.valore : NaN;
   d.quota = conCap ? NV.fine : NaN;
   d.movNav = conCap ? NV.mov : [];
-  d.navSerie = conCap ? NV.serie : [];
   // Lordo: stessa definizione del Portafoglio, stesso calcolo della quota
   d.lordo = ops.reduce(function(s, x) { return s + (isFinite(x.lordo) ? x.lordo : x.pnl); }, 0);
   var NVL = conCap ? stNav(ops.map(function(x) { return { tC: x.tC, pnl: isFinite(x.lordo) ? x.lordo : x.pnl }; }), fl, t0, d.tFine) : null;
@@ -19753,7 +19790,7 @@ function stMovTotale() { return stMovimenti().reduce(function(s, m) { return s +
 var ST_ICO_OK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function stCapCella(lab, k) { return '<div class="st-cap-c"><span>' + lab + '</span><b data-st-rend="' + k + '">—</b></div>'; }
 function stCapitaleHtml() {
-  return stCardHtml('capitale', 'st-c8', 'Capitale e rendimenti', '#60a5fa',
+  return stCardHtml('capitale', 'st-c4 st-r1', 'Capitale e rendimenti', '#60a5fa',
     '<div class="st-cap-g">' +
       '<label class="st-cap-c st-cap-in" for="stRendCap"><span>Capitale investito</span><input type="text" id="stRendCap" inputmode="decimal" autocomplete="off" placeholder="—" oninput="orosStrikeFmt(this, event); stRendCalc()" onchange="stRendSalva()"></label>' +
       stCapCella('P&amp;L netto', 'netto') + stCapCella('P&amp;L lordo', 'lordo') + stCapCella('Valore quota', 'quota') +
@@ -19762,7 +19799,7 @@ function stCapitaleHtml() {
 }
 function stMovimentiHtml() {
   var oggi = stIsoData(Date.now());
-  return stCardHtml('movimenti', 'st-c4', 'Movimenti di capitale', '#e879f9',
+  return stCardHtml('movimenti', 'st-c4 st-r1', 'Movimenti di capitale', '#e879f9',
     '<div class="st-mov" data-no-swipe>' +
       '<div class="st-dp-f st-mov-c"><span>Importo</span><div class="st-dp-r"><button type="button" id="stMovSegno" class="st-mov-s st-pos" onclick="stMovSegno()" title="Versamento" aria-label="Versamento">+</button>' +
         '<input type="text" id="stMovImp" class="st-dp-in" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Importo" oninput="orosStrikeFmt(this, event); var f = this.closest(\'.st-dp-f\'); if (f) f.classList.remove(\'st-dp-err\');" onkeydown="if (event.key === \'Enter\') { event.preventDefault(); stMovAggiungi(); }"></div></div>' +
@@ -19984,12 +20021,13 @@ function stMisure(box) {
 var ST_FRECCIA_SU = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 8.5V1.8M2 4.6l3-3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var ST_FRECCIA_GIU = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1.5v6.7M2 5.4l3 3 3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function stHeroHtml(d) {
-  return '<section class="st-card st-hero st-c5 st-rev" data-st-card="hero" style="--st-d:0;">' +
+  return '<section class="st-card st-hero st-c4 st-r1 st-rev" data-st-card="hero" style="--st-d:0;">' +
       '<div class="st-hero-glow" data-st-glow></div>' +
-      '<div class="st-h" data-st-hero-t><i style="background:' + ST_ARANCIO + ';"></i>' + (isFinite(d.cap) ? 'NAV' : 'P&amp;L netto') + '</div>' +
+      '<div class="st-h" data-st-hero-t><i style="background:' + ST_ARANCIO + ';"></i>' + (isFinite(d.cap) ? 'Valore quota' : 'P&amp;L netto') + '</div>' +
       '<div class="st-hero-v" data-st="hNetto">—</div>' +
       '<div class="st-hero-row">' +
         '<span class="st-chip" data-st-chip="rend"></span>' +
+        '<span class="st-chip" data-st-chip="nav"></span>' +
         '<span class="st-chip" data-st-chip="30"></span>' +
         '<span class="st-chip" data-st-chip="ult"></span>' +
       '</div>' +
@@ -19997,14 +20035,21 @@ function stHeroHtml(d) {
       '<div class="st-hero-f"><span data-st="hN"></span><span data-st="hDate"></span></div>' +
     '</section>';
 }
-// Con il capitale la card grande e' il NAV (capitale versato + P&L), senza e' il P&L netto
-function stHeroValore(d) { return isFinite(d.cap) ? { v: d.nav, segno: false, t: 'NAV' } : { v: d.netto, segno: true, t: 'P&L netto' }; }
+// Con il capitale la card grande e' il valore della quota (base 100, non e' un
+// importo: resta visibile anche con la privacy); senza e' il P&L netto
+function stHeroValore(d) {
+  if (isFinite(d.cap)) return { t: 'Valore quota', testo: fmtDec(d.quota, 2), cls: stCls(d.quota - 100), soldi: false,
+    a: d.quota - 100, f: function(x) { return fmtDec(100 + x, 2); } };
+  return { t: 'P&L netto', testo: stEur(d.netto, true), cls: stCls(d.netto), soldi: true,
+    a: d.netto, f: function(x) { return pfFmtAmount(x, true); } };
+}
 function stHeroTesti(conta) {
   var d = ST.d, H = stHeroValore(d);
   var tit = document.querySelector('#stBody [data-st-hero-t]');
   if (tit && tit.lastChild && tit.lastChild.textContent !== H.t) tit.lastChild.textContent = H.t;
-  var el = stTesto('hNetto', stEur(H.v, H.segno), pfPriv ? 'st-mut' : stCls(d.netto));
-  if (el && conta && !pfPriv) stConta(el, H.v, function(x) { return pfFmtAmount(x, H.segno); });
+  var nasc = H.soldi && pfPriv;
+  var el = stTesto('hNetto', H.testo, nasc ? 'st-mut' : H.cls);
+  if (el && conta && !nasc) stConta(el, H.a, H.f);
   var glow = document.querySelector('#stBody [data-st-glow]');
   if (glow) glow.style.setProperty('--st-glow', stRgba(d.netto >= 0 ? stVerde() : stRosso(), 0.22));
   var c;
@@ -20012,6 +20057,11 @@ function stHeroTesti(conta) {
   if (c) {
     c.style.display = isFinite(d.cap) ? '' : 'none';
     c.innerHTML = '<b class="' + stCls(d.rendCap) + '">' + escapeHtml(stPct(d.rendCap, true)) + '</b> ' + (d.conMov ? 'TWR' : 'sul capitale');
+  }
+  c = document.querySelector('#stBody [data-st-chip="nav"]');
+  if (c) {
+    c.style.display = isFinite(d.cap) ? '' : 'none';
+    c.innerHTML = 'NAV <b>' + escapeHtml(stEur(d.nav)) + '</b>';
   }
   c = document.querySelector('#stBody [data-st-chip="30"]');
   if (c) {
@@ -20029,30 +20079,30 @@ function stHeroTesti(conta) {
   var hd = document.querySelector('#stBody [data-st="hDate"]');
   if (hd) hd.textContent = 'dal ' + stData(d.t0) + ' al ' + stData(d.t1);
 }
-// Linea in miniatura, SVG, si disegna da sinistra a destra. Con il capitale e'
-// il NAV nel tempo (i versamenti sono gradini), senza e' il P&L cumulato.
+// Linea in miniatura, SVG, si disegna da sinistra a destra, con l'area fino
+// alla riga di riferimento. Con il capitale e' il valore della quota nel tempo
+// (riferimento 100), senza e' il P&L cumulato (riferimento zero).
 function stSparkSvg(d) {
-  var nav = isFinite(d.cap) && d.navSerie && d.navSerie.length > 1;
-  var pts, xs;
-  if (nav) {
-    var s0 = d.navSerie[0].t, s1 = Math.max(stTFine(d), d.navSerie[d.navSerie.length - 1].t);
-    var span = s1 > s0 ? s1 - s0 : 1;
-    pts = d.navSerie.map(function(p) { return p.v; });
-    xs = d.navSerie.map(function(p) { return (p.t - s0) / span; });
+  var quota = isFinite(d.cap) && d.rCum && d.rCum.length > 0;
+  var pts, xs = null, base = 0;
+  if (quota) {
+    var s1 = Math.max(stTFine(d), d.t1), span = s1 > d.t0 ? s1 - d.t0 : 1;
+    base = 100;
+    pts = [100].concat(d.rCum.map(function(r) { return 100 * (1 + r); }));
+    xs = [0].concat(d.ops.map(function(o) { return (o.tC - d.t0) / span; }));
     if (xs[xs.length - 1] < 1) { pts.push(pts[pts.length - 1]); xs.push(1); }
   } else pts = [0].concat(d.curva || []);
-  var W = 300, H = 56, mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts);
+  var W = 300, H = 56, mn = Math.min.apply(null, pts.concat([base])), mx = Math.max.apply(null, pts.concat([base]));
   if (mx === mn) { mx += 1; mn -= 1; }
   var n = pts.length;
   function px(i) { return xs ? xs[i] * W : (n > 1 ? (i / (n - 1)) * W : W / 2); }
   function py(v) { return 4 + (1 - (v - mn) / (mx - mn)) * (H - 8); }
   var line = '', i;
   for (i = 0; i < n; i++) line += (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(pts[i]).toFixed(1);
-  // la riga di riferimento: lo zero del P&L, o il NAV di partenza
-  var y0 = py(pts[0]).toFixed(1);
-  var fondo = nav ? H.toFixed(1) : y0;
-  var area = line + 'L' + px(n - 1).toFixed(1) + ' ' + fondo + 'L' + px(0).toFixed(1) + ' ' + fondo + 'Z';
-  var col = (d.netto >= 0) ? stVerde() : stRosso();
+  var y0 = py(base).toFixed(1);
+  var area = line + 'L' + px(n - 1).toFixed(1) + ' ' + y0 + 'L' + px(0).toFixed(1) + ' ' + y0 + 'Z';
+  var su = quota ? pts[n - 1] >= 100 : d.netto >= 0;
+  var col = su ? stVerde() : stRosso();
   var gid = 'stSpG' + ST.gen;
   var last = py(pts[n - 1]) / H * 100;
   return '<svg class="st-spark" data-st-spark-svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" style="-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);transition:clip-path 1.8s cubic-bezier(.65,0,.35,1),-webkit-clip-path 1.8s cubic-bezier(.65,0,.35,1);">' +
@@ -20091,10 +20141,11 @@ function stSez(titolo, col) { return '<div class="st-sez st-c12"><i style="backg
 
 function stCorpoHtml(d) {
   var h = '<div class="st-grid">';
+  // Prima riga: quota, capitale e movimenti, alti uguali. Poi le due ciambelle.
   h += stHeroHtml(d);
-  h += stCardHtml('esito', 'st-c3', 'Esito', stVerde(), stAnelloBox('esito') + stLeg('esito'), 1);
-  h += stCardHtml('tipi', 'st-c4', 'Per strategia', ST_TIPI.cc.col, stAnelloBox('tipi') + stLeg('tipi'), 2);
   h += stCapitaleHtml() + stMovimentiHtml();
+  h += stCardHtml('esito', 'st-c6', 'Esito', stVerde(), '<div class="st-pie">' + stAnelloBox('esito') + '<div class="st-rl" data-st-rl="esito"></div></div>', 1);
+  h += stCardHtml('tipi', 'st-c6', 'Per strategia', ST_TIPI.cc.col, '<div class="st-pie">' + stAnelloBox('tipi') + '<div class="st-rl" data-st-rl="tipi"></div></div>', 2);
   h += '<div class="st-tiles st-float st-c12" data-st-card="sintesi">' +
          ST_SINTESI.map(function(k, i) { return stTileHtml(k, i, ST_TILE[k].col); }).join('') + '</div>';
 
@@ -20523,8 +20574,8 @@ function stAnelloGeo(valori, vis) {
 }
 function stAnPunto(rad, a) { return (100 + rad * Math.sin(a)).toFixed(2) + ' ' + (100 - rad * Math.cos(a)).toFixed(2); }
 // Settore di corona fra a0 e a1; lo stacco ha i lati paralleli (angolo diverso fuori e dentro)
-function stAnSettore(a0, a1, intero) {
-  var R = ST_AN.R, r = ST_AN.r;
+function stAnSettore(a0, a1, intero, Rx, rx) {
+  var R = Rx || ST_AN.R, r = rx || ST_AN.r;
   if (intero) {
     return 'M100 ' + (100 - R) + 'A' + R + ' ' + R + ' 0 1 1 100 ' + (100 + R) + 'A' + R + ' ' + R + ' 0 1 1 100 ' + (100 - R) + 'Z' +
            'M100 ' + (100 - r) + 'A' + r + ' ' + r + ' 0 1 0 100 ' + (100 + r) + 'A' + r + ' ' + r + ' 0 1 0 100 ' + (100 - r) + 'Z';
@@ -20537,12 +20588,23 @@ function stAnSettore(a0, a1, intero) {
   return 'M' + stAnPunto(R, o0) + 'A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + stAnPunto(R, o1) +
          'L' + stAnPunto(r, i1) + 'A' + r + ' ' + r + ' 0 ' + bigI + ' 0 ' + stAnPunto(r, i0) + 'Z';
 }
+// Ogni spicchio ha una sfumatura leggera, dal colore schiarito in alto al pieno
+// in basso; lo spicchio attivo ha un alone sottile fuori dall'anello.
 function stAnelloHtml(nome, cfg) {
   var n = cfg.valori.length, i, h = '<svg class="st-ring" viewBox="0 0 200 200" data-st-ring="' + nome + '" aria-hidden="true">';
-  h += '<g class="st-ring-g">';
+  h += '<defs>';
+  for (i = 0; i < n; i++) {
+    var c = cfg.cols[i] || ST_GRIGIO;
+    if (/^#[0-9a-f]{6}$/i.test(c)) h += '<linearGradient id="stRg_' + nome + '_' + i + '" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="' + stMix(c, 0.28) + '"/><stop offset="1" stop-color="' + stMix(c, -0.12) + '"/></linearGradient>';
+  }
+  h += '</defs><g class="st-ring-g">';
   h += '<path class="st-ring-t" fill-rule="evenodd" d="' + stAnSettore(0, ST_GIRO, true) + '" opacity="0"/>';
-  for (i = 0; i < n; i++) h += '<path class="st-ring-s" data-i="' + i + '" fill="' + (cfg.cols[i] || ST_GRIGIO) + '" fill-rule="evenodd" d=""/>';
-  for (i = 0; i < n; i++) h += '<text class="st-ring-l" data-i="' + i + '" opacity="0"></text>';
+  h += '<path class="st-ring-a" d="" opacity="0"/>';
+  for (i = 0; i < n; i++) {
+    var cc = cfg.cols[i] || ST_GRIGIO;
+    h += '<path class="st-ring-s" data-i="' + i + '" fill="' + (/^#[0-9a-f]{6}$/i.test(cc) ? 'url(#stRg_' + nome + '_' + i + ')' : cc) + '" fill-rule="evenodd" d=""/>';
+  }
+  if (cfg.etichette !== false) for (i = 0; i < n; i++) h += '<text class="st-ring-l" data-i="' + i + '" opacity="0"></text>';
   h += '</g>';
   // un solo bersaglio largo per il dito: lo spicchio si ricava dall'angolo
   h += '<circle class="st-ring-h" data-st-rh="1" cx="100" cy="100" r="' + ((ST_AN.R + ST_AN.r) / 2) + '" fill="none"/>';
@@ -20579,18 +20641,20 @@ function stCreaAnello(nome) {
     getDataVisibility: function(i) { return this.vis[i] !== false; },
     toggleDataVisibility: function(i) { this.vis[i] = !this.getDataVisibility(i); },
     setActiveElements: function(arr) { stAnelloAttiva(this, (arr && arr.length) ? arr[0].index : -1); },
-    update: function() { stAnelloAttiva(this, -1); stAnelloRiforma(this); },
+    update: function() { stAnelloAttiva(this, -1); stAnelloRiforma(this); stAnLista(this, false); },
     draw: function() { stAnDisegna(this); },
     destroy: function() { this.destroyed = true; if (this.raf && window.cancelAnimationFrame) cancelAnimationFrame(this.raf); this.raf = 0; }
   };
   A.paths = Array.prototype.slice.call(A.svg.querySelectorAll('.st-ring-s'));
   A.testi = Array.prototype.slice.call(A.svg.querySelectorAll('.st-ring-l'));
   A.traccia = A.svg.querySelector('.st-ring-t');
+  A.alone = A.svg.querySelector('.st-ring-a');
   A.gruppo = A.svg.querySelector('.st-ring-g');
   A.geo = stAnelloGeo(cfg.valori, A.vis);
   A.cur = A.geo.map(function(g) { return { a0: g.a0, a1: g.a1 }; });
   ST.charts[nome] = A;
   stLegenda(nome);
+  stAnLista(A, ST.anim);
   stAnelloCentro(A, -1, false);
   if (ST.anim && typeof requestAnimationFrame === 'function') {
     A.t0 = stAnOra();
@@ -20664,6 +20728,7 @@ function stAnDisegna(A) {
     var mid = (c.a0 + c.a1) / 2, sp = 5 * A.off[i];
     p.setAttribute('transform', sp > 0.05 ? 'translate(' + (sp * Math.sin(mid)).toFixed(2) + ' ' + (-sp * Math.cos(mid)).toFixed(2) + ')' : '');
     p.setAttribute('opacity', A.alfa[i].toFixed(3));
+    if (!t) continue;
     // percentuale fuori dall'anello: solo se lo spicchio e' abbastanza grande e non tocca la precedente
     var q = tot ? A.cfg.valori[i] / tot : 0, largo = (c.a1 - c.a0) > 0.32 && g.on, lontano = mid - ultimo > 0.36;
     if (largo && lontano) {
@@ -20677,6 +20742,17 @@ function stAnDisegna(A) {
       t.setAttribute('opacity', (vede * (A.att >= 0 && i !== A.att ? 0.35 : 1)).toFixed(3));
       t.classList.toggle('on', i === A.att);
     } else t.setAttribute('opacity', '0');
+  }
+  // alone dello spicchio attivo, fuori dall'anello
+  if (A.alone) {
+    var k = A.att >= 0 ? A.att : -1, oa = k >= 0 ? A.off[k] : 0;
+    if (k >= 0 && oa > 0.02 && A.geo[k].on) {
+      var ca = A.cur[k], ma = (ca.a0 + ca.a1) / 2, sa = 5 * oa;
+      A.alone.setAttribute('d', stAnSettore(ca.a0, Math.min(ca.a1, fine), A.geo[k].solo, ST_AN.R + 9, ST_AN.R + 5.5));
+      A.alone.setAttribute('transform', 'translate(' + (sa * Math.sin(ma)).toFixed(2) + ' ' + (-sa * Math.cos(ma)).toFixed(2) + ')');
+      A.alone.setAttribute('fill', A.cfg.cols[k] || ST_GRIGIO);
+      A.alone.setAttribute('opacity', (0.45 * oa).toFixed(3));
+    } else A.alone.setAttribute('opacity', '0');
   }
 }
 function stAnelloCentro(A, i, pop) {
@@ -20694,7 +20770,10 @@ function stAnelloAttiva(A, i, x, y) {
   if (!A || A.destroyed || !A.svg) return;
   var cambia = A.att !== i;
   A.att = i;
-  if (cambia) { stAnelloCentro(A, i, true); stAnGira(A); }
+  if (cambia) {
+    stAnelloCentro(A, i, true); stAnGira(A);
+    if (A.lista) { var rr = A.lista.querySelectorAll('[data-st-ri]'); for (var j = 0; j < rr.length; j++) rr[j].classList.toggle('on', +rr[j].getAttribute('data-st-ri') === i); }
+  }
   if (i >= 0 && x != null) {
     var info = null;
     try { info = A.cfg.tip(i); } catch (e) { info = null; }
@@ -20737,6 +20816,48 @@ function stAnelloDi(el) {
   return svg ? ST.charts[svg.getAttribute('data-st-ring')] : null;
 }
 
+// Elenco accanto all'anello: una riga per spicchio con importo, barra della
+// quota e dettaglio. Passarci sopra accende lo spicchio, toccarla lo spegne o riaccende.
+function stAnLista(A, anima) {
+  var box = document.querySelector('#stBody [data-st-rl="' + A.$stNome + '"]');
+  if (!box || !A.cfg.riga) return;
+  A.lista = box;
+  var c = A.cfg, tot = 0, h = '';
+  c.valori.forEach(function(v, i) { if (A.vis[i]) tot += v; });
+  c.valori.forEach(function(v, i) {
+    var r = c.riga(i), q = (tot && A.vis[i]) ? v / tot : 0;
+    h += '<button type="button" class="st-rl-r' + (A.vis[i] ? '' : ' st-off') + (A.att === i ? ' on' : '') + '" data-st-ri="' + i + '" style="--st-rlc:' + (c.cols[i] || ST_GRIGIO) + ';">' +
+      '<span class="st-rl-n"><i></i>' + escapeHtml(c.labels[i]) + '</span>' +
+      '<b class="st-rl-v ' + (pfPriv ? 'st-mut' : (r.cls || '')) + '">' + escapeHtml(r.v) + '</b>' +
+      '<span class="st-rl-m"><i data-w="' + (q * 100).toFixed(1) + '"' + (anima ? '' : ' style="width:' + (q * 100).toFixed(1) + '%"') + '></i></span>' +
+      '<span class="st-rl-s">' + escapeHtml(r.s) + '</span></button>';
+  });
+  if (c.extra) h += '<div class="st-rl-x">' + c.extra().map(function(x) {
+    return '<div><span>' + escapeHtml(x.l) + '</span><b class="' + (x.cls || '') + '">' + escapeHtml(x.v) + '</b></div>';
+  }).join('') + '</div>';
+  box.innerHTML = h;
+  if (anima) stDopo(function() {
+    var bb = box.querySelectorAll('.st-rl-m i');
+    for (var j = 0; j < bb.length; j++) bb[j].style.width = bb[j].getAttribute('data-w') + '%';
+  }, stDur(500));
+  if (box._stLegato) return;
+  box._stLegato = true;
+  box.addEventListener('mouseover', function(e) {
+    var A2 = ST.charts[A.$stNome], r = e.target.closest ? e.target.closest('[data-st-ri]') : null;
+    if (A2 && r && A2.vis[+r.getAttribute('data-st-ri')]) stAnelloAttiva(A2, +r.getAttribute('data-st-ri'));
+  });
+  box.addEventListener('mouseleave', function() { var A2 = ST.charts[A.$stNome]; if (A2) stAnelloAttiva(A2, -1); });
+  box.addEventListener('click', function(e) {
+    var A2 = ST.charts[A.$stNome], r = e.target.closest ? e.target.closest('[data-st-ri]') : null;
+    if (!A2 || !r) return;
+    var i = +r.getAttribute('data-st-ri');
+    // almeno uno spicchio resta acceso
+    if (A2.vis[i] && A2.vis.filter(Boolean).length === 1) return;
+    A2.toggleDataVisibility(i);
+    A2.update();
+  });
+}
+
 // ── I tre anelli ──
 function stTipQuota(col, n, tot) {
   return [{ col: col, val: String(n), nome: n === 1 ? 'operazione' : 'operazioni' }, { val: stPct1(n / tot), nome: 'del totale' }];
@@ -20744,9 +20865,18 @@ function stTipQuota(col, n, tot) {
 function stAnEsito(d) {
   var labels = ['Vinte', 'Perse'], valori = [d.win, d.loss], cols = [stVerde(), stRosso()];
   if (d.pari) { labels.push('In pari'); valori.push(d.pari); cols.push(ST_GRIGIO); }
+  var somma = [d.gp, -d.gl, 0], media = [d.avgWin, -d.avgLoss, 0];
   return {
-    labels: labels, valori: valori, cols: cols,
+    labels: labels, valori: valori, cols: cols, etichette: false,
     legN: function(i) { return String(valori[i]); },
+    riga: function(i) {
+      return { v: valori[i] ? stEur(somma[i], true) : '—', cls: valori[i] ? stCls(somma[i]) : '',
+               s: valori[i] + (valori[i] === 1 ? ' operazione' : ' operazioni') + ' · ' + stPct1(valori[i] / d.n) + (valori[i] && i < 2 && isFinite(media[i]) ? ' · media ' + stEur(media[i], true) : '') };
+    },
+    extra: function() {
+      return [{ l: 'Profit factor', v: stRatio(d.pf) }, { l: 'Payoff', v: stRatio(d.payoff) },
+              { l: 'Serie vincente', v: stInt(d.serieW) }, { l: 'Serie perdente', v: stInt(d.serieL) }];
+    },
     conta: { a: d.winRate, f: function(x) { return stPct1(x); } },
     centro: function(i) {
       if (i < 0) return { v: stPct1(d.winRate), l: 'vinte' };
@@ -20765,8 +20895,12 @@ function stAnTipi(d) {
   var valori = d.tipi.map(function(x) { return x.n; });
   var cols = d.tipi.map(function(x) { return ST_TIPI[x.t].col; });
   return {
-    labels: labels, valori: valori, cols: cols,
+    labels: labels, valori: valori, cols: cols, etichette: false,
     legN: function(i) { return String(valori[i]); },
+    riga: function(i) {
+      var x = d.tipi[i];
+      return { v: stEur(x.pnl, true), cls: stCls(x.pnl), s: x.n + (x.n === 1 ? ' operazione' : ' operazioni') + ' · ' + stPct1(x.n / d.n) + ' · vinte ' + stPct1(x.wr) };
+    },
     conta: { a: d.n, f: function(x) { return stInt(x); } },
     centro: function(i) {
       if (i < 0) return { v: stInt(d.n), l: d.n === 1 ? 'operazione' : 'operazioni' };
@@ -21498,26 +21632,29 @@ function stRpEquity(d, W, H) {
   var L = 15, R = 3, T = 3, B = 6, gap = 5, H1 = (H - T - B - gap) * 0.72, H2 = H - T - B - gap - H1;
   var t0 = d.t0, t1 = stTFine(d); if (!(t1 > t0)) t1 = t0 + ST_GIORNO;
   var xs = function(t) { return L + (W - L - R) * (t - t0) / (t1 - t0); };
-  // Importi nascosti: la curva diventa il rendimento della quota, in %
-  var inPct = pfPriv && isFinite(d.cap);
-  var curva = inPct ? d.rCum.map(function(x) { return x * 100; }) : d.curva;
-  var hwmS = inPct ? d.hwmPct.map(function(x) { return x * 100; }) : d.hwm;
-  var asse = function(v) { return inPct ? stMeno(fmtDec(v, Math.abs(v) < 10 && v % 1 ? 1 : 0)) + '%' : stRpAsse(v, d); };
-  var mn = 0, mx = 0; curva.concat(hwmS).forEach(function(v) { mn = Math.min(mn, v); mx = Math.max(mx, v); });
-  var sc = stRpTetto(mn, mx), y1 = function(v) { return T + H1 - H1 * (v - sc.lo) / (sc.hi - sc.lo); };
+  // Con il capitale e' il valore della quota (base 100), come nella pagina; senza, il P&L in euro
+  var Q = isFinite(d.cap), B0 = Q ? 100 : 0;
+  var curva = Q ? d.rCum.map(function(x) { return 100 * (1 + x); }) : d.curva;
+  var hwmS = Q ? d.hwmPct.map(function(x) { return 100 * (1 + x); }) : d.hwm;
+  var asse = function(v) { return Q ? fmtDec(v, Math.abs(v - Math.round(v)) > 1e-9 ? 1 : 0) : stRpAsse(v, d); };
+  var mn = B0, mx = B0; curva.concat(hwmS).forEach(function(v) { mn = Math.min(mn, v); mx = Math.max(mx, v); });
+  var sc = Q ? stRpTetto(mn - B0, mx - B0) : stRpTetto(mn, mx);
+  if (Q) sc = { lo: sc.lo + B0, hi: sc.hi + B0, passo: sc.passo };
+  var y1 = function(v) { return T + H1 - H1 * (v - sc.lo) / (sc.hi - sc.lo); };
   var out = '', v, k;
   for (v = sc.lo; v <= sc.hi + sc.passo / 2; v += sc.passo) {
-    out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y1(v).toFixed(2) + '" y2="' + y1(v).toFixed(2) + '" stroke="' + (Math.abs(v) < 1e-9 ? '#9aa5b5' : STR.grid) + '" stroke-width="' + (Math.abs(v) < 1e-9 ? 0.35 : 0.25) + '"/>' +
+    var base = Math.abs(v - B0) < 1e-9;
+    out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y1(v).toFixed(2) + '" y2="' + y1(v).toFixed(2) + '" stroke="' + (base ? '#9aa5b5' : STR.grid) + '" stroke-width="' + (base ? 0.35 : 0.25) + '"/>' +
       pbRpTxt(L - 1.5, y1(v) + 0.8, pbEsc(asse(v)), { s: 2, a: 'end' });
   }
-  var pts = [[xs(t0), y1(0)]];
+  var pts = [[xs(t0), y1(B0)]];
   d.ops.forEach(function(o, i) { pts.push([xs(o.tC), y1(curva[i])]); });
   pts.push([xs(t1), y1(curva[d.n - 1])]);
   var linea = pts.map(function(p, i) { return (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join('');
-  var col = d.netto >= 0 ? STR.pos : STR.neg;
-  out += '<path d="' + linea + 'L' + pts[pts.length - 1][0].toFixed(2) + ' ' + y1(0).toFixed(2) + 'Z" fill="' + col + '" fill-opacity="0.12"/>';
+  var col = (Q ? curva[d.n - 1] >= 100 : d.netto >= 0) ? STR.pos : STR.neg;
+  out += '<path d="' + linea + 'L' + pts[pts.length - 1][0].toFixed(2) + ' ' + y1(B0).toFixed(2) + 'Z" fill="' + col + '" fill-opacity="0.12"/>';
   // massimo raggiunto, a gradini
-  var hw = 'M' + xs(t0).toFixed(2) + ' ' + y1(0).toFixed(2), prev = 0;
+  var hw = 'M' + xs(t0).toFixed(2) + ' ' + y1(B0).toFixed(2), prev = B0;
   d.ops.forEach(function(o, i) { var x = xs(o.tC).toFixed(2); hw += 'L' + x + ' ' + y1(prev).toFixed(2) + 'L' + x + ' ' + y1(hwmS[i]).toFixed(2); prev = hwmS[i]; });
   hw += 'L' + xs(t1).toFixed(2) + ' ' + y1(prev).toFixed(2);
   out += '<path d="' + hw + '" fill="none" stroke="' + STR.gold + '" stroke-width="0.4" stroke-dasharray="1.6 1"/>';
@@ -21706,10 +21843,15 @@ function stReportHtml(d) {
       '<div class="rp-cv-s">Statistiche delle operazioni chiuse<br>' + pbEsc(F.periodo.charAt(0).toUpperCase() + F.periodo.slice(1)) + '<br>Strategie: ' + pbEsc(F.strategie) + '</div>' +
     '</div>' +
     '<div class="rp-cv-kpi">' +
-      '<div><span>P&amp;L netto</span><b>' + pbEsc(stEur(d.netto, true)) + '</b></div>' +
-      '<div><span>Win rate</span><b>' + pbEsc(stPct1(d.winRate)) + '</b></div>' +
-      '<div><span>Profit factor</span><b>' + pbEsc(stRatio(d.pf)) + '</b></div>' +
-      '<div><span>Max drawdown</span><b>' + pbEsc(ddTesto) + '</b></div>' +
+      (isFinite(d.cap) ?
+        '<div><span>Valore quota</span><b>' + pbEsc(fmtDec(d.quota, 2)) + '</b></div>' +
+        '<div><span>NAV</span><b>' + pbEsc(stEur(d.nav)) + '</b></div>' +
+        '<div><span>P&amp;L netto</span><b>' + pbEsc(stEur(d.netto, true)) + '</b></div>' +
+        '<div><span>Win rate</span><b>' + pbEsc(stPct1(d.winRate)) + '</b></div>' :
+        '<div><span>P&amp;L netto</span><b>' + pbEsc(stEur(d.netto, true)) + '</b></div>' +
+        '<div><span>Win rate</span><b>' + pbEsc(stPct1(d.winRate)) + '</b></div>' +
+        '<div><span>Profit factor</span><b>' + pbEsc(stRatio(d.pf)) + '</b></div>' +
+        '<div><span>Max drawdown</span><b>' + pbEsc(ddTesto) + '</b></div>') +
     '</div>' +
     '<div class="rp-cv-idx"><div class="rp-cv-idx-t">Indice</div>' +
       [['01', 'La strategia', 2], ['02', 'Sintesi', 3], ['03', 'Andamento', 4], ['04', 'Titoli, paesi e stagionalità', 5], ['05', 'Tutte le metriche', 6]].map(function(x) {
@@ -21731,8 +21873,11 @@ function stReportHtml(d) {
       kpi('Max drawdown', ddTesto, isFinite(isFinite(d.cap) ? d.ddPctTs : d.ddMaxTs) ? stData(isFinite(d.cap) ? d.ddPctTs : d.ddMaxTs) : 'nessuna discesa', STR.neg) +
       kpi('Rend. annualizzato', stPct(d.rendAnn, true), isFinite(d.cap) ? 'su ' + stGg(d.giorni) : 'capitale non impostato', '#7c3aed') +
       kpi('Sharpe', stRatio(d.sharpe), 'su ' + d.nMesi + (d.nMesi === 1 ? ' mese' : ' mesi'), '#2563eb') +
-      kpi('Valore atteso', stEur(d.expect, true), 'per operazione', '#0d9488') +
-      kpi('Mesi positivi', stPct1(d.mesiPos), d.nMesiPos + ' su ' + d.nMesi, '#ea580c') +
+      (isFinite(d.cap) ?
+        kpi('Valore quota', fmtDec(d.quota, 2), stPct(d.rendCap, true) + ' TWR · base 100', '#0d9488') +
+        kpi('NAV', stEur(d.nav), 'capitale ' + stEur(d.cap) + ' + P&L', '#ea580c') :
+        kpi('Valore atteso', stEur(d.expect, true), 'per operazione', '#0d9488') +
+        kpi('Mesi positivi', stPct1(d.mesiPos), d.nMesiPos + ' su ' + d.nMesi, '#ea580c')) +
     '</div>' +
     '<div class="rp-g2">' +
       '<div class="rp-card"><div class="rp-h3">Esito</div><div class="rp-donut-row">' + pbRpDonut(esitoItems, 34, pbEsc(stPct1(d.winRate)), 'VINTE') +
@@ -21749,9 +21894,10 @@ function stReportHtml(d) {
   // ── 4 · ANDAMENTO ──
   // ogni anno in piu' nella mappa toglie spazio ai due grafici sopra
   var extra = Math.max(0, stRpAnni(d) - 3) * 7.4, hEq = Math.max(60, 92 - extra), hMesi = Math.max(38, 52 - Math.max(0, extra - (92 - hEq)));
-  h += '<div class="pb-rpage">' + head() + sez('03', 'Andamento', 'P&L cumulato, discesa dai massimi e risultato di ogni mese') +
-    '<div class="rp-card"><div class="rp-h3">P&amp;L cumulato e drawdown</div>' + stRpEquity(d, 172, hEq) +
-      '<div class="rp-mini-lg"><span><i style="background:' + (d.netto >= 0 ? STR.pos : STR.neg) + '"></i>P&amp;L cumulato</span><span><i style="background:' + STR.gold + '"></i>Massimo raggiunto</span><span><i style="background:' + STR.neg + ';opacity:.5"></i>Drawdown' + (isFinite(d.cap) ? ' in % del capitale' : '') + '</span></div></div>' +
+  var Qr = isFinite(d.cap);
+  h += '<div class="pb-rpage">' + head() + sez('03', 'Andamento', (Qr ? 'Valore della quota' : 'P&L cumulato') + ', discesa dai massimi e risultato di ogni mese') +
+    '<div class="rp-card"><div class="rp-h3">' + (Qr ? 'Valore della quota e drawdown' : 'P&amp;L cumulato e drawdown') + '</div>' + stRpEquity(d, 172, hEq) +
+      '<div class="rp-mini-lg"><span><i style="background:' + ((Qr ? d.quota >= 100 : d.netto >= 0) ? STR.pos : STR.neg) + '"></i>' + (Qr ? 'Valore quota (base 100)' : 'P&amp;L cumulato') + '</span><span><i style="background:' + STR.gold + '"></i>Massimo raggiunto</span><span><i style="background:' + STR.neg + ';opacity:.5"></i>Drawdown' + (isFinite(d.cap) ? ' in % dal massimo della quota' : '') + '</span></div></div>' +
     '<div class="rp-card"><div class="rp-h3">P&amp;L per mese</div>' +
       stRpColonne(d.mesi.map(function(m) { return m.n ? m.pnl : null; }), d.mesi.map(function(m) { return stMeseBreve(m.k); }), 172, hMesi, d, { max: 6 }) + '</div>' +
     '<div class="rp-card"><div class="rp-h3">Mappa dei mesi' + (isFinite(d.cap) ? ', in % del capitale' : '') + (stRpAnni(d) === ST_RP_ANNI ? ', ultimi ' + ST_RP_ANNI + ' anni' : '') + '</div>' + stRpMappa(d) + '</div>' +
@@ -22574,9 +22720,9 @@ function stContenuto(card, k, subito) {
   if (k === 'hero') {
     var sp = card.querySelector('[data-st-spark]');
     if (sp) stSparkMostra(sp, ST.anim && !subito);
-    if (ST.anim && !subito && ST.d && !pfPriv) {
+    if (ST.anim && !subito && ST.d) {
       var el = card.querySelector('[data-st="hNetto"]'), H = stHeroValore(ST.d);
-      if (el) stConta(el, H.v, function(x) { return pfFmtAmount(x, H.segno); });
+      if (el && !(H.soldi && pfPriv)) stConta(el, H.a, H.f);
     }
     return;
   }
