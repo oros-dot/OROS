@@ -3847,6 +3847,20 @@ input[type="date"]::-webkit-date-and-time-value {
 /* Campi data e importo: stessa cornice dei campi del riquadro P&L netto */
 .st-dp-f { display: block; min-width: 0; cursor: text; border: 1px solid rgba(120,123,134,.16); border-radius: 6px; padding: 4px 8px; transition: border-color .2s; }
 .st-dp-f > span { display: block; font-size: 9px; letter-spacing: .3px; color: var(--tv-muted); }
+/* Gli stessi campi nel Portafoglio, con la misura dei suoi input */
+.st-dp-f.pf-dp {
+  display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; cursor: text;
+  background: var(--tv-bg); border: 1px solid var(--tv-bord); border-radius: 6px; padding: 9px 13px;
+}
+.st-dp-f.pf-dp-s { padding: 8px 10px; }
+.st-dp-f.pf-dp-l { border-radius: 8px; padding: 10px 12px; min-height: 42px; }
+.pf-dp .st-dp-in { font-size: 14px; font-weight: 500; opacity: 1; min-height: 0; line-height: normal; }
+.pf-dp-s .st-dp-in { font-size: 13px; }
+/* Nel modale manuale, su schermi stretti, la data va su una riga sua */
+@media (max-width: 600px) {
+  #pfManOpenGrid, #pfManCloseGrid { grid-template-columns: 1fr 1fr !important; }
+  #pfManOpenGrid > div:last-child, #pfManCloseGrid > div:last-child { grid-column: 1 / -1; }
+}
 .st-dp-f:focus-within { border-color: rgba(61,155,255,.45); }
 .st-dp-f.st-dp-err { border-color: rgba(239,83,80,.75); animation: stDpNo .36s; }
 @keyframes stDpNo { 20%, 60% { transform: translateX(-2px); } 40%, 80% { transform: translateX(2px); } }
@@ -3870,7 +3884,7 @@ input[type="date"]::-webkit-date-and-time-value {
 
 /* Calendario a comparsa */
 .st-dp {
-  position: absolute; z-index: 26; width: 232px; box-sizing: border-box; padding: 8px; display: none;
+  position: fixed; z-index: 10050; width: 232px; box-sizing: border-box; padding: 8px; display: none;
   font-family: 'Inter', sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation;
   background: rgba(19,23,34,.9); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
   border: 1px solid rgba(120,123,134,.32); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.3);
@@ -4481,8 +4495,7 @@ input[type="date"]::-webkit-date-and-time-value {
   <!-- Summary boxes -->
   <div id="pfSummaryRow"><div id="pfSumPills"></div>
     <div id="pfRendBox" style="display:none;position:absolute;z-index:20;width:236px;max-width:100%;box-sizing:border-box;padding:6px;background:var(--tv-bg);border:1px solid rgba(120,123,134,0.22);border-radius:10px;font-family:'Inter',sans-serif;">
-      <label for="pfRendCap" style="display:block;cursor:text;border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Capitale investito</span><input type="text" id="pfRendCap" inputmode="decimal" autocomplete="off" placeholder="—" oninput="orosStrikeFmt(this, event); pfRendCalc()" onchange="pfRendSalva()" style="display:block;width:100%;box-sizing:border-box;margin-top:1px;padding:0;background:transparent;border:0;outline:none;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;opacity:.85;"></label>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">P&amp;L netto</span><span data-pf-rend="netto" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
         <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Rend. netto</span><span data-pf-rend="rend" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
         <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">P&amp;L lordo</span><span data-pf-rend="lordo" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
@@ -4495,30 +4508,19 @@ input[type="date"]::-webkit-date-and-time-value {
   <div id="pfChartWrap" style="display:none;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:8px;padding:20px 24px;margin-bottom:24px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
       <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);">Equity P&amp;L netto operazioni chiuse</div>
-      <button onclick="pfToggleDateFilter()" id="pfCalBtn" title="Filtra per data" style="width:32px;height:32px;background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="1" y="3" width="14" height="12" rx="2" stroke="var(--tv-muted)" stroke-width="1.3"/>
-          <path d="M1 6.5h14" stroke="var(--tv-muted)" stroke-width="1.3"/>
-          <path d="M5 1v3M11 1v3" stroke="var(--tv-muted)" stroke-width="1.3" stroke-linecap="round"/>
-          <rect x="4" y="9" width="2" height="2" rx="0.4" fill="var(--tv-muted)"/>
-          <rect x="7.5" y="9" width="2" height="2" rx="0.4" fill="var(--tv-muted)"/>
-          <rect x="11" y="9" width="2" height="2" rx="0.4" fill="var(--tv-muted)"/>
-        </svg>
+      <button onclick="pfToggleDateFilter()" id="pfCalBtn" title="Filtra per data" aria-label="Filtra per data" style="width:32px;height:32px;background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;color:var(--tv-muted);">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
       </button>
     </div>
     <div id="pfDateFilterPanel" style="display:none;margin-bottom:14px;">
       <div style="display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px;width:100%;">
         <div style="display:flex;flex-direction:column;gap:4px;">
           <label style="font-size:10px;color:var(--tv-muted);font-family:'Inter',sans-serif;">Dal</label>
-          <input type="date" id="pfChartFrom"
-            style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:8px;padding:10px 12px;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:14px;outline:none;cursor:pointer;width:100%;box-sizing:border-box;min-height:42px;"
-            oninput="pfRenderChartFiltered()">
+          <div class="st-dp-f pf-dp pf-dp-l"><input type="text" id="pfChartFrom" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)" onchange="pfRenderChartFiltered()"><button type="button" class="st-dp-b" data-dp-per="pfChartFrom" onclick="stDpApri(event, 'pfChartFrom')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:4px;">
           <label style="font-size:10px;color:var(--tv-muted);font-family:'Inter',sans-serif;">Al</label>
-          <input type="date" id="pfChartTo"
-            style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:8px;padding:10px 12px;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:14px;outline:none;cursor:pointer;width:100%;box-sizing:border-box;min-height:42px;"
-            oninput="pfRenderChartFiltered()">
+          <div class="st-dp-f pf-dp pf-dp-l"><input type="text" id="pfChartTo" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)" onchange="pfRenderChartFiltered()"><button type="button" class="st-dp-b" data-dp-per="pfChartTo" onclick="stDpApri(event, 'pfChartTo')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
         </div>
       </div>
     </div>
@@ -4544,7 +4546,7 @@ input[type="date"]::-webkit-date-and-time-value {
     <div id="pfModalPreview" style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:8px;padding:14px 16px;margin-bottom:16px;font-family:'Inter',sans-serif;font-size:12px;color:var(--tv-muted);"></div>
     <div style="margin-bottom:14px;">
       <label style="display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;font-family:'Inter',sans-serif;">Data apertura</label>
-      <input type="date" id="pfModalDate" style="width:100%;background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;padding:9px 13px;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:14px;outline:none;box-sizing:border-box;">
+      <div class="st-dp-f pf-dp"><input type="text" id="pfModalDate" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="pfModalDate" onclick="stDpApri(event, 'pfModalDate')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
     </div>
     <div style="margin-bottom:20px;">
       <label style="display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;font-family:'Inter',sans-serif;">Note (opzionale)</label>
@@ -4567,7 +4569,7 @@ input[type="date"]::-webkit-date-and-time-value {
     <input type="hidden" id="pfCloseId">
     <div style="margin-bottom:14px;">
       <label style="display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;font-family:'Inter',sans-serif;">Data chiusura</label>
-      <input type="date" id="pfCloseDate" style="width:100%;background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;padding:9px 13px;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:14px;outline:none;box-sizing:border-box;">
+      <div class="st-dp-f pf-dp"><input type="text" id="pfCloseDate" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="pfCloseDate" onclick="stDpApri(event, 'pfCloseDate')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
     </div>
     <div style="margin-bottom:14px;">
       <label style="display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;font-family:'Inter',sans-serif;">Profitto / Perdita netto (€)</label>
@@ -4633,7 +4635,7 @@ input[type="date"]::-webkit-date-and-time-value {
       </div>
       <div>
         <label style="display:block;font-size:10px;color:var(--tv-muted);margin-bottom:5px;font-family:'Inter',sans-serif;">Data</label>
-        <input type="date" id="pfManOpenDate" style="width:100%;background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;padding:8px 10px;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:13px;outline:none;box-sizing:border-box;">
+        <div class="st-dp-f pf-dp pf-dp-s"><input type="text" id="pfManOpenDate" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="pfManOpenDate" onclick="stDpApri(event, 'pfManOpenDate')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
       </div>
     </div>
 
@@ -4650,7 +4652,7 @@ input[type="date"]::-webkit-date-and-time-value {
       </div>
       <div>
         <label style="display:block;font-size:10px;color:var(--tv-muted);margin-bottom:5px;font-family:'Inter',sans-serif;">Data</label>
-        <input type="date" id="pfManCloseDate" style="width:100%;background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;padding:8px 10px;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:13px;outline:none;box-sizing:border-box;">
+        <div class="st-dp-f pf-dp pf-dp-s"><input type="text" id="pfManCloseDate" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="pfManCloseDate" onclick="stDpApri(event, 'pfManCloseDate')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
       </div>
     </div>
 
@@ -4663,7 +4665,7 @@ input[type="date"]::-webkit-date-and-time-value {
       </div>
       <div>
         <label style="display:block;font-size:10px;color:var(--tv-muted);margin-bottom:5px;font-family:'Inter',sans-serif;">Data realizzo</label>
-        <input type="date" id="pfManPnlDate" style="width:100%;background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;padding:8px 10px;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:13px;outline:none;box-sizing:border-box;">
+        <div class="st-dp-f pf-dp pf-dp-s"><input type="text" id="pfManPnlDate" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="pfManPnlDate" onclick="stDpApri(event, 'pfManPnlDate')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
       </div>
     </div>
 
@@ -4762,7 +4764,6 @@ input[type="date"]::-webkit-date-and-time-value {
         <button type="button" class="st-cal-x" id="stCalX" onclick="stCalAzzera()" title="Togli le date" aria-label="Togli le date">×</button>
       </div>
     </div>
-    <div id="stDp" class="st-dp" role="dialog" aria-label="Calendario" data-no-swipe></div>
   </div>
 
   <div id="stBody"></div>
@@ -7064,7 +7065,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '81';
+var OROS_BUILD = '82';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -17332,14 +17333,15 @@ function pfOpenAddModal(tipo, data, results, previewHtml) {
   var yyyy = today.getFullYear();
   var mm = String(today.getMonth() + 1).padStart(2, '0');
   var dd = String(today.getDate()).padStart(2, '0');
-  document.getElementById('pfModalDate').value = yyyy + '-' + mm + '-' + dd;
+  orosDataMetti(document.getElementById('pfModalDate'), yyyy + '-' + mm + '-' + dd);
   document.getElementById('pfModalNote').value = '';
   document.getElementById('pfAddModal').style.display = 'block';
 }
 
 function pfModalConfirm() {
   if (!_pfPendingEntry) return;
-  var dateVal = document.getElementById('pfModalDate').value;
+  if (!orosDateValide(['pfModalDate'])) { orosAlert('Data non valida: scrivila come gg/mm/aaaa.'); return; }
+  var dateVal = orosDataIso(document.getElementById('pfModalDate'));
   var noteVal = document.getElementById('pfModalNote').value.trim();
   var entry = {
     id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
@@ -17460,7 +17462,7 @@ function pfOpenCloseModal(id) {
   var yyyy = today.getFullYear();
   var mm = String(today.getMonth() + 1).padStart(2, '0');
   var dd = String(today.getDate()).padStart(2, '0');
-  document.getElementById('pfCloseDate').value = yyyy + '-' + mm + '-' + dd;
+  orosDataMetti(document.getElementById('pfCloseDate'), yyyy + '-' + mm + '-' + dd);
   document.getElementById('pfCloseNote').value = '';
 
   // Pre-compila profitto netto dall'operazione
@@ -17481,7 +17483,8 @@ function pfOpenCloseModal(id) {
 
 function pfCloseConfirm() {
   var id = document.getElementById('pfCloseId').value;
-  var dateVal = document.getElementById('pfCloseDate').value;
+  if (!orosDateValide(['pfCloseDate'])) { orosAlert('Data non valida: scrivila come gg/mm/aaaa.'); return; }
+  var dateVal = orosDataIso(document.getElementById('pfCloseDate'));
   var profitRaw = document.getElementById('pfCloseProfit').value.trim().replace(',', '.');
   var noteVal = document.getElementById('pfCloseNote').value.trim();
   var profit = parseFloat(profitRaw);
@@ -17574,8 +17577,8 @@ function pfToggleDateFilter() {
   if (open) {
     var from = document.getElementById('pfChartFrom');
     var to   = document.getElementById('pfChartTo');
-    if (from) from.value = '';
-    if (to)   to.value   = '';
+    orosDataMetti(from, '');
+    orosDataMetti(to, '');
     pfRenderChartFiltered();
   }
 }
@@ -17583,8 +17586,8 @@ function pfToggleDateFilter() {
 function pfRenderChartFiltered() {
   var list = pfLoad();
   var allClosed = list.filter(function(e){ return e.status === 'closed'; });
-  var fromVal = document.getElementById('pfChartFrom') ? document.getElementById('pfChartFrom').value : '';
-  var toVal   = document.getElementById('pfChartTo')   ? document.getElementById('pfChartTo').value   : '';
+  var fromVal = orosDataIso(document.getElementById('pfChartFrom'));
+  var toVal   = orosDataIso(document.getElementById('pfChartTo'));
   if (fromVal) allClosed = allClosed.filter(function(e){ return e.closeDate >= fromVal; });
   if (toVal)   allClosed = allClosed.filter(function(e){ return e.closeDate <= toVal;   });
   pfRenderChart(allClosed);
@@ -18314,9 +18317,9 @@ function pfManualOpen() {
   });
   var _dirNew = document.getElementById('pfManDir'); if (_dirNew) _dirNew.value = 'sell';
   var today = new Date().toISOString().slice(0, 10);
-  document.getElementById('pfManOpenDate').value  = today;
-  document.getElementById('pfManCloseDate').value = '';
-  document.getElementById('pfManPnlDate').value   = '';
+  orosDataMetti(document.getElementById('pfManOpenDate'), today);
+  orosDataMetti(document.getElementById('pfManCloseDate'), '');
+  orosDataMetti(document.getElementById('pfManPnlDate'), '');
   document.getElementById('pfManPnlPreview').style.display = 'none';
   pfManCalc();
   document.getElementById('pfManualModal').style.display = 'block';
@@ -18334,11 +18337,11 @@ function pfManualEdit(id) {
   document.getElementById('pfManOpenQty').value     = d.openQty     != null ? String(d.openQty)   : '';
   document.getElementById('pfManClosePrice').value  = d.closePrice  != null ? String(d.closePrice).replace('.', ',') : '';
   document.getElementById('pfManCloseQty').value    = d.closeQty    != null ? String(d.closeQty)  : '';
-  document.getElementById('pfManOpenDate').value    = entry.openDate  || '';
+  orosDataMetti(document.getElementById('pfManOpenDate'), entry.openDate || '');
   var _pfDirect = (d.pnlGross != null);
-  document.getElementById('pfManCloseDate').value   = _pfDirect ? '' : (entry.closeDate || '');
+  orosDataMetti(document.getElementById('pfManCloseDate'), _pfDirect ? '' : (entry.closeDate || ''));
   document.getElementById('pfManPnlGross').value    = _pfDirect ? String(d.pnlGross).replace('.', ',') : '';
-  document.getElementById('pfManPnlDate').value     = _pfDirect ? (entry.closeDate || '') : '';
+  orosDataMetti(document.getElementById('pfManPnlDate'), _pfDirect ? (entry.closeDate || '') : '');
   document.getElementById('pfManNote').value        = entry.note || '';
   document.getElementById('pfManDir').value         = pfManDirNorm(d.dir);
   pfManCalc();
@@ -18347,15 +18350,16 @@ function pfManualEdit(id) {
 
 // ── Conferma inserimento / modifica manuale
 function pfManualConfirm() {
+  if (!orosDateValide(['pfManOpenDate', 'pfManCloseDate', 'pfManPnlDate'])) { orosAlert('Data non valida: scrivila come gg/mm/aaaa.'); return; }
   var ticker     = (document.getElementById('pfManTicker').value || '').trim().toUpperCase();
   var openPrice  = pfManParseNum(document.getElementById('pfManOpenPrice').value);
   var openQty    = pfManParseNum(document.getElementById('pfManOpenQty').value);
-  var openDate   = document.getElementById('pfManOpenDate').value;
+  var openDate   = orosDataIso(document.getElementById('pfManOpenDate'));
   var closePrice = pfManParseNum(document.getElementById('pfManClosePrice').value);
   var closeQty   = pfManParseNum(document.getElementById('pfManCloseQty').value);
-  var closeDate  = document.getElementById('pfManCloseDate').value;
+  var closeDate  = orosDataIso(document.getElementById('pfManCloseDate'));
   var pnlGross   = pfManParseNum(document.getElementById('pfManPnlGross').value);
-  var pnlDate    = document.getElementById('pfManPnlDate').value;
+  var pnlDate    = orosDataIso(document.getElementById('pfManPnlDate'));
   var note       = (document.getElementById('pfManNote').value || '').trim();
 
   var hasDirect  = !isNaN(pnlGross) && isFinite(pnlGross);
@@ -18444,22 +18448,13 @@ function pfMovimentiPuliti(a) {
     .sort(function (x, y) { return x.d < y.d ? -1 : (x.d > y.d ? 1 : 0); });
 }
 var pfRendAperto = false;
+// Il capitale non si scrive piu' qui: si gestisce dai movimenti in Statistiche
 function pfRendToggle() {
-  if (pfRendAperto) pfRendSalva();
   pfRendAperto = !pfRendAperto;
-  // Il campo si riempie solo all'apertura: i ridisegni non toccano cio' che si sta scrivendo
-  if (pfRendAperto) {
-    var inp = document.getElementById('pfRendCap');
-    inp.value = PF_CAPITALE ? fmtDec(PF_CAPITALE, PF_CAPITALE % 1 ? 2 : 0) : '';
-    inp._orosPrima = inp.value;   // base del formattatore delle migliaia
-  }
   document.getElementById('pfRendBox').style.display = pfRendAperto ? 'block' : 'none';
   portafoglioRender({skipChart: true});   // pillola accesa e valori allineati
 }
 function pfRendSync() {
-  var inp = document.getElementById('pfRendCap');
-  if (pfPriv) inp.style.setProperty('-webkit-text-security', 'disc');
-  else inp.style.removeProperty('-webkit-text-security');
   pfRendPosiziona();
   pfRendCalc();
 }
@@ -18475,7 +18470,7 @@ window.addEventListener('resize', function() { if (pfRendAperto) pfRendPosiziona
 function pfRendPct(v) { return isNaN(v) ? '—' : (v < 0 ? '−' : '+') + fmtPct(Math.abs(v)); }
 function pfRendCalc() {
   var t = pfTotAnno(pfLoad());
-  var cap = parseNum(document.getElementById('pfRendCap').value);
+  var cap = (typeof PF_CAPITALE === 'number') ? PF_CAPITALE : NaN;
   var rend  = cap > 0 ? t.netto / cap : NaN;
   var rendL = cap > 0 ? t.lordo / cap : NaN;
   pfRendOut('netto', pfFmtAmount(t.netto, true), t.netto);
@@ -18488,13 +18483,6 @@ function pfRendOut(k, txt, n) {
   var vuoto = txt === '—';
   el.textContent = (pfPriv && !vuoto) ? PF_PRIV_MASK : txt;
   el.style.color = (pfPriv || vuoto) ? 'var(--tv-muted)' : (n >= 0 ? '#26a69a' : 'var(--tv-red)');
-}
-function pfRendSalva() {
-  var v = parseNum(document.getElementById('pfRendCap').value);
-  var nuovo = (v > 0 && isFinite(v)) ? v : null;
-  if (nuovo === PF_CAPITALE) return;
-  PF_CAPITALE = nuovo;
-  orosCfgSave();
 }
 
 document.getElementById('pfManualModal').addEventListener('click', function(e) {
@@ -18758,6 +18746,7 @@ var ST = {
   firma: '',
   rendAperto: false,
   movAperto: false,    // scontrino dei movimenti di capitale
+  eqQ: null,           // grafico Andamento: true quota, false euro
   movSegno: 1,         // +1 versamento, -1 prelievo
   firmaCap: '',        // capitale e movimenti dell'ultimo calcolo
   calT: null,          // attesa prima di applicare una data scritta a mano
@@ -19020,8 +19009,9 @@ function stNav(ops, fl, t0, tFine) {
   var V = stCapAl(fl, t0);
   if (!(V > 0)) return null;
   var q = V / 100, nav = 100, j = 0, out = [], mov = [];
-  while (j < fl.length && fl[j].t <= t0) mov.push({ t: fl[j].t, v: fl[j++].v, quota: 100 });
-  if (!j) mov.push({ t: fl[0].t, v: fl[j++].v, quota: 100 });
+  // iniz: capitale di partenza del periodo, non un movimento dentro il periodo
+  while (j < fl.length && fl[j].t <= t0) mov.push({ t: fl[j].t, v: fl[j++].v, quota: 100, iniz: true });
+  if (!j) mov.push({ t: fl[0].t, v: fl[j++].v, quota: 100, iniz: true });
   function entra(f) { q += f.v / nav; V += f.v; mov.push({ t: f.t, v: f.v, quota: nav }); return q > 0 && V > 0; }
   for (var i = 0; i < ops.length; i++) {
     while (j < fl.length && fl[j].t <= ops[i].tC) if (!entra(fl[j++])) return null;
@@ -19412,6 +19402,30 @@ var ST_TILE = {
     v: function(d) { return { t: stRatio(d.tail), c: isFinite(d.tail) ? (d.tail >= 1 ? 'st-pos' : 'st-neg') : '', s: d.n < 10 ? 'servono 10 operazioni' : '', m: stClamp01(d.tail / 2) }; } }
 };
 var ST_SINTESI = ['winRate', 'pf', 'payoff', 'expect', 'ddMax', 'rendAnn', 'sharpe', 'mesiPos'];
+// Capitale: una riga in piu' sotto la sintesi, con la spiegazione sul retro
+function stMovPeriodo(d) { return (d.conMov && d.movNav) ? d.movNav.filter(function(m) { return !m.iniz; }) : []; }
+ST_TILE.capInv = { l: 'Capitale investito', col: '#60a5fa',
+  b: 'Capitale versato in essere a fine periodo: versamenti meno prelievi fino a quella data. I guadagni non ne fanno parte, stanno nel NAV.',
+  v: function(d) {
+    var s = stSenzaCap(d);
+    if (isFinite(d.cap)) s = d.conMov ? 'dal ' + stDataB(d.movNav[0].t > -Infinity ? d.movNav[0].t : d.t0) : 'capitale unico';
+    return { t: stEur(d.cap), s: s, m: null };
+  } };
+ST_TILE.movim = { l: 'Movimenti', col: '#e879f9',
+  b: 'Movimenti di capitale: versamenti e prelievi entrati durante il periodo, dopo il capitale di partenza, con il segno. Ognuno compra o vende quote al valore del momento: sposta il capitale, non il rendimento.',
+  v: function(d) {
+    var m = stMovPeriodo(d), piu = 0, meno = 0, tot = 0;
+    m.forEach(function(x) { tot += x.v; if (x.v > 0) piu++; else meno++; });
+    if (!m.length) return { t: '—', s: d.conMov ? 'nessuno nel periodo' : (isFinite(d.cap) ? 'capitale unico' : stSenzaCap(d)), m: null };
+    return { t: stEur(tot, true), c: stCls(tot), s: piu + (piu === 1 ? ' versamento' : ' versamenti') + (meno ? ' · ' + meno + (meno === 1 ? ' prelievo' : ' prelievi') : ''), m: null };
+  } };
+ST_TILE.nav = { l: 'NAV', col: '#2dd4bf',
+  b: 'Net Asset Value: capitale versato più P&amp;L netto delle operazioni chiuse, a fine periodo. Le posizioni ancora aperte non sono valutate.',
+  v: function(d) { return { t: stEur(d.nav), s: isFinite(d.cap) ? 'P&L ' + stEur(d.netto, true) : stSenzaCap(d), m: null }; } };
+ST_TILE.quota = { l: 'Valore quota', col: '#fbbf24',
+  b: 'Valore di una quota, partito da 100 all’inizio del periodo. Si muove solo con i risultati delle operazioni, non con i versamenti: la sua crescita è il rendimento TWR.',
+  v: function(d) { return { t: isFinite(d.quota) ? fmtDec(d.quota, 2) : '—', c: isFinite(d.quota) ? stCls(d.quota - 100) : '', s: isFinite(d.quota) ? stPct(d.rendCap, true) + ' TWR' : stSenzaCap(d), m: null }; } };
+var ST_CAPITALE = ['capInv', 'movim', 'nav', 'quota'];
 var ST_GRUPPI = [
   { g: 'rend', tiles: ['rendCap', 'rendOp', 'mMedia', 'best', 'bestM'] },
   { g: 'risc', tiles: ['ddOra', 'durMax', 'volAnn', 'worst', 'worstM'] },
@@ -19578,9 +19592,50 @@ document.addEventListener('click', function(e) {
 }, true);
 window.addEventListener('resize', function() { if (ST.calAperto) stCalPosiziona(); stDpPosiziona(); });
 
-// ── Calendario a comparsa: lo stesso per il filtro e per i movimenti ──
-// Il titolo apre i mesi dell'anno e, toccato di nuovo, torna ai giorni.
+// ── Calendario a comparsa: lo stesso per il filtro, i movimenti e il Portafoglio ──
+// Il titolo apre i mesi dell'anno e, toccato di nuovo, torna ai giorni. Sta
+// nel body, fisso sullo schermo: funziona in qualsiasi pagina e dentro i modali.
 var ST_DP = { id: null, y: 0, m: 0, vista: 'g', rot: 0, tRot: 0 };
+function stDpBox() {
+  var box = document.getElementById('stDp');
+  if (box) return box;
+  box = document.createElement('div');
+  box.id = 'stDp'; box.className = 'st-dp';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Calendario'); box.setAttribute('data-no-swipe', '');
+  // Rotella o trackpad sul calendario: un mese (o un anno) per volta
+  box.addEventListener('wheel', function(e) {
+    if (!ST_DP.id) return;
+    e.preventDefault();
+    var k = e.deltaMode === 1 ? 16 : 1;
+    ST_DP.rot += (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * k;
+    var ora = Date.now();
+    if (Math.abs(ST_DP.rot) < 40 || ora - ST_DP.tRot < 160) return;
+    ST_DP.tRot = ora;
+    stDpSposta(ST_DP.rot > 0 ? 1 : -1);
+    ST_DP.rot = 0;
+  }, { passive: false });
+  document.body.appendChild(box);
+  return box;
+}
+// Date dei campi gg/mm/aaaa per chi lavora in AAAA-MM-GG (Portafoglio)
+function orosDataIso(el) { var t = stDpLeggi(el && el.value); return t > 0 ? stIsoData(t) : ''; }
+function orosDataMetti(el, iso) {
+  if (!el) return;
+  var t = stDaIso(iso);
+  el.value = t != null ? stData(t) : '';
+  el._dpPrima = el.value;
+  var f = el.closest ? el.closest('.st-dp-f') : null;
+  if (f) f.classList.remove('st-dp-err');
+}
+// Vero se tutti i campi sono vuoti o con una data giusta; i sbagliati si segnalano
+function orosDateValide(ids) {
+  var ok = true;
+  ids.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && stDpLeggi(el.value) !== null && !(stDpLeggi(el.value) > 0)) { stDpErrore(el); ok = false; }
+  });
+  return ok;
+}
 var ST_ICO_SX = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M15 18l-6-6 6-6"/></svg>';
 var ST_ICO_DX = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M9 18l6-6-6-6"/></svg>';
 // gg/mm/aaaa, gg/mm/aa, con punti o trattini, oppure solo cifre (ggmmaaaa)
@@ -19633,8 +19688,8 @@ function stDpEsci(inp) {
 function stDpApri(e, id) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
   if (ST_DP.id === id) { stDpChiudi(); return; }
-  var inp = document.getElementById(id), box = document.getElementById('stDp');
-  if (!inp || !box) return;
+  var inp = document.getElementById(id), box = stDpBox();
+  if (!inp) return;
   var t = stDpLeggi(inp.value), mx = stDaIso(inp.getAttribute('data-max'));
   var x = new Date(t > 0 ? t : (mx != null ? Math.min(mx, Date.now()) : Date.now()));
   ST_DP.id = id; ST_DP.y = x.getFullYear(); ST_DP.m = x.getMonth(); ST_DP.vista = 'g'; ST_DP.rot = 0;
@@ -19651,23 +19706,27 @@ function stDpChiudi() {
   stDpBottoni();
 }
 function stDpBottoni() {
-  var b = document.querySelectorAll('#stSummaryRow .st-dp-b');
+  var b = document.querySelectorAll('.st-dp-b');
   for (var i = 0; i < b.length; i++) {
     var on = b[i].getAttribute('data-dp-per') === ST_DP.id;
     b[i].classList.toggle('on', on);
     b[i].setAttribute('aria-expanded', on ? 'true' : 'false');
   }
 }
-// Sotto il campo, dentro la barra dei filtri
+// Sotto il campo; sopra se in basso non c'e' spazio. Se il campo esce dallo schermo si chiude.
 function stDpPosiziona() {
-  var box = document.getElementById('stDp'), inp = ST_DP.id && document.getElementById(ST_DP.id), row = document.getElementById('stSummaryRow');
-  if (!box || !inp || !row || box.style.display === 'none') return;
+  var box = document.getElementById('stDp'), inp = ST_DP.id && document.getElementById(ST_DP.id);
+  if (!box || !inp || box.style.display === 'none') return;
   var f = (inp.closest && inp.closest('.st-dp-f')) || inp;
-  var rr = row.getBoundingClientRect(), fr = f.getBoundingClientRect();
-  var max = row.clientWidth - box.offsetWidth;
-  box.style.left = Math.max(0, Math.min(fr.left - rr.left, max)) + 'px';
-  box.style.top = (fr.bottom - rr.top + 4) + 'px';
+  var fr = f.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+  if (fr.bottom < 0 || fr.top > H) { stDpChiudi(); return; }
+  var w = box.offsetWidth, h = box.offsetHeight;
+  var top = fr.bottom + 4;
+  if (top + h > H - 8 && fr.top - h - 4 >= 8) top = fr.top - h - 4;
+  box.style.left = Math.round(Math.max(8, Math.min(fr.left, W - w - 8))) + 'px';
+  box.style.top = Math.round(top) + 'px';
 }
+window.addEventListener('scroll', function() { if (ST_DP.id) stDpPosiziona(); }, true);
 function stDpDisegna() {
   var box = document.getElementById('stDp'), inp = ST_DP.id && document.getElementById(ST_DP.id);
   if (!box || !inp) return;
@@ -19716,6 +19775,7 @@ function stDpScegli(t) {
   if (f) f.classList.remove('st-dp-err');
   stDpChiudi();
   if (id === 'stCalDal' || id === 'stCalAl') stCalLeggi(true);
+  else inp.dispatchEvent(new Event('change', { bubbles: true }));
 }
 function stDpClic(e) {
   var b = e.target && e.target.closest ? e.target.closest('[data-dp]') : null;
@@ -19737,19 +19797,6 @@ function stDpClic(e) {
     if (ST_DP.id && !(t && t.closest && t.closest('.st-dp-b'))) stDpChiudi();
   }, true);
   document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && ST_DP.id) stDpChiudi(); });
-  // Rotella o trackpad sul calendario: un mese (o un anno) per volta
-  var box = document.getElementById('stDp');
-  if (box) box.addEventListener('wheel', function(e) {
-    if (!ST_DP.id) return;
-    e.preventDefault();
-    var k = e.deltaMode === 1 ? 16 : 1;
-    ST_DP.rot += (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * k;
-    var ora = Date.now();
-    if (Math.abs(ST_DP.rot) < 40 || ora - ST_DP.tRot < 160) return;
-    ST_DP.tRot = ora;
-    stDpSposta(ST_DP.rot > 0 ? 1 : -1);
-    ST_DP.rot = 0;
-  }, { passive: false });
 })();
 function stToggleTipo(t) {
   if (!ST_TIPI[t]) return;
@@ -19884,9 +19931,24 @@ function stRicalcola() {
   ST.firmaCap = stFirmaCap();
   stRendOutput();
   if (!ST.d.n) return;
+  // Il capitale compare o sparisce: il grafico Andamento passa da euro a quota
+  // (o viceversa) con il suo titolo; il resto della pagina non si ridisegna
+  if (ST.eqQ !== isFinite(ST.d.cap)) {
+    ST.eqQ = isFinite(ST.d.cap);
+    var tit = document.querySelector('#stBody [data-st-card="equity"] .st-h');
+    if (tit && tit.lastChild) tit.lastChild.textContent = ST.eqQ ? 'Valore della quota e drawdown' : 'P&L cumulato e drawdown';
+    if (ST.charts.eq) { try { ST.charts.eq.destroy(); } catch (e) {} delete ST.charts.eq; stCreaGrafico('eq'); }
+  }
   stAggiornaNumeri(false);
   stHeatAggiorna();
   stPaesiAggiorna();
+  // La quota dipende dal capitale e dai movimenti
+  var eq = ST.charts.eq;
+  if (eq) {
+    var P = stEqPunti(ST.d);
+    eq.data.datasets[0].data = P.pts; eq.data.datasets[1].data = P.hw;
+    try { eq.update('none'); } catch (e) {}
+  }
   var dd = ST.charts.dd;
   if (dd) { stDDDati(dd); try { dd.update(); } catch (e) {} }
 }
@@ -20149,9 +20211,11 @@ function stCorpoHtml(d) {
   h += stCardHtml('tipi', 'st-c4', 'Per strategia', ST_TIPI.cc.col, stAnelloBox('tipi') + stLeg('tipi'), 2);
   h += '<div class="st-tiles st-float st-c12" data-st-card="sintesi">' +
          ST_SINTESI.map(function(k, i) { return stTileHtml(k, i, ST_TILE[k].col); }).join('') + '</div>';
+  h += '<div class="st-tiles st-float st-c12" data-st-card="capitale">' +
+         ST_CAPITALE.map(function(k, i) { return stTileHtml(k, i, ST_TILE[k].col); }).join('') + '</div>';
 
   h += stSez('Andamento', ST_VIOLA);
-  h += stCardHtml('equity', 'st-c12', 'P&amp;L cumulato e drawdown', stVerde(),
+  h += stCardHtml('equity', 'st-c12', isFinite(d.cap) ? 'Valore della quota e drawdown' : 'P&amp;L cumulato e drawdown', stVerde(),
          stLeg('eq') + stCv('eq', 'st-cv-lg') + stLeg('dd') + stCv('dd', 'st-cv-sm'));
 
   h += stSez('Mese per mese', ST_CIELO);
@@ -21911,15 +21975,17 @@ function stAsseTempo(d, mostra) {
 }
 // Linea che si disegna da sinistra a destra, un punto dopo l'altro:
 // la penna parte piano, accelera e rallenta in fondo (curva sinusoidale)
-function stLineaProgressiva(nPunti) {
+// base: il valore da cui parte la penna (0 per gli euro, 100 per la quota)
+function stLineaProgressiva(nPunti, base) {
   if (ST.rm) return {};
+  base = base || 0;
   var dur = stDur(1900), n = Math.max(1, nPunti);
   function quando(i) { var k = Math.max(0, Math.min(1, i / n)); return dur * Math.acos(1 - 2 * k) / Math.PI; }
   function passo(c) { return Math.max(16, quando(c.index + 1) - quando(c.index)); }
   function prevY(c) {
-    if (c.index === 0) return c.chart.scales.y.getPixelForValue(0);
+    if (c.index === 0) return c.chart.scales.y.getPixelForValue(base);
     var m = c.chart.getDatasetMeta(c.datasetIndex), p = m.data[c.index - 1];
-    return p ? p.getProps(['y'], true).y : c.chart.scales.y.getPixelForValue(0);
+    return p ? p.getProps(['y'], true).y : c.chart.scales.y.getPixelForValue(base);
   }
   return {
     x: { type: 'number', easing: 'linear', duration: passo, from: NaN,
@@ -21928,25 +21994,41 @@ function stLineaProgressiva(nPunti) {
          delay: function(c) { if (c.type !== 'data' || c.yStarted) return 0; c.yStarted = true; return quando(c.index); } }
   };
 }
+// Con il capitale il grafico e' il valore della quota (base 100): non ripete
+// la curva in euro del Portafoglio e non dipende da quando entra il capitale.
+// Senza capitale resta il P&L cumulato in euro.
+function stEqPunti(d) {
+  var q = isFinite(d.cap), n = d.n;
+  var y0 = q ? 100 : 0;
+  var val = function(i) { return q ? 100 * (1 + d.rCum[i]) : d.curva[i]; };
+  var mas = function(i) { return q ? 100 * (1 + d.hwmPct[i]) : d.hwm[i]; };
+  var pts = [{ x: d.t0, y: y0, i: -1 }], hw = [{ x: d.t0, y: y0, i: -1 }];
+  d.ops.forEach(function(o, i) { pts.push({ x: o.tC, y: val(i), i: i }); hw.push({ x: o.tC, y: mas(i), i: i }); });
+  if (stTFine(d) - d.t1 > ST_GIORNO) {
+    pts.push({ x: stTFine(d), y: val(n - 1), i: -2 });
+    hw.push({ x: stTFine(d), y: mas(n - 1), i: -2 });
+  }
+  return { q: q, base: y0, pts: pts, hw: hw };
+}
+function stQuotaTesto(v) { return isFinite(v) ? fmtDec(v, 2) : '—'; }
 function stGrEq(d) {
   var V = stVerde(), R = stRosso(), T = stTema(), n = d.n;
-  var pts = [{ x: d.t0, y: 0, i: -1 }], hw = [{ x: d.t0, y: 0, i: -1 }];
-  d.ops.forEach(function(o, i) { pts.push({ x: o.tC, y: d.curva[i], i: i }); hw.push({ x: o.tC, y: d.hwm[i], i: i }); });
-  if (stTFine(d) - d.t1 > ST_GIORNO) {
-    pts.push({ x: stTFine(d), y: d.curva[n - 1], i: -2 });
-    hw.push({ x: stTFine(d), y: d.hwm[n - 1], i: -2 });
-  }
+  var P = stEqPunti(d), pts = P.pts, hw = P.hw, Q = P.q, B = P.base;
   var rad = n > 35 ? 0 : 3.5;
-  return {
+  var asseY = Q ? stUnisci(stAsseSoldi({ afterFit: function(s) { s.width = 60; } }), {
+      grid: { color: function(c) { return (c.tick && Math.abs(c.tick.value - 100) < 1e-9) ? T.zero : T.grid; } },
+      ticks: { callback: function(v) { return fmtDec(v, Math.abs(v - Math.round(v)) > 1e-9 ? 1 : 0); } } })
+    : stAsseSoldi({ afterFit: function(s) { s.width = 60; } });
+  var cfg = {
     type: 'line',
     data: { datasets: [
-      { label: 'P&L cumulato', $stCol: V, data: pts,
+      { label: Q ? 'Valore quota' : 'P&L cumulato', $stCol: V, data: pts,
         borderColor: V, borderWidth: 2, borderJoinStyle: 'round', borderCapStyle: 'round',
-        segment: { borderColor: function(c) { return (c.p0.parsed.y + c.p1.parsed.y) / 2 < 0 ? R : V; } },
-        fill: { target: 'origin', above: stRgba(V, 0.13), below: stRgba(R, 0.14) },
+        segment: { borderColor: function(c) { return (c.p0.parsed.y + c.p1.parsed.y) / 2 < B ? R : V; } },
+        fill: { target: Q ? { value: 100 } : 'origin', above: stRgba(V, 0.13), below: stRgba(R, 0.14) },
         pointRadius: function(c) { return (c.raw && c.raw.i >= 0) ? rad : 0; },
         pointHoverRadius: function(c) { return (c.raw && c.raw.i >= 0) ? 6 : 0; },
-        pointBackgroundColor: function(c) { return (c.raw && c.raw.y < 0) ? R : V; },
+        pointBackgroundColor: function(c) { return (c.raw && c.raw.y < B) ? R : V; },
         pointBorderColor: T.surf, pointBorderWidth: 2, pointHoverBorderWidth: 2,
         pointHitRadius: 8, tension: 0 },
       { label: 'Massimo raggiunto', $stCol: ST_ORO, data: hw,
@@ -21954,27 +22036,41 @@ function stGrEq(d) {
         pointRadius: 0, pointHoverRadius: 0, fill: false }
     ] },
     options: stOpzioni({
-      animations: stLineaProgressiva(pts.length),
-      scales: { x: stAsseTempo(d, false), y: stAsseSoldi({ afterFit: function(s) { s.width = 60; } }) }
+      animations: stLineaProgressiva(pts.length, B),
+      scales: { x: stAsseTempo(d, false), y: asseY }
     }, function(pp, ch) {
       var p = pp.filter(function(x) { return x.datasetIndex === 0; })[0] || pp[0];
       var raw = p && p.raw;
       if (!raw) return null;
       ST.sync = { src: ch, v: raw.x }; stSyncDisegna(ch);
-      if (raw.i === -1) return { t: 'Inizio · ' + stData(raw.x), r: [{ col: V, val: stEur(0), nome: 'P&L cumulato' }] };
-      if (raw.i === -2) return { t: stData(raw.x) + ' · fine periodo', r: [{ col: raw.y >= 0 ? V : R, val: stEur(raw.y, true), nome: 'P&L cumulato', cls: pfPriv ? '' : stCls(raw.y) }] };
-      var dd = ST.d, i = raw.i, o = dd.ops[i];
+      var dd = ST.d, q = isFinite(dd.cap);
+      if (raw.i === -1) return { t: 'Inizio · ' + stData(raw.x), r: [{ col: V, val: q ? stQuotaTesto(100) : stEur(0), nome: q ? 'valore quota' : 'P&L cumulato' }] };
+      if (raw.i === -2) {
+        if (q) return { t: stData(raw.x) + ' · fine periodo', r: [{ col: raw.y >= 100 ? V : R, val: stQuotaTesto(raw.y), nome: 'valore quota' }, { val: stPct(dd.rendCap, true), nome: 'TWR', cls: stCls(dd.rendCap) }] };
+        return { t: stData(raw.x) + ' · fine periodo', r: [{ col: raw.y >= 0 ? V : R, val: stEur(raw.y, true), nome: 'P&L cumulato', cls: pfPriv ? '' : stCls(raw.y) }] };
+      }
+      var i = raw.i, o = dd.ops[i];
       if (!o) return null;
-      var r = [{ col: dd.curva[i] >= 0 ? V : R, val: stEur(dd.curva[i], true), nome: 'cumulato', cls: pfPriv ? '' : stCls(dd.curva[i]) }];
-      if (isFinite(dd.cap)) r.push({ val: stPct(dd.rCum[i], true), nome: dd.conMov ? 'TWR' : 'sul capitale', cls: stCls(dd.rCum[i]) });
-      r.push({ val: stEur(o.pnl, true), nome: 'questa operazione', cls: pfPriv ? '' : stCls(o.pnl) });
-      r.push({ col: ST_ORO, val: stEur(dd.hwm[i]), nome: 'massimo' });
-      if (dd.dd[i] < 0) r.push({ col: R, val: isFinite(dd.cap) ? stPct(dd.ddPct[i]) : stEur(dd.dd[i], true), nome: 'dal massimo', cls: 'st-neg' });
+      var r;
+      if (q) {
+        var vq = 100 * (1 + dd.rCum[i]);
+        r = [{ col: vq >= 100 ? V : R, val: stQuotaTesto(vq), nome: 'valore quota' },
+             { val: stPct(dd.rCum[i], true), nome: dd.conMov ? 'TWR' : 'sul capitale', cls: stCls(dd.rCum[i]) },
+             { val: stEur(o.pnl, true), nome: 'questa operazione', cls: pfPriv ? '' : stCls(o.pnl) },
+             { col: ST_ORO, val: stQuotaTesto(100 * (1 + dd.hwmPct[i])), nome: 'massimo' }];
+        if (dd.ddPct[i] < 0) r.push({ col: R, val: stPct(dd.ddPct[i]), nome: 'dal massimo', cls: 'st-neg' });
+      } else {
+        r = [{ col: dd.curva[i] >= 0 ? V : R, val: stEur(dd.curva[i], true), nome: 'cumulato', cls: pfPriv ? '' : stCls(dd.curva[i]) },
+             { val: stEur(o.pnl, true), nome: 'questa operazione', cls: pfPriv ? '' : stCls(o.pnl) },
+             { col: ST_ORO, val: stEur(dd.hwm[i]), nome: 'massimo' }];
+        if (dd.dd[i] < 0) r.push({ col: R, val: stEur(dd.dd[i], true), nome: 'dal massimo', cls: 'st-neg' });
+      }
       return { t: stData(o.tC) + ' · ' + o.ticker + ' · ' + ST_TIPI[o.tipo].nome, r: r };
     }),
     plugins: [ST_PLUG_CROCE],
-    $st: { coppia: 'eq' }
+    $st: { coppia: 'eq', quota: Q }
   };
+  return cfg;
 }
 function stDDPunti(d) {
   var pct = isFinite(d.cap);
@@ -22379,6 +22475,7 @@ function stCreaGrafico(nome) {
   if (extra.col) ch.$stCol = extra.col;
   if (extra.legN) ch.$stLegN = extra.legN;
   if (extra.coppia) ch.$stCoppia = extra.coppia;
+  if ('quota' in extra) ch.$stQuota = extra.quota;
   ST.charts[nome] = ch;
   stLegenda(nome);
   return ch;
@@ -22678,6 +22775,7 @@ function stRender(opz) {
   stFiltriValidi();
   ST.ops = stFiltra(ST.tutte);
   ST.d = stCalcolaOra();
+  ST.eqQ = isFinite(ST.d.cap);   // grafico della quota (con capitale) o in euro
   stPrivBtnSync();
   stRenderPills();
   stCalSync();
