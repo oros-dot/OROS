@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://*.tradingview.com https://www.tradingview-widget.com; frame-src https://oros-analytics.firebaseapp.com https://www.tradingview.com https://*.tradingview.com https://www.tradingview-widget.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://*.tradingview.com https://www.tradingview-widget.com; frame-src https://oros-analytics.firebaseapp.com https://www.tradingview.com https://*.tradingview.com https://www.tradingview-widget.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>OROS</title>
 <link rel="apple-touch-icon" sizes="180x180" href="oros-icon.png">
 <link rel="icon" type="image/png" sizes="180x180" href="oros-icon.png">
@@ -22,7 +22,9 @@ try {
 
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- Librerie esterne con impronta (integrity): il browser esegue solo il file
+     esatto verificato. Cambiando versione l'impronta va ricalcolata. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
 
 <script>
 // ── Helper di sicurezza / utilità globali ──
@@ -158,6 +160,8 @@ function goPage(p) {
   if (p === 'screener') {
     var t = document.documentElement.getAttribute('data-theme') || 'dark';
     buildScreener(t);
+  } else if (typeof screenerSmonta === 'function') {
+    screenerSmonta();
   }
   if (p === 'storia') {
     renderStoria();
@@ -189,6 +193,7 @@ function goHome() {
   if (!sessionValid()) return;
   if (typeof appChiudi === 'function') appChiudi();
   if (typeof statChiudi === 'function') statChiudi();
+  if (typeof screenerSmonta === 'function') screenerSmonta();
   ['pageHome','pageScreener','pageCSP','pageCC','pageBOT','pagePortafoglio','pageStatistiche','pageAppunti','pageStoria','pageCentro','pageMeteo','pageCostruz','pageRaccolta'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.style.display = 'none';
@@ -271,7 +276,7 @@ function setTheme(t) {
   orosThemeBtnSet(btn, t);
   var homeIcon = document.getElementById('homeThemeBtn');
   if (homeIcon) homeIcon.innerHTML = t === 'dark' ? OROS_ICO_SOLE : OROS_ICO_LUNA;
-  buildScreener(t);
+  if (window.__orosCurPage === 'screener') buildScreener(t);
   if (centroHistoryOpen) centroRenderHistory();
   // Sync date picker color-scheme with theme
   document.documentElement.style.colorScheme = t === 'dark' ? 'dark' : 'light';
@@ -421,8 +426,6 @@ function authInit() {
   // Si entra solo se la sessione locale e' valida E Firebase conferma lo
   // stesso utente. Senza Firebase (avvio offline) basta la sessione locale:
   // si lavora sui dati di questo dispositivo e il cloud resta fermo.
-  // Una sessione delle build precedenti ('Lucap') non corrisponde a nessun
-  // utente Firebase: si chiede l'accesso una volta.
   window.orosAuthPronto(function(user, offline) {
     document.documentElement.classList.remove('oros-attesa');
     var s = sessionGet();
@@ -5010,7 +5013,7 @@ function appHtmlVuoto(html) {
   var t = document.createElement('template');
   t.innerHTML = String(html == null ? '' : html);
   if (t.content.querySelector('img')) return false;   // una nota con sola immagine non e' vuota
-  return t.content.textContent.replace(/[\s ​]/g, '') === '';
+  return t.content.textContent.replace(/[\s\u00A0\u200B]/g, '') === '';
 }
 
 // ── Dati ─────────────────────────────────────────────────────────
@@ -6640,8 +6643,8 @@ appCarica();
     <div style="font-size:13px;line-height:1.75;color:var(--tv-text);margin-bottom:10px;">IV sta per <b {B}>volatilità implicita</b>: la volatilità che il mercato sta scontando dentro il prezzo dell’opzione. Non la scrivi tu, la ricava il programma andando al contrario. Prende il premio che hai inserito, il prezzo attuale, lo strike, i giorni a scadenza e il tasso, e cerca per tentativi successivi quale volatilità, messa dentro la formula di Black-Scholes, restituisce esattamente quel premio. Quel numero è la IV.</div>
 
     <div style="font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--tv-gold);margin:22px 0 8px;">Che cos’è la HV</div>
-    <div style="font-size:13px;line-height:1.75;color:var(--tv-text);margin-bottom:10px;">HV sta per <b {B}>volatilità storica</b>, detta anche realizzata: quanto il titolo si è mosso davvero negli ultimi 30 giorni. Si misura come deviazione standard dei rendimenti giornalieri, riportata su base annua. Questa la inserisci tu nel campo HV %.<br><br>
-    Dove leggerla: su TradingView apri il grafico giornaliero, aggiungi l’indicatore <i>Historical Volatility</i>, imposta lunghezza 30 e leggi il valore.<br><br>
+    <div style="font-size:13px;line-height:1.75;color:var(--tv-text);margin-bottom:10px;">HV sta per <b {B}>volatilità storica</b>, detta anche realizzata: quanto il titolo si è mosso davvero nelle ultime 20 sedute. Si misura come deviazione standard dei rendimenti giornalieri, riportata su base annua. Questa la inserisci tu nel campo HV %.<br><br>
+    Dove leggerla: su TradingView apri il grafico giornaliero, aggiungi l’indicatore <i>Historical Volatility</i>, imposta lunghezza 20 e leggi il valore.<br><br>
     <b {B}>Attenzione:</b> il campo chiamato <i>Volatility</i> dello screener di TradingView non è questo. Quello misura l’escursione media giornaliera fra massimo e minimo, ed è un numero circa dieci volte più piccolo. Usarlo al posto della HV farebbe uscire rapporti attorno a 15 invece che attorno a 1.</div>
 
     <div style="font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--tv-gold);margin:22px 0 8px;">Il rapporto IV / HV</div>
@@ -6745,7 +6748,7 @@ appCarica();
       <div style="font-size:11px;color:var(--tv-muted);margin-top:4px;line-height:1.5;margin-top:0;margin-bottom:14px;">
         Sotto <b style="color:var(--tv-text);">Premio Netto</b> di CSP e CC compare una barra divisa in due: la parte verde è il <b style="color:var(--tv-text);">valore equo</b>, cioè quanto varrebbe l'opzione se fosse prezzata sulla volatilità realizzata del titolo. La parte oro è l'<b style="color:var(--tv-text);">extra premio</b>: quanto il mercato ti sta pagando in più del rischio effettivo. È l'unica fonte di margine reale nella vendita di opzioni.<br><br>
         Per vederla devi compilare <b style="color:var(--tv-text);">Prezzo attuale</b> e <b style="color:var(--tv-text);">HV %</b> nella pagina. Se li lasci vuoti la barra torna a quella di prima e non cambia nulla.<br><br>
-        <b style="color:var(--tv-text);">Dove trovi la HV:</b> su TradingView apri il grafico giornaliero del titolo, aggiungi l'indicatore <i>Historical Volatility</i>, imposta lunghezza 30 e leggi il valore. Il campo chiamato <i>Volatility</i> dello screener TradingView misura tutt'altro (l'escursione media giornaliera) e non va usato qui. Inserisci il numero così come lo leggi: alla conversione sui giorni di borsa pensa il programma.
+        <b style="color:var(--tv-text);">Dove trovi la HV:</b> su TradingView apri il grafico giornaliero del titolo, aggiungi l'indicatore <i>Historical Volatility</i>, imposta lunghezza 20 e leggi il valore. Il campo chiamato <i>Volatility</i> dello screener TradingView misura tutt'altro (l'escursione media giornaliera) e non va usato qui. Inserisci il numero così come lo leggi: alla conversione sui giorni di borsa pensa il programma.
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
         <div>
@@ -6965,7 +6968,7 @@ function vrpBotPreview() {
 // Ogni parametro salvato dall'ingranaggio (di qualunque pagina) resta
 // memorizzato finche' non viene cambiato di nuovo. I valori vecchi
 // vengono sovrascritti, non affiancati.
-// Nota: e' memoria locale del dispositivo, non sincronizzata sul cloud.
+// Si sincronizzano anche sul cloud (documento 'impostazioni', fsCfgCloudSave).
 // ══════════════════════════════════════
 var OROS_CFG_KEY = 'oros_impostazioni_v1';
 
@@ -7109,7 +7112,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '86';
+var OROS_BUILD = '88';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -7118,8 +7121,6 @@ function orosTsLabel(iso) {
   return due(d.getDate()) + '/' + due(d.getMonth() + 1) + ' ' + due(d.getHours()) + ':' + due(d.getMinutes());
 }
 
-// Un errore di scrittura su Firestore finiva solo in console: da fuori il
-// difetto era indistinguibile da "il dato non e' cambiato". Qui diventa visibile.
 // ══ VETRINA ══
 // Un tocco sul bottone in alto a sinistra lascia solo sfondo e logo, con
 // ASSET MANAGEMENT sotto, largo quanto OROS. Un altro tocco, o Esc, torna
@@ -7196,6 +7197,8 @@ function orosSyncChiudi() {
 }
 
 // ── Registro degli esiti di sincronizzazione, documento per documento ──
+// Un errore di scrittura su Firestore finiva solo in console: da fuori il
+// difetto era indistinguibile da "il dato non e' cambiato". Qui diventa visibile.
 window.__orosDocSync = window.__orosDocSync || {};
 
 var OROS_DOC_ETICHETTE = {
@@ -7424,6 +7427,8 @@ function botVenditaTgl(tabId) {
 // Nei dati salvati la data di vendita entra solo quando ha guidato il
 // calcolo: una voce senza questo campo e' sempre un calcolo a scadenza.
 function botDatiSalvati(tab, dati) {
+  // La scadenza serve a ricaricare la simulazione con gli stessi numeri
+  if (tab.data.scadenza) dati.scadenza = tab.data.scadenza;
   if (botVenditaStato(tab) === 'ok') dati.vendita = tab.data.vendita;
   return dati;
 }
@@ -7759,9 +7764,6 @@ function orosAnnualizza(rendPeriodo) {
   return Math.pow(1 + rendPeriodo, 365 / gg) - 1;
 }
 
-// Distanza percentuale fra prezzo di mercato e strike.
-// Positiva quando lo strike e' fuori dai soldi: sotto il prezzo per una Put,
-// sopra il prezzo per una Call. E' il margine di sicurezza dell'operazione.
 // ── Flag dividendo ─────────────────────────────────────────────
 // Un dividendo impostato cambia valore equo, IV e rapporto IV/HV. A scatola
 // chiusa deve restare leggibile: la pillola mostra l'importo e diventa oro.
@@ -7803,6 +7805,9 @@ function orosDivSync(container, v) {
   chip.classList.toggle('on', orosDivAttivo(v));
 }
 
+// Distanza percentuale fra prezzo di mercato e strike.
+// Positiva quando lo strike e' fuori dai soldi: sotto il prezzo per una Put,
+// sopra il prezzo per una Call. E' il margine di sicurezza dell'operazione.
 function orosDistStrike(tipo, spot, strike) {
   if (!(spot > 0) || !(strike > 0)) return null;
   return (tipo === 'put') ? (spot - strike) / spot : (strike - spot) / spot;
@@ -7872,7 +7877,7 @@ function orosDiag(tipo, spot, strike, premio, hv, vrp) {
 
   // HV fuori dall'intervallo fisico di un'azione quotata.
   if (ok(hv) && (hv < DIAG_HV_MIN || hv > DIAG_HV_MAX)) {
-    w.hv = 'HV del ' + fmtDec(hv, 2) + '%: fuori dall\'intervallo tipico di un\'azione, che sta grosso modo fra il 10% e l\'80% annuo. Su TradingView usa l\'indicatore Historical Volatility con lunghezza 30 sul grafico giornaliero; il campo Volatility dello screener misura un\'altra cosa.';
+    w.hv = 'HV del ' + fmtDec(hv, 2) + '%: fuori dall\'intervallo tipico di un\'azione, che sta grosso modo fra il 10% e l\'80% annuo. Su TradingView usa l\'indicatore Historical Volatility con lunghezza 20 sul grafico giornaliero; il campo Volatility dello screener misura un\'altra cosa.';
   }
 
   // Il controllo che conta: la HV inserita smentita dal prezzo dell'opzione.
@@ -9049,7 +9054,7 @@ function renderPanels() {
                   <input type="text" inputmode="decimal" placeholder="opz." value="${escapeAttr(d.spot)}" data-field="spot">
                 </div>
                 <div class="field">
-                  <label>HV %<span data-warn="hv"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Volatilità storica annualizzata a 30 giorni. Su TradingView: indicatore Historical Volatility, lunghezza 30, grafico giornaliero. Non usare il campo Volatility dello screener: misura un'altra cosa.</span></span></label>
+                  <label>HV %<span data-warn="hv"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Volatilità storica annualizzata sulle ultime 20 sedute. Su TradingView: indicatore Historical Volatility, lunghezza 20, grafico giornaliero. Non usare il campo Volatility dello screener: misura un'altra cosa.</span></span></label>
                   <input type="text" inputmode="decimal" placeholder="opz." value="${escapeAttr(d.hv)}" data-field="hv">
                 </div>
               </div>
@@ -9453,7 +9458,8 @@ orosTabsDrag('compareSection', function () { return tabs; }, function () {
 
 
 <script>
-// ── Build/rebuild screener widget (called on load and theme change)
+// ── Widget Screener: si costruisce a ogni apertura della pagina (goPage) e
+//    al cambio tema mentre la pagina e' aperta; uscendo si smonta.
 function buildScreener(theme) {
   var mount = document.getElementById('screenerMount');
   if (!mount) return;
@@ -9462,22 +9468,22 @@ function buildScreener(theme) {
   // Il widget chiede al parent di navigare via postMessage: i messaggi si
   // intercettano una volta sola e si aprono in una scheda nuova.
   // Nota: location.assign e location.replace sono proprieta' non
-  // sovrascrivibili ("unforgeable" per specifica HTML). Un override, come
-  // quello presente fino alla build 30, viene ignorato in silenzio: la
-  // protezione reale sta nel listener 'message' e nella rete di sicurezza.
+  // sovrascrivibili ("unforgeable" per specifica HTML): la protezione sta
+  // tutta nel listener 'message'.
   if (!window._tvNavIntercepted) {
     window._tvNavIntercepted = true;
 
-    // Host TradingView legittimi: dominio esatto o sottodominio reale.
-    // Il vecchio controllo indexOf('tradingview.com') accettava anche
-    // https://sito-ostile.example/?x=tradingview.com
-    function _isTvUrl(u) {
+    // Host TradingView legittimi: dominio esatto o sottodominio reale, e solo
+    // https. Il controllo guardava il solo nome dell'host: un indirizzo
+    // javascript://www.tradingview.com/... lo superava.
+    var _isTvUrl = function(u) {
       try {
-        var h = new URL(u, window.location.href).hostname;
+        var x = new URL(u, window.location.href), h = x.hostname;
+        if (x.protocol !== 'https:') return false;
         return h === 'tradingview.com' || h.slice(-16) === '.tradingview.com' ||
                h === 'tradingview-widget.com' || h.slice(-23) === '.tradingview-widget.com';
       } catch (ex) { return false; }
-    }
+    };
 
     // Catch postMessage from TV iframe (symbol click event)
     window.addEventListener('message', function(e) {
@@ -9498,20 +9504,6 @@ function buildScreener(theme) {
       } catch(ex) {}
     });
 
-    // Rete di sicurezza: se la pagina inizia a navigare verso TradingView
-    // la si riporta indietro e si apre in una scheda nuova.
-    // Era a 30 ms (33 risvegli al secondo per tutta la vita della pagina,
-    // anche in background): a 250 ms con stop a scheda nascosta il
-    // comportamento è identico e il consumo di batteria trascurabile.
-    var _origHref = window.location.href;
-    setInterval(function() {
-      if (document.hidden) return;
-      var dest = window.location.href;
-      if (dest !== _origHref && _isTvUrl(dest)) {
-        try { history.replaceState(null, '', _origHref); } catch(e) {}
-        window.open(dest, '_blank', 'noopener');
-      }
-    }, 250);
   }
   // Remove old widget completely
   mount.innerHTML = '';
@@ -9544,6 +9536,13 @@ function buildScreener(theme) {
   mount.appendChild(container);
 }
 
+// Fuori dalla pagina Screener il widget si smonta: nascosto restava caricato
+// e in esecuzione. All'apertura goPage lo ricostruisce comunque da zero.
+function screenerSmonta() {
+  var m = document.getElementById('screenerMount');
+  if (m && m.firstChild) m.innerHTML = '';
+}
+
 // ── Fix ticker search: open TradingView directly
 function openSymbolChart() {
   var sym = (document.getElementById('scInput').value || '').trim().toUpperCase();
@@ -9555,9 +9554,6 @@ document.addEventListener('DOMContentLoaded', function() {
   if (inp) inp.addEventListener('keydown', function(e) {
     if (e.key === 'Enter') openSymbolChart();
   });
-  // Build screener with correct theme  
-  var t = document.documentElement.getAttribute('data-theme') || 'dark';
-  buildScreener(t);
 });
 </script>
 
@@ -9753,7 +9749,7 @@ function ccRenderPanel() {
                   <input type="text" inputmode="decimal" placeholder="opz." value="${escapeAttr(d.spot)}" data-field="spot">
                 </div>
                 <div class="field">
-                  <label>HV %<span data-warn="hv"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Volatilità storica annualizzata a 30 giorni. Su TradingView: indicatore Historical Volatility, lunghezza 30, grafico giornaliero. Non usare il campo Volatility dello screener: misura un'altra cosa.</span></span></label>
+                  <label>HV %<span data-warn="hv"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Volatilità storica annualizzata sulle ultime 20 sedute. Su TradingView: indicatore Historical Volatility, lunghezza 20, grafico giornaliero. Non usare il campo Volatility dello screener: misura un'altra cosa.</span></span></label>
                   <input type="text" inputmode="decimal" placeholder="opz." value="${escapeAttr(d.hv)}" data-field="hv">
                 </div>
               </div>
@@ -13539,9 +13535,16 @@ function storiaOpenModal(id) {
     loadBtn.onclick = function() {
       document.getElementById('storiaModal').style.display = 'none';
       goPage('bot');
+      // Come per CSP e CC: la scheda attiva si riusa solo se e' vuota,
+      // altrimenti la simulazione si apre accanto. Prima sovrascriveva
+      // ticker, prezzo e quantita' tenendo la scadenza della scheda aperta.
+      var dati = { ticker: d.ticker || '', price: d.price || '', qty: d.qty || '', scadenza: d.scadenza || '' };
+      if (d.vendita) { dati.vendita = d.vendita; dati.vendOn = true; }
       var tab = botTabs.find(function(t){ return t.id === botActiveTab; });
-      if (tab) { tab.data.ticker = d.ticker || ''; tab.data.price = d.price || ''; tab.data.qty = d.qty || ''; }
-      botRenderAll();
+      var vuota = !!tab && ['ticker', 'price', 'qty', 'scadenza'].every(function(k){ return String(tab.data[k] || '').trim() === ''; });
+      if (vuota) { Object.assign(tab.data, dati); botRenderAll(); }
+      else if (botTabs.length >= OROS_MAX_SCHEDE) orosAlert('Massimo ' + OROS_MAX_SCHEDE + ' titoli contemporaneamente: chiudi una scheda prima di ricaricare.');
+      else createBotTab(dati);
     };
     storiaModalResetBottoni();
     document.getElementById('storiaModal').style.display = 'block';
@@ -13556,10 +13559,10 @@ function storiaOpenModal(id) {
   document.getElementById('storiaModalTitle').textContent = typeLabel + ' — ' + ticker;
   document.getElementById('storiaModalMeta').textContent = 'Salvata il ' + fmtDate(entry.savedAt);
 
-  var d = entry.data;
-  var r = entry.results;
+  d = entry.data || {};
+  r = entry.results;
 
-  var inputRows = '';
+  inputRows = '';
   if (isCsp) {
     inputRows = [
       ['Strike',        d.strike    ? '€' + d.strike : '—'],
@@ -13576,7 +13579,7 @@ function storiaOpenModal(id) {
     ].map(function(row){ return '<tr><td style="padding:8px 12px;color:var(--tv-muted);font-size:12px;">' + escapeHtml(row[0]) + '</td><td style="padding:8px 12px;color:var(--tv-text);font-family:\'Inter\',sans-serif;font-size:12px;font-weight:400;">' + escapeHtml(row[1]) + '</td></tr>'; }).join('');
   }
 
-  var resultRows = '';
+  resultRows = '';
   if (r) {
     var rows = [
       ['Premio Lordo',      fmt(r.premioLordo)],
@@ -14439,11 +14442,11 @@ document.getElementById('centroGearOverlay').addEventListener('click', function(
 // Pulsante "Salva in storico" di Sup-Res MM, dallo stesso helper delle altre pagine
 (function () {
   var r = document.getElementById('centroAzRiga');
-  if (r) r.innerHTML = orosAzBtn('storia', 'salvacentroCorrente()', 'centroBtnSalva');
+  if (r) r.innerHTML = orosAzBtn('storia', 'salvaCentroCorrente()', 'centroBtnSalva');
 })();
 
 // ── Salva in storico
-function salvacentroCorrente() {
+function salvaCentroCorrente() {
   var futCall   = centroParseNum(document.getElementById('fut_callSettle').value);
   var futPut    = centroParseNum(document.getElementById('fut_putSettle').value);
   var futStrike = centroParseNum(document.getElementById('fut_strike').value);
@@ -14531,7 +14534,7 @@ function renderStoria() {
       var strikeLbl = escapeHtml(d.futStrike || d.spxStrikeES || '—');
       var supVal  = r.futSupporto   != null ? centroFmt(r.futSupporto)   : (r.mmSupporto   != null ? centroFmt(r.mmSupporto)   : '—');
       var resVal  = r.futResistenza != null ? centroFmt(r.futResistenza) : (r.mmResistenza != null ? centroFmt(r.mmResistenza) : '—');
-      html += '<div onclick="centrioStoriaOpenModal(\'' + entry.id + '\')" style="cursor:pointer;background:var(--tv-surf);border:1px solid ' + accentBord + ';border-radius:10px;padding:18px;transition:transform 0.15s,box-shadow 0.15s;" ' +
+      html += '<div onclick="centroStoriaOpenModal(\'' + entry.id + '\')" style="cursor:pointer;background:var(--tv-surf);border:1px solid ' + accentBord + ';border-radius:10px;padding:18px;transition:transform 0.15s,box-shadow 0.15s;" ' +
         'onmouseover="this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'0 8px 24px rgba(0,0,0,0.25)\'" ' +
         'onmouseout="this.style.transform=\'none\';this.style.boxShadow=\'none\'">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
@@ -14576,8 +14579,8 @@ function renderStoria() {
         '</div>' +
       '</div>';
     } else if (isBot) {
-      var d = entry.data || {};
-      var r = entry.results || {};
+      d = entry.data || {};
+      r = entry.results || {};
       var botTick = escapeHtml((d.ticker || 'BOT').toUpperCase());
       var botUtile = r.utile != null ? botFmtEur(r.utile) : '—';
       var botRoe   = r.roe   != null ? botFmtPct(r.roe)   : '—';
@@ -14631,7 +14634,7 @@ function renderStoria() {
 }
 
 // ── Centro entry modal (detail view)
-function centrioStoriaOpenModal(id) {
+function centroStoriaOpenModal(id) {
   var list = storiaLoad();
   var entry = list.find(function(e){ return e.id === id; });
   if (!entry) return;
@@ -15972,9 +15975,9 @@ function meteoTipLato(t) {
   <button type="button" onclick="orosUndoEsegui()">Annulla</button>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js" integrity="sha512-LUcstC+eM+l4CWWgex8Z6i0VULd1galkbBBpaklQQTPdKWbU17b9PC0yHYMTKVRKFb1SY0r1MtI3fvWNnSp24Q==" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js" integrity="sha512-otlbTuYYcEMuUur8uSbhJ0CALSt7SntOT3ZD1N6E3+t5xnAQrDo8MXFkX/5akkmA4MPxztyk1DAD4/9pgwgqSg==" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js" integrity="sha512-bV6dPJ3rvK7NBhiAI2DxY0phj2hTbSr7iNvrL7u0HA8MJN9BXJbPT9R44JmxOMu5r37Xsp3TTcNGqsX/rCTcbQ==" crossorigin="anonymous"></script>
 <script>
 (function() {
   // Stubs — active only if Firebase CDN loaded
@@ -16022,29 +16025,6 @@ function meteoTipLato(t) {
   window.orosAuthPronto = function(cb) {
     var stop = _auth.onAuthStateChanged(function(u) { stop(); cb(u || null, false); });
   };
-
-  // ── Spostamento una tantum dal vecchio percorso users/lucap ──
-  // Prima dell'accesso Firebase tutti i dati stavano sotto 'lucap'. Ogni
-  // documento si copia nella cartella dell'utente autenticato solo se li'
-  // manca: un secondo dispositivo non sovrascrive nulla. La copia vecchia
-  // resta intatta. Finito senza errori, il dispositivo non lo rifa' piu'.
-  var OROS_UID_VECCHIO = 'lucap';
-  var OROS_DOC_MIGRA = ['storia', 'portafoglio', 'meteo', 'meteo_inputs', 'costruz', 'impostazioni', 'appunti'];
-  function _migra(uid) {
-    var flag = 'oros_migrazione_v1';
-    if (localStorage.getItem(flag) === uid) return Promise.resolve();
-    var dst = _db.collection('users').doc(uid).collection('data');
-    var src = _db.collection('users').doc(OROS_UID_VECCHIO).collection('data');
-    var ok = true;
-    return Promise.all(OROS_DOC_MIGRA.map(function(n) {
-      return dst.doc(n).get().then(function(d) {
-        if (d.exists) return;
-        return src.doc(n).get().then(function(v) {
-          if (v.exists) return dst.doc(n).set(v.data());
-        });
-      }).catch(function(e) { ok = false; console.warn('Spostamento dati non riuscito (' + n + '):', e); });
-    })).then(function() { if (ok) orosLsSet(flag, uid); });
-  }
 
   // ── Helper: chiave localStorage del timestamp di sync ──
   function _tsKey(docName) { return 'oros_' + docName + '_updatedAt'; }
@@ -16296,15 +16276,23 @@ function meteoTipLato(t) {
     window._orosUserId = uid;
     _syncAvviato = uid;
 
-    // Prima lo spostamento dal vecchio percorso, poi l'allineamento abituale.
-    _migra(uid).then(function() {
     var docs = [
       // sanId: true solo dove le voci hanno un id che finisce nel markup.
       // meteo_inputs contiene un singolo oggetto di impostazioni, senza id.
       { name: 'storia',      ls: 'oros_storia_v1',      sanId: true,  save: window.fsCloudSave,   render: function(){ if (typeof renderStoria === 'function') renderStoria(); } },
       { name: 'portafoglio', ls: 'oros_portafoglio_v1', sanId: true,  save: window.fsPfCloudSave, render: function(){ if (typeof portafoglioRender === 'function') portafoglioRender(); if (typeof statRefresh === 'function') statRefresh(); } },
       { name: 'meteo',        ls: 'oros_meteo_v1',        sanId: true,  save: window.fsMeteoCloudSave,  render: function(){ if (typeof meteoRender === 'function') meteoRender(); } },
-      { name: 'meteo_inputs', ls: 'oros_meteo_inputs_v1', sanId: false, save: window.fsMeteoInCloudSave, render: function(){ if (typeof meteoInputsFromCloud === 'function') meteoInputsFromCloud(); } },
+      // In locale meteoInputsSaveNow scrive l'oggetto nudo, sul cloud viaggia
+      // come [oggetto]. Letto come lista l'oggetto diventava [] e, con il
+      // locale piu' recente, il primo allineamento svuotava il documento cloud.
+      { name: 'meteo_inputs', ls: 'oros_meteo_inputs_v1', sanId: false, save: window.fsMeteoInCloudSave,
+        leggiLocale: function(){
+          var o = null;
+          try { o = JSON.parse(localStorage.getItem('oros_meteo_inputs_v1') || 'null'); } catch (e) { o = null; }
+          if (Array.isArray(o)) return o;
+          return (o && typeof o === 'object') ? [o] : [];
+        },
+        render: function(){ if (typeof meteoInputsFromCloud === 'function') meteoInputsFromCloud(); } },
       // costruz: il locale e' un oggetto { pf, cur }, non una lista nuda.
       // leggiLocale/scriviLocale traducono nei due sensi lasciando `cur` al
       // dispositivo.
@@ -16398,7 +16386,6 @@ function meteoTipLato(t) {
 
     // ── Appunti: la prima istantanea fa anche da allineamento iniziale ──
     _attachAppListener();
-    });
   };
 })();
 </script>
@@ -17529,9 +17516,9 @@ function pfCloseConfirm() {
   var id = document.getElementById('pfCloseId').value;
   if (!orosDateValide(['pfCloseDate'])) { orosAlert('Data non valida: scrivila come gg/mm/aaaa.'); return; }
   var dateVal = orosDataIso(document.getElementById('pfCloseDate'));
-  var profitRaw = document.getElementById('pfCloseProfit').value.trim().replace(',', '.');
   var noteVal = document.getElementById('pfCloseNote').value.trim();
-  var profit = parseFloat(profitRaw);
+  // Stesso parser delle operazioni manuali: '1.234,56' vale 1234,56, non 1,234.
+  var profit = pfManParseNum(document.getElementById('pfCloseProfit').value);
   if (isNaN(profit)) { orosAlert('Inserisci un valore numerico per il profitto/perdita.'); return; }
   var list = pfLoad();
   var entry = list.find(function(e){ return e.id === id; });
@@ -17674,7 +17661,7 @@ function pfRenderChart(closedList) {
   }
   wrap.style.display = 'block';
   canvas.style.display = '';
-  var existingMsg = document.getElementById('pfChartEmptyMsg');
+  existingMsg = document.getElementById('pfChartEmptyMsg');
   if (existingMsg) existingMsg.remove();
 
   var labels = [];
@@ -18628,6 +18615,22 @@ function orosBackupRipristina(sezioni, presenti) {
     if (Array.isArray(puliti.meteo)       && typeof fsMeteoCloudSave === 'function') fsMeteoCloudSave(puliti.meteo);
     if (puliti.costruz && Array.isArray(puliti.costruz.pf) && typeof fsPbCloudSave === 'function') fsPbCloudSave(puliti.costruz.pf);
   } catch (e) {}
+  // Impostazioni e dati macro non sono liste: senza un invio esplicito il
+  // ripristino restava su questo dispositivo, e il primo aggiornamento
+  // arrivato da un altro lo cancellava.
+  try {
+    if (puliti.impostazioni && typeof puliti.impostazioni === 'object' && typeof orosCfgFromCloud === 'function') {
+      orosCfgFromCloud();   // rilegge, rivalida e ridisegna cio' che ne dipende
+      orosCfgSave();        // valori validati: in locale e sul cloud
+    }
+  } catch (e) {}
+  try {
+    var mi = puliti.meteo_inputs;
+    if (mi && typeof mi === 'object') {
+      if (typeof meteoInputsFromCloud === 'function') meteoInputsFromCloud();
+      if (typeof fsMeteoInCloudSave === 'function') fsMeteoInCloudSave(Array.isArray(mi) ? mi : [mi]);
+    }
+  } catch (e) {}
   orosAlert('Ripristino completato.');
 }
 
@@ -19535,7 +19538,6 @@ function stCalToggle(e) {
   stRenderPills();
   stCalSync();
 }
-function stCalAccendi() { ST.calAperto = true; stRenderPills(); stCalSync(); }
 function stCalChiudi() {
   if (!ST.calAperto) return;
   ST.calAperto = false;
@@ -20736,7 +20738,6 @@ function stCreaAnello(nome) {
     return null;
   }
   box.insertAdjacentHTML('afterbegin', stAnelloHtml(nome, cfg));
-  var n = cfg.valori.length;
   var A = {
     config: { type: 'doughnut' }, data: { labels: cfg.labels }, ctx: {}, $stNome: nome,
     $stCol: cfg.cols, $stLegN: cfg.legN, cfg: cfg, box: box, att: -1,
@@ -21748,7 +21749,7 @@ function stRpEquity(d, W, H) {
   var sc = Q ? stRpTetto(mn - B0, mx - B0) : stRpTetto(mn, mx);
   if (Q) sc = { lo: sc.lo + B0, hi: sc.hi + B0, passo: sc.passo };
   var y1 = function(v) { return T + H1 - H1 * (v - sc.lo) / (sc.hi - sc.lo); };
-  var out = '', v, k;
+  var out = '', v;
   for (v = sc.lo; v <= sc.hi + sc.passo / 2; v += sc.passo) {
     var base = Math.abs(v - B0) < 1e-9;
     out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y1(v).toFixed(2) + '" y2="' + y1(v).toFixed(2) + '" stroke="' + (base ? '#9aa5b5' : STR.grid) + '" stroke-width="' + (base ? 0.35 : 0.25) + '"/>' +
@@ -22456,7 +22457,6 @@ function stGrIsto(d) {
   var bins = d.isto, T = stTema();
   if (!bins.length) return null;
   var passo = bins[0].passo;
-  var valori = bins.map(function(b) { return b.n; });
   var V = stVerde(), R = stRosso();
   function ds(label, col, test) {
     return { label: label, $stCol: col,
@@ -23040,6 +23040,10 @@ var PB = { done:{}, p:{}, cap:'', nome:'', slots:[], fill:{}, pf:[], cur:null, d
 var PB_TOT = 7;
 
 function pbN(v){ var x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : 0; }
+/* Quote, prezzo medio e prezzo della Gestione si scrivono a mano in formato
+   italiano: con pbN '1.500' valeva 1,5 e '1.234,56' valeva 1,234. pbN resta
+   per i valori interni, che non hanno separatori delle migliaia. */
+function pbNi(v){ var x = parseNum(v); return isFinite(x) ? x : 0; }
 function pbF(v, d){ if (!isFinite(v)) return '—'; return v.toLocaleString('it-IT', { minimumFractionDigits: d==null?1:d, maximumFractionDigits: d==null?1:d }); }
 function pbSgn(v, d){ return (v >= 0 ? '+' : '') + pbF(v, d); }
 function pbEur(v){ if (!isFinite(v)) return '—'; return '€ ' + Math.round(v).toLocaleString('it-IT'); }
@@ -24576,8 +24580,10 @@ function pbPdf(){
    mentre lo si guarda. "Salva PDF" consegna un file gia' pronto, cosi' il
    tocco resta un gesto dell'utente e iOS apre il foglio di condivisione. */
 var PB_PDF_LIB = [
-  ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', function(){ return typeof window.html2canvas === 'function'; }],
-  ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js', function(){ return !!(window.jspdf && window.jspdf.jsPDF); }]
+  ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', function(){ return typeof window.html2canvas === 'function'; },
+   'sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA=='],
+  ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js', function(){ return !!(window.jspdf && window.jspdf.jsPDF); },
+   'sha512-plOdviVmws4Y3JAvbnpfKb2hVxKM1lCwsi3vmElYRj+tiDLffZ4FVUj5a8vyKJ9pIgl8JCAHEJ4D1iUKBecswg==']
 ];
 var _pbRep = { gen:0, file:null, nome:'' };
 
@@ -24586,6 +24592,8 @@ function pbRepLib(){
     if (l[1]()) return Promise.resolve();
     return new Promise(function(ok, ko){
       var sc = document.createElement('script');
+      sc.integrity = l[2];          // impronta del file esatto, come in <head>
+      sc.crossOrigin = 'anonymous';
       sc.src = l[0];
       sc.onload = ok;
       sc.onerror = function(){ sc.remove(); ko(new Error('libreria non scaricata')); };
@@ -24799,12 +24807,12 @@ function pbRGest(){
   var minTrade = Math.max(500, cap * 0.01);
 
   var val = {}, tot = 0;
-  pf.slots.forEach(function(s){ var oo = pf.pos[s.id] || {}; var v = pbN(oo.qty) * pbN(oo.px); val[s.id] = v; tot += v; });
+  pf.slots.forEach(function(s){ var oo = pf.pos[s.id] || {}; var v = pbNi(oo.qty) * pbNi(oo.px); val[s.id] = v; tot += v; });
   var attivo = tot > 0;
   var TE = pbTargetOggi(pf);
   var tt = pf.slots.reduce(function(a, s){ return a + (TE[s.id] || 0); }, 0);
   if (tt > 0) pf.slots.forEach(function(s){ TE[s.id] = TE[s.id] / tt * 100; });
-  var costo = pf.slots.reduce(function(a, s){ var oo = pf.pos[s.id] || {}; return a + pbN(oo.qty) * pbN(oo.pmc); }, 0);
+  var costo = pf.slots.reduce(function(a, s){ var oo = pf.pos[s.id] || {}; return a + pbNi(oo.qty) * pbNi(oo.pmc); }, 0);
   var pl = tot - costo;
   var cambio = M.ok && pf.q && pf.q !== M.q;
   var mx = Math.max.apply(null, pf.slots.map(function(z){ return Math.max(TE[z.id] || 0, tot > 0 ? val[z.id] / tot * 100 : 0); }).concat([8]));
@@ -24814,7 +24822,7 @@ function pbRGest(){
     var pk = tot > 0 ? v / tot * 100 : 0, tg = TE[s.id] || 0;
     var dr = tg > 0 ? (pk - tg) / tg * 100 : 0;
     var delta = (tg - pk) / 100 * (tot || cap);
-    var upl = pbN(oo.pmc) > 0 ? (pbN(oo.px) - pbN(oo.pmc)) / pbN(oo.pmc) * 100 : null;
+    var upl = pbNi(oo.pmc) > 0 ? (pbNi(oo.px) - pbNi(oo.pmc)) / pbNi(oo.pmc) * 100 : null;
     var az, cls, imp = 0;
     if (!attivo) { az = 'Comprare'; cls = 'buy'; imp = tg / 100 * cap; }
     else if (Math.abs(delta) < minTrade || Math.abs(dr) <= banda) { az = 'Tenere'; cls = 'hold'; }
@@ -24829,7 +24837,7 @@ function pbRGest(){
    // selettore portafogli, orizzontale
    '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;">' +
    PB.pf.map(function(x){
-     var t = 0; x.slots.forEach(function(s){ var oo = x.pos[s.id] || {}; t += pbN(oo.qty) * pbN(oo.px); });
+     var t = 0; x.slots.forEach(function(s){ var oo = x.pos[s.id] || {}; t += pbNi(oo.qty) * pbNi(oo.px); });
      var on = x.id === PB.cur;
      return '<button onclick="pbSelPf(\'' + x.id + '\')" style="flex-shrink:0;padding:9px 15px;border-radius:9px;cursor:pointer;font-family:\'Inter\',sans-serif;text-align:left;' +
        'border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'var(--accent-dim)' : 'var(--bg)') + ';">' +
