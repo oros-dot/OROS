@@ -3460,6 +3460,7 @@ input[type="date"]::-webkit-date-and-time-value {
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
 }
 .st-pill.on { border-color: rgba(61,155,255,0.5); background: rgba(61,155,255,0.08); color: #3d9bff; }
+.st-pill.st-fissa { cursor: default; pointer-events: none; }
 .st-pill.st-off { opacity: .45; }
 .st-pill.st-off .st-pl-n { text-decoration: line-through; }
 .st-pill i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
@@ -3876,8 +3877,8 @@ input[type="date"]::-webkit-date-and-time-value {
   color: var(--tv-muted); opacity: .7; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: color .15s, opacity .15s;
 }
 .st-dp-b.on { color: #3d9bff; opacity: 1; }
-.st-dp-b:focus, .st-mov-piu:focus, .st-mov-s:focus, .st-mov-ok:focus, .st-mov-x:focus, .st-dp button:focus { outline: none; }
-.st-dp-b:focus-visible, .st-mov-piu:focus-visible, .st-mov-s:focus-visible, .st-mov-ok:focus-visible, .st-mov-x:focus-visible, .st-dp button:focus-visible { box-shadow: 0 0 0 2px rgba(61,155,255,.45); }
+.st-dp-b:focus, .st-mov-s:focus, .st-mov-ok:focus, .st-mov-x:focus, .st-dp button:focus { outline: none; }
+.st-dp-b:focus-visible, .st-mov-s:focus-visible, .st-mov-ok:focus-visible, .st-mov-x:focus-visible, .st-dp button:focus-visible { box-shadow: 0 0 0 2px rgba(61,155,255,.45); }
 /* Su iPhone e iPad i campi vanno a 16px (niente zoom): il riquadro delle date si allarga */
 @media screen and (-webkit-min-device-pixel-ratio: 0) and (max-width: 1024px) { .st-cal-box { width: 324px; } }
 @media (hover: hover) { .st-dp-b:hover { opacity: 1; color: var(--tv-text); } .st-dp-b.on:hover { color: #3d9bff; } }
@@ -3914,33 +3915,21 @@ input[type="date"]::-webkit-date-and-time-value {
   .st-dp-fr:hover { color: var(--tv-text); }
 }
 
-/* Movimenti di capitale: il + nel campo del capitale e lo scontrino */
-.st-mov-piu {
-  position: absolute; right: 6px; top: 50%; width: 20px; height: 20px; margin-top: -10px; padding: 0; border-radius: 50%;
-  border: 1px solid rgba(120,123,134,.28); background: transparent; color: var(--tv-muted); cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent;
-  transition: transform .3s cubic-bezier(.16,1,.3,1), color .15s, border-color .15s;
-}
-.st-mov-piu.on { transform: rotate(45deg); color: #3d9bff; border-color: rgba(61,155,255,.5); }
-@media (hover: hover) { .st-mov-piu:hover { color: var(--tv-text); border-color: rgba(120,123,134,.55); } .st-mov-piu.on:hover { color: #3d9bff; } }
+/* Capitale e rendimenti: celle sempre visibili nella pagina */
+#stBody [data-st-card="capitale"] { align-self: start; }
+.st-cap-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* quattro colonne solo dove c'e' spazio (Mac); iPad e iPhone due */
+@media (max-width: 1200px) { .st-cap-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.st-cap-c { display: block; min-width: 0; border: 1px solid rgba(120,123,134,.16); border-radius: 8px; padding: 8px 12px; font-family: 'Inter', sans-serif; }
+.st-cap-c > span { display: block; font-size: 10px; letter-spacing: .3px; color: var(--tv-muted); white-space: nowrap; }
+.st-cap-c > b, .st-cap-c > input { display: block; margin-top: 3px; font-size: 15px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.st-cap-c > input { width: 100%; box-sizing: border-box; padding: 0; background: transparent; border: 0; outline: none; color: var(--tv-text); font-family: 'Inter', sans-serif; }
+@media screen and (-webkit-min-device-pixel-ratio: 0) and (max-width: 1024px) { .st-cap-c > b { font-size: 16px; } }
+.st-cap-in { cursor: text; transition: border-color .2s; }
+.st-cap-in:focus-within { border-color: rgba(61,155,255,.45); }
 #stRendCap[readonly] { cursor: default; }
-.st-mov {
-  position: absolute; z-index: 19; width: 236px; max-width: 100%; box-sizing: border-box; padding: 8px 6px 14px; display: none;
-  font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums;
-  background: rgba(19,23,34,.88); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-  border: 1px solid rgba(120,123,134,.32); border-top: 0; border-radius: 0 0 2px 2px;
-  /* bordo strappato in basso, come uno scontrino */
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 5px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / 10px 5px repeat-x;
-  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 5px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / 10px 5px repeat-x;
-  transform-origin: top center;
-  animation: stScontrino .46s cubic-bezier(.16,1,.3,1);
-}
-[data-theme="light"] .st-mov { background: rgba(255,255,255,.92); }
-@keyframes stScontrino {
-  from { opacity: 0; transform: translateY(8px); clip-path: inset(0 0 100% 0); }
-  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
-}
-.st-mov-t { font-size: 9px; letter-spacing: .3px; color: var(--tv-muted); padding: 0 2px 6px; }
+/* Movimenti di capitale: lo scontrino nel suo riquadro */
+.st-mov { font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
 .st-mov-g { display: grid; grid-template-columns: 1fr 30px; gap: 6px; margin-top: 6px; }
 .st-mov-s {
   flex-shrink: 0; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px; background: rgba(120,123,134,.14); cursor: pointer;
@@ -3951,7 +3940,7 @@ input[type="date"]::-webkit-date-and-time-value {
   display: inline-flex; align-items: center; justify-content: center; transition: background .15s;
 }
 @media (hover: hover) { .st-mov-ok:hover { background: rgba(61,155,255,.18); } }
-.st-mov-l { margin-top: 8px; border-top: 1px dashed rgba(120,123,134,.38); padding-top: 4px; font-size: 11.5px; }
+.st-mov-l { max-height: 240px; overflow-y: auto; margin-top: 8px; border-top: 1px dashed rgba(120,123,134,.38); padding-top: 4px; font-size: 11.5px; }
 .st-mov-0 { color: var(--tv-muted); font-size: 11px; text-align: center; padding: 6px 0 2px; }
 .st-mov-r { display: grid; grid-template-columns: auto 1fr 18px; align-items: center; gap: 6px; padding: 3px 2px; }
 .st-mov-r > span { color: var(--tv-muted); }
@@ -4030,7 +4019,6 @@ input[type="date"]::-webkit-date-and-time-value {
   .st-float .st-tile-fl, .st-spark .st-sp-dot { animation: none !important; }
   .st-pa-m i, .st-exp-m { transition: none !important; }
   .st-pa-det.st-pa-in > *, .st-cal-box, .st-dp, .st-mov, .st-dp-f.st-dp-err { animation: none !important; }
-  .st-mov-piu { transition: none; }
   .st-ring-c.st-pop b, .st-ring-c.st-pop span { animation: none !important; }
 }
 
@@ -4494,14 +4482,6 @@ input[type="date"]::-webkit-date-and-time-value {
 
   <!-- Summary boxes -->
   <div id="pfSummaryRow"><div id="pfSumPills"></div>
-    <div id="pfRendBox" style="display:none;position:absolute;z-index:20;width:236px;max-width:100%;box-sizing:border-box;padding:6px;background:var(--tv-bg);border:1px solid rgba(120,123,134,0.22);border-radius:10px;font-family:'Inter',sans-serif;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">P&amp;L netto</span><span data-pf-rend="netto" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Rend. netto</span><span data-pf-rend="rend" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">P&amp;L lordo</span><span data-pf-rend="lordo" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Rend. lordo</span><span data-pf-rend="rendL" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-      </div>
-    </div>
   </div>
 
   <!-- Profit chart -->
@@ -4734,29 +4714,6 @@ input[type="date"]::-webkit-date-and-time-value {
 
   <!-- Filtri e P&L: stessa barra del Portafoglio -->
   <div id="stSummaryRow"><div id="stPills"></div>
-    <div id="stRendBox" style="display:none;position:absolute;z-index:20;width:236px;max-width:100%;box-sizing:border-box;padding:6px;background:var(--tv-bg);border:1px solid rgba(120,123,134,0.22);border-radius:10px;font-family:'Inter',sans-serif;">
-      <div style="position:relative;">
-        <label for="stRendCap" style="display:block;cursor:text;border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 32px 4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Capitale investito</span><input type="text" id="stRendCap" inputmode="decimal" autocomplete="off" placeholder="—" oninput="orosStrikeFmt(this, event); stRendCalc()" onchange="stRendSalva()" style="display:block;width:100%;box-sizing:border-box;margin-top:1px;padding:0;background:transparent;border:0;outline:none;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;opacity:.85;"></label>
-        <button type="button" id="stMovBtn" class="st-mov-piu" onclick="stMovToggle(event)" title="Movimenti di capitale" aria-label="Movimenti di capitale" aria-expanded="false"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:block"><path d="M5 1.5v7M1.5 5h7"/></svg></button>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">P&amp;L netto</span><span data-st-rend="netto" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">NAV</span><span data-st-rend="nav" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Rend. TWR</span><span data-st-rend="rend" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Rend. annuo</span><span data-st-rend="annuo" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Valore quota</span><span data-st-rend="quota" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-        <div style="border:1px solid rgba(120,123,134,0.16);border-radius:6px;padding:4px 8px;"><span style="display:block;font-size:9px;letter-spacing:.3px;color:var(--tv-muted);">Max drawdown</span><span data-st-rend="dd" style="display:block;margin-top:1px;font-size:12px;font-weight:600;opacity:.85;white-space:nowrap;"></span></div>
-      </div>
-    </div>
-    <div id="stMovBox" class="st-mov" data-no-swipe>
-      <div class="st-mov-t">Movimenti di capitale</div>
-      <div class="st-dp-f st-mov-c"><span>Importo</span><div class="st-dp-r"><button type="button" id="stMovSegno" class="st-mov-s st-pos" onclick="stMovSegno()" title="Versamento" aria-label="Versamento">+</button><input type="text" id="stMovImp" class="st-dp-in" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Importo" oninput="orosStrikeFmt(this, event); var f = this.closest('.st-dp-f'); if (f) f.classList.remove('st-dp-err');" onkeydown="if (event.key === 'Enter') { event.preventDefault(); stMovAggiungi(); }"></div></div>
-      <div class="st-mov-g">
-        <div class="st-dp-f st-mov-c"><span>Data</span><div class="st-dp-r"><input type="text" id="stMovData" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Data del movimento" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="stMovData" onclick="stDpApri(event, 'stMovData')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div>
-        <button type="button" class="st-mov-ok" onclick="stMovAggiungi()" title="Aggiungi" aria-label="Aggiungi il movimento"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-      </div>
-      <div class="st-mov-l" id="stMovLista"></div>
-    </div>
     <div id="stCalBox" class="st-cal-box" data-no-swipe>
       <div class="st-cal-g">
         <div class="st-cal-f st-dp-f"><span>Dal</span><div class="st-dp-r"><input type="text" id="stCalDal" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Dal" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="stCalDal" onclick="stDpApri(event, 'stCalDal')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div>
@@ -7065,7 +7022,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '82';
+var OROS_BUILD = '83';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -17832,11 +17789,10 @@ function pfRenderSummary(list) {
       pill('Aperte', openList.length, pfFilterCur === 'open' ? '#3d9bff' : 'var(--tv-text)', 'open', pfFilterCur === 'open') +
       pill('Chiuse', closedList.length, pfFilterCur === 'closed' ? '#3d9bff' : 'var(--tv-text)', 'closed', pfFilterCur === 'closed') +
       sep +
-      pill('P&L Tot.', pfPriv ? PF_PRIV_MASK : (profitSign + '€' + profitAbs), pfPriv ? 'var(--tv-muted)' : profitColor, null, pfRendAperto, 'pfRendToggle()') +
+      pill('P&L Tot.', pfPriv ? PF_PRIV_MASK : (profitSign + '€' + profitAbs), pfPriv ? 'var(--tv-muted)' : profitColor, null, false) +
       sep +
       pillSum(pfSumMode) +
     '</div>';
-  if (pfRendAperto) pfRendSync();
 }
 
 
@@ -18447,44 +18403,6 @@ function pfMovimentiPuliti(a) {
   }).slice(0, 500).map(function (m) { return { d: m.d, v: m.v }; })
     .sort(function (x, y) { return x.d < y.d ? -1 : (x.d > y.d ? 1 : 0); });
 }
-var pfRendAperto = false;
-// Il capitale non si scrive piu' qui: si gestisce dai movimenti in Statistiche
-function pfRendToggle() {
-  pfRendAperto = !pfRendAperto;
-  document.getElementById('pfRendBox').style.display = pfRendAperto ? 'block' : 'none';
-  portafoglioRender({skipChart: true});   // pillola accesa e valori allineati
-}
-function pfRendSync() {
-  pfRendPosiziona();
-  pfRendCalc();
-}
-// Il riquadro esce da sotto la pillola P&L Tot. e resta nella barra
-function pfRendPosiziona() {
-  var box = document.getElementById('pfRendBox'), pill = document.getElementById('pfBoxTot');
-  if (!box || !pill) return;
-  var max = box.parentNode.clientWidth - box.offsetWidth;
-  box.style.top  = (pill.offsetTop + pill.offsetHeight + 6) + 'px';   // staccato di 6px dalla pillola
-  box.style.left = Math.max(0, Math.min(pill.offsetLeft, max)) + 'px';
-}
-window.addEventListener('resize', function() { if (pfRendAperto) pfRendPosiziona(); });
-function pfRendPct(v) { return isNaN(v) ? '—' : (v < 0 ? '−' : '+') + fmtPct(Math.abs(v)); }
-function pfRendCalc() {
-  var t = pfTotAnno(pfLoad());
-  var cap = (typeof PF_CAPITALE === 'number') ? PF_CAPITALE : NaN;
-  var rend  = cap > 0 ? t.netto / cap : NaN;
-  var rendL = cap > 0 ? t.lordo / cap : NaN;
-  pfRendOut('netto', pfFmtAmount(t.netto, true), t.netto);
-  pfRendOut('rend', pfRendPct(rend), rend);
-  pfRendOut('lordo', pfFmtAmount(t.lordo, true), t.lordo);
-  pfRendOut('rendL', pfRendPct(rendL), rendL);
-}
-function pfRendOut(k, txt, n) {
-  var el = document.querySelector('#pfRendBox [data-pf-rend="' + k + '"]');
-  var vuoto = txt === '—';
-  el.textContent = (pfPriv && !vuoto) ? PF_PRIV_MASK : txt;
-  el.style.color = (pfPriv || vuoto) ? 'var(--tv-muted)' : (n >= 0 ? '#26a69a' : 'var(--tv-red)');
-}
-
 document.getElementById('pfManualModal').addEventListener('click', function(e) {
   if (e.target === this) this.style.display = 'none';
 });
@@ -18744,8 +18662,6 @@ var ST = {
   ops: [],             // chiuse dopo i filtri
   d: null,             // statistiche correnti
   firma: '',
-  rendAperto: false,
-  movAperto: false,    // scontrino dei movimenti di capitale
   eqQ: null,           // grafico Andamento: true quota, false euro
   movSegno: 1,         // +1 versamento, -1 prelievo
   firmaCap: '',        // capitale e movimenti dell'ultimo calcolo
@@ -18904,8 +18820,9 @@ function stOperazioniTutte() {
     var cap = stCapOp(tipo, d, r);
     // Un P&L inserito a mano senza apertura e chiusura non ha una durata vera
     var durata = (tipo === 'manual' && d.pnlGross != null) ? null : Math.max(0, Math.round((stMezzanotte(tC) - stMezzanotte(tA)) / ST_GIORNO));
+    var lordo = (typeof pfEntryLordo === 'function') ? stNum(pfEntryLordo(e)) : NaN;
     out.push({
-      id: String(e.id || ''), tipo: tipo, ticker: ticker, pnl: pnl,
+      id: String(e.id || ''), tipo: tipo, ticker: ticker, pnl: pnl, lordo: isFinite(lordo) ? lordo : pnl,
       tA: tA, tC: tC, mese: mese, anno: +mese.slice(0, 4),
       durata: durata, cap: cap, rend: (cap > 0) ? pnl / cap : NaN,
       paese: stPaese(tipo, ticker)
@@ -19008,20 +18925,22 @@ function stCapAl(fl, t) {
 function stNav(ops, fl, t0, tFine) {
   var V = stCapAl(fl, t0);
   if (!(V > 0)) return null;
-  var q = V / 100, nav = 100, j = 0, out = [], mov = [];
+  var q = V / 100, nav = 100, j = 0, out = [], mov = [], serie = [{ t: t0, v: V }];
   // iniz: capitale di partenza del periodo, non un movimento dentro il periodo
   while (j < fl.length && fl[j].t <= t0) mov.push({ t: fl[j].t, v: fl[j++].v, quota: 100, iniz: true });
   if (!j) mov.push({ t: fl[0].t, v: fl[j++].v, quota: 100, iniz: true });
-  function entra(f) { q += f.v / nav; V += f.v; mov.push({ t: f.t, v: f.v, quota: nav }); return q > 0 && V > 0; }
+  // nella serie un movimento e' un gradino: il valore prima e dopo, alla stessa data
+  function entra(f) { serie.push({ t: f.t, v: V }); q += f.v / nav; V += f.v; mov.push({ t: f.t, v: f.v, quota: nav }); serie.push({ t: f.t, v: V }); return q > 0 && V > 0; }
   for (var i = 0; i < ops.length; i++) {
     while (j < fl.length && fl[j].t <= ops[i].tC) if (!entra(fl[j++])) return null;
     V += ops[i].pnl;
     if (!(V > 0)) return null;
     nav = V / q;
     out.push(nav);
+    serie.push({ t: ops[i].tC, v: V });
   }
   while (j < fl.length && fl[j].t <= tFine) if (!entra(fl[j++])) return null;
-  return { q: out, fine: nav, valore: V, mov: mov };
+  return { q: out, fine: nav, valore: V, mov: mov, serie: serie };
 }
 
 // ── Calcolo di tutte le statistiche ────────────────────────────
@@ -19094,6 +19013,11 @@ function stCalcola(ops, cap, tFine, mov) {
   d.nav = conCap ? NV.valore : NaN;
   d.quota = conCap ? NV.fine : NaN;
   d.movNav = conCap ? NV.mov : [];
+  d.navSerie = conCap ? NV.serie : [];
+  // Lordo: stessa definizione del Portafoglio, stesso calcolo della quota
+  d.lordo = ops.reduce(function(s, x) { return s + (isFinite(x.lordo) ? x.lordo : x.pnl); }, 0);
+  var NVL = conCap ? stNav(ops.map(function(x) { return { tC: x.tC, pnl: isFinite(x.lordo) ? x.lordo : x.pnl }; }), fl, t0, d.tFine) : null;
+  d.rendLordo = NVL ? NVL.fine / 100 - 1 : NaN;
   // Peso di ogni operazione: P&L sul capitale versato quando e' stata aperta.
   // Si sommano per mese, titolo, paese; con un capitale unico e' P&L / capitale.
   d.w = ops.map(function(x) { return conCap ? x.pnl / stCapAl(fl, x.tA) : NaN; });
@@ -19402,30 +19326,7 @@ var ST_TILE = {
     v: function(d) { return { t: stRatio(d.tail), c: isFinite(d.tail) ? (d.tail >= 1 ? 'st-pos' : 'st-neg') : '', s: d.n < 10 ? 'servono 10 operazioni' : '', m: stClamp01(d.tail / 2) }; } }
 };
 var ST_SINTESI = ['winRate', 'pf', 'payoff', 'expect', 'ddMax', 'rendAnn', 'sharpe', 'mesiPos'];
-// Capitale: una riga in piu' sotto la sintesi, con la spiegazione sul retro
-function stMovPeriodo(d) { return (d.conMov && d.movNav) ? d.movNav.filter(function(m) { return !m.iniz; }) : []; }
-ST_TILE.capInv = { l: 'Capitale investito', col: '#60a5fa',
-  b: 'Capitale versato in essere a fine periodo: versamenti meno prelievi fino a quella data. I guadagni non ne fanno parte, stanno nel NAV.',
-  v: function(d) {
-    var s = stSenzaCap(d);
-    if (isFinite(d.cap)) s = d.conMov ? 'dal ' + stDataB(d.movNav[0].t > -Infinity ? d.movNav[0].t : d.t0) : 'capitale unico';
-    return { t: stEur(d.cap), s: s, m: null };
-  } };
-ST_TILE.movim = { l: 'Movimenti', col: '#e879f9',
-  b: 'Movimenti di capitale: versamenti e prelievi entrati durante il periodo, dopo il capitale di partenza, con il segno. Ognuno compra o vende quote al valore del momento: sposta il capitale, non il rendimento.',
-  v: function(d) {
-    var m = stMovPeriodo(d), piu = 0, meno = 0, tot = 0;
-    m.forEach(function(x) { tot += x.v; if (x.v > 0) piu++; else meno++; });
-    if (!m.length) return { t: '—', s: d.conMov ? 'nessuno nel periodo' : (isFinite(d.cap) ? 'capitale unico' : stSenzaCap(d)), m: null };
-    return { t: stEur(tot, true), c: stCls(tot), s: piu + (piu === 1 ? ' versamento' : ' versamenti') + (meno ? ' · ' + meno + (meno === 1 ? ' prelievo' : ' prelievi') : ''), m: null };
-  } };
-ST_TILE.nav = { l: 'NAV', col: '#2dd4bf',
-  b: 'Net Asset Value: capitale versato più P&amp;L netto delle operazioni chiuse, a fine periodo. Le posizioni ancora aperte non sono valutate.',
-  v: function(d) { return { t: stEur(d.nav), s: isFinite(d.cap) ? 'P&L ' + stEur(d.netto, true) : stSenzaCap(d), m: null }; } };
-ST_TILE.quota = { l: 'Valore quota', col: '#fbbf24',
-  b: 'Valore di una quota, partito da 100 all’inizio del periodo. Si muove solo con i risultati delle operazioni, non con i versamenti: la sua crescita è il rendimento TWR.',
-  v: function(d) { return { t: isFinite(d.quota) ? fmtDec(d.quota, 2) : '—', c: isFinite(d.quota) ? stCls(d.quota - 100) : '', s: isFinite(d.quota) ? stPct(d.rendCap, true) + ' TWR' : stSenzaCap(d), m: null }; } };
-var ST_CAPITALE = ['capInv', 'movim', 'nav', 'quota'];
+
 var ST_GRUPPI = [
   { g: 'rend', tiles: ['rendCap', 'rendOp', 'mMedia', 'best', 'bestM'] },
   { g: 'risc', tiles: ['ddOra', 'durMax', 'volAnn', 'worst', 'worstM'] },
@@ -19471,7 +19372,7 @@ function stRenderPills() {
   var d = ST.d || {};
   var ok = d.n > 0;
   var col = (!ok || pfPriv) ? 'var(--tv-muted)' : (d.netto >= 0 ? '#26a69a' : 'var(--tv-red)');
-  h += '<span class="st-pill' + (ST.rendAperto ? ' on' : '') + '" id="stBoxTot" role="button" onclick="stRendToggle()">' +
+  h += '<span class="st-pill st-fissa" id="stBoxTot">' +
          '<span class="st-pl-l">P&amp;L netto</span><span class="st-pl-v" style="color:' + col + ';">' + (ok ? stEur(d.netto, true) : '—') + '</span></span>';
   var cal = stCalAttivo();
   h += '<span class="st-pill st-cal' + (cal || ST.calAperto ? ' on' : '') + '" id="stCalBtn" role="button" title="Filtra per date" aria-label="Filtra per date" onclick="stCalToggle(event)">' +
@@ -19538,7 +19439,6 @@ function stCalPosiziona() {
 function stCalToggle(e) {
   if (e && e.stopPropagation) e.stopPropagation();
   ST.calAperto = !ST.calAperto;
-  if (ST.calAperto && ST.rendAperto) { stRendToggle(); return stCalAccendi(); }
   stRenderPills();
   stCalSync();
 }
@@ -19827,8 +19727,7 @@ function stPrivToggle() {
   orosLsSet(PF_PRIV_KEY, pfPriv ? '1' : '0');
   stPrivBtnSync();
   stRenderPills();
-  if (ST.rendAperto) stRendSync();
-  if (ST.movAperto) stMovSync();
+  stCapAggiorna();
   if (!ST.d || !ST.d.n) return;
   stAggiornaNumeri(false);
   stHeatAggiorna();
@@ -19838,86 +19737,101 @@ function stPrivToggle() {
   stTipNascondi(true);
 }
 
-// ── Capitale: lo stesso riquadro del P&L Tot. del Portafoglio ──
+// ── Capitale e movimenti: due riquadri sempre aperti nella pagina ──
+// Il capitale si scrive a mano finche' non ci sono movimenti; con i movimenti
+// e' la loro somma e si cambia solo dallo scontrino accanto.
 function stCapitale() {
-  if (ST.rendAperto && !stMovimenti().length) {
-    var inp = document.getElementById('stRendCap');
-    var v = inp ? parseNum(inp.value) : NaN;
-    return (v > 0 && isFinite(v)) ? v : NaN;
-  }
+  // Mentre si scrive vale il campo, non ancora salvato; poi PF_CAPITALE
+  var inp = document.getElementById('stRendCap');
+  if (!stMovimenti().length && inp && inp._stVivo) { var v = parseNum(inp.value); return (v > 0 && isFinite(v)) ? v : NaN; }
   return (typeof PF_CAPITALE === 'number' && PF_CAPITALE > 0) ? PF_CAPITALE : NaN;
 }
 function stCalcolaOra() { return stCalcola(ST.ops, stCapitale(), stFineP(), stMovimenti()); }
 function stFirmaCap() { return JSON.stringify([typeof PF_CAPITALE !== 'undefined' ? PF_CAPITALE : null, stMovimenti()]); }
-function stRendRiempi() {
-  var inp = document.getElementById('stRendCap');
-  if (!inp) return;
-  // Con i movimenti il capitale e' quello in essere a fine periodo e si
-  // cambia solo dallo scontrino
-  var mov = stMovimenti().length > 0;
-  inp.readOnly = mov;
-  var v = mov ? ((ST.d && isFinite(ST.d.cap)) ? ST.d.cap : stMovTotale()) : PF_CAPITALE;
-  inp.value = (v > 0 && isFinite(v)) ? fmtDec(v, v % 1 ? 2 : 0) : '';
-  inp._orosPrima = inp.value;
+function stMovTotale() { return stMovimenti().reduce(function(s, m) { return s + m.v; }, 0); }
+
+var ST_ICO_OK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function stCapCella(lab, k) { return '<div class="st-cap-c"><span>' + lab + '</span><b data-st-rend="' + k + '">—</b></div>'; }
+function stCapitaleHtml() {
+  return stCardHtml('capitale', 'st-c8', 'Capitale e rendimenti', '#60a5fa',
+    '<div class="st-cap-g">' +
+      '<label class="st-cap-c st-cap-in" for="stRendCap"><span>Capitale investito</span><input type="text" id="stRendCap" inputmode="decimal" autocomplete="off" placeholder="—" oninput="orosStrikeFmt(this, event); stRendCalc()" onchange="stRendSalva()"></label>' +
+      stCapCella('P&amp;L netto', 'netto') + stCapCella('P&amp;L lordo', 'lordo') + stCapCella('Valore quota', 'quota') +
+      stCapCella('Rend. netto', 'rend') + stCapCella('Rend. lordo', 'rendL') + stCapCella('Rend. annuo', 'annuo') + stCapCella('Max drawdown', 'dd') +
+    '</div>', 1);
 }
-function stRendToggle() {
-  if (ST.rendAperto) stRendSalva();
-  ST.rendAperto = !ST.rendAperto;
-  if (!ST.rendAperto) stMovChiudi();
-  if (ST.rendAperto && ST.calAperto) { ST.calAperto = false; stCalSync(); }
-  if (ST.rendAperto) stRendRiempi();
-  var box = document.getElementById('stRendBox');
-  if (box) box.style.display = ST.rendAperto ? 'block' : 'none';
-  stRicalcola();
-  stRenderPills();
-  if (ST.rendAperto) stRendSync();
+function stMovimentiHtml() {
+  var oggi = stIsoData(Date.now());
+  return stCardHtml('movimenti', 'st-c4', 'Movimenti di capitale', '#e879f9',
+    '<div class="st-mov" data-no-swipe>' +
+      '<div class="st-dp-f st-mov-c"><span>Importo</span><div class="st-dp-r"><button type="button" id="stMovSegno" class="st-mov-s st-pos" onclick="stMovSegno()" title="Versamento" aria-label="Versamento">+</button>' +
+        '<input type="text" id="stMovImp" class="st-dp-in" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Importo" oninput="orosStrikeFmt(this, event); var f = this.closest(\'.st-dp-f\'); if (f) f.classList.remove(\'st-dp-err\');" onkeydown="if (event.key === \'Enter\') { event.preventDefault(); stMovAggiungi(); }"></div></div>' +
+      '<div class="st-mov-g">' +
+        '<div class="st-dp-f st-mov-c"><span>Data</span><div class="st-dp-r"><input type="text" id="stMovData" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Data del movimento" data-max="' + oggi + '" value="' + stData(stMezzanotte(Date.now())) + '" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)">' +
+          '<button type="button" class="st-dp-b" data-dp-per="stMovData" onclick="stDpApri(event, \'stMovData\')" title="Calendario" aria-label="Calendario" aria-expanded="false">' + ST_ICO_CAL + '</button></div></div>' +
+        '<button type="button" class="st-mov-ok" onclick="stMovAggiungi()" title="Aggiungi" aria-label="Aggiungi il movimento">' + ST_ICO_OK + '</button>' +
+      '</div>' +
+      '<div class="st-mov-l" id="stMovLista"></div>' +
+    '</div>', 2);
 }
-function stRendSync() {
+// Dopo ogni disegno della pagina: campo del capitale, numeri, scontrino
+function stCapRiempi() {
   var inp = document.getElementById('stRendCap');
-  if (!inp) return;
-  if (stMovimenti().length) stRendRiempi();
-  if (pfPriv) inp.style.setProperty('-webkit-text-security', 'disc');
-  else inp.style.removeProperty('-webkit-text-security');
-  stRendPosiziona();
+  if (inp && inp !== document.activeElement) {
+    // Con i movimenti il capitale e' quello in essere a fine periodo
+    var mov = stMovimenti().length > 0;
+    inp.readOnly = mov;
+    var v = mov ? ((ST.d && isFinite(ST.d.cap)) ? ST.d.cap : stMovTotale()) : PF_CAPITALE;
+    inp.value = (v > 0 && isFinite(v)) ? fmtDec(v, v % 1 ? 2 : 0) : '';
+    inp._orosPrima = inp.value;
+    inp._stVivo = false;
+  }
+  stCapAggiorna();
+}
+function stCapAggiorna() {
+  ['stRendCap', 'stMovImp'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (pfPriv) el.style.setProperty('-webkit-text-security', 'disc');
+    else el.style.removeProperty('-webkit-text-security');
+  });
   stRendOutput();
+  stMovSegnoSync();
+  stMovLista();
 }
-// Il riquadro esce da sotto la pillola P&L Tot. e resta nella barra
-function stRendPosiziona() {
-  var box = document.getElementById('stRendBox'), pill = document.getElementById('stBoxTot');
-  if (!box || !pill || box.style.display === 'none') return;
-  var max = box.parentNode.clientWidth - box.offsetWidth;
-  box.style.top  = (pill.offsetTop + pill.offsetHeight + 6) + 'px';
-  box.style.left = Math.max(0, Math.min(pill.offsetLeft, max)) + 'px';
-  stMovPosiziona();
-}
-window.addEventListener('resize', function() { if (ST.rendAperto) stRendPosiziona(); });
 function stRendOut(k, txt, n, soldi) {
-  var el = document.querySelector('#stRendBox [data-st-rend="' + k + '"]');
+  var el = document.querySelector('#stBody [data-st-rend="' + k + '"]');
   if (!el) return;
   var vuoto = txt === '—';
   var nascosto = soldi && pfPriv && !vuoto;
   el.textContent = nascosto ? PF_PRIV_MASK : txt;
   el.style.color = (nascosto || vuoto) ? 'var(--tv-muted)' : (n == null ? 'var(--tv-text)' : (n >= 0 ? '#26a69a' : 'var(--tv-red)'));
 }
-// NAV: capitale versato piu' P&L del periodo. Quota: base 100 a inizio periodo.
+// Rendimenti della quota (TWR), netto e lordo
 function stRendOutput() {
   var d = ST.d || {};
   var ok = d.n > 0, c = ok && isFinite(d.cap);
   stRendOut('netto', ok ? pfFmtAmount(d.netto, true) : '—', d.netto, true);
-  stRendOut('nav', c ? pfFmtAmount(d.nav, false) : '—', null, true);
+  stRendOut('lordo', ok ? pfFmtAmount(d.lordo, true) : '—', d.lordo, true);
   stRendOut('rend', ok ? stPct(d.rendCap, true) : '—', d.rendCap, false);
+  stRendOut('rendL', ok ? stPct(d.rendLordo, true) : '—', d.rendLordo, false);
   stRendOut('annuo', ok ? stPct(d.rendAnn, true) : '—', d.rendAnn, false);
   stRendOut('quota', c ? fmtDec(d.quota, 2) : '—', c ? d.quota - 100 : 0, false);
   if (c) stRendOut('dd', stPct(d.ddPctMax), d.ddPctMax < 0 ? -1 : 0, false);
   else stRendOut('dd', ok ? pfFmtAmount(d.ddMax, d.ddMax < 0) : '—', d.ddMax < 0 ? -1 : 0, true);
 }
-function stRendCalc() { stRicalcola(); }
+function stRendCalc() {
+  var inp = document.getElementById('stRendCap');
+  if (inp) inp._stVivo = true;
+  stRicalcola();
+}
 function stRendSalva() {
   if (stMovimenti().length) return;
   var inp = document.getElementById('stRendCap');
   if (!inp) return;
   var v = parseNum(inp.value);
   var nuovo = (v > 0 && isFinite(v)) ? v : null;
+  inp._stVivo = false;
   if (nuovo === PF_CAPITALE) return;
   PF_CAPITALE = nuovo;
   orosCfgSave();
@@ -19942,6 +19856,7 @@ function stRicalcola() {
   stAggiornaNumeri(false);
   stHeatAggiorna();
   stPaesiAggiorna();
+  stSparkAggiorna();
   // La quota dipende dal capitale e dai movimenti
   var eq = ST.charts.eq;
   if (eq) {
@@ -19953,60 +19868,17 @@ function stRicalcola() {
   if (dd) { stDDDati(dd); try { dd.update(); } catch (e) {} }
 }
 
-// ── Movimenti di capitale: lo scontrino sotto il riquadro P&L netto ──
-// Versamenti (+) e prelievi (−) con la data. Il capitale del Portafoglio
-// resta un numero solo: la somma dei movimenti.
-function stMovTotale() { return stMovimenti().reduce(function(s, m) { return s + m.v; }, 0); }
-function stMovToggle(e) {
-  if (e && e.stopPropagation) e.stopPropagation();
-  if (ST.movAperto) { stMovChiudi(); return; }
-  ST.movAperto = true;
-  var dt = document.getElementById('stMovData');
-  if (dt) {
-    dt.setAttribute('data-max', stIsoData(Date.now()));
-    if (!dt.value) { dt.value = stData(stMezzanotte(Date.now())); dt._dpPrima = dt.value; }
-  }
-  stMovSync();
-}
-function stMovChiudi() {
-  if (!ST.movAperto) return;
-  ST.movAperto = false;
-  if (ST_DP.id === 'stMovData') stDpChiudi();
-  stMovSync();
-}
-function stMovSync() {
-  var box = document.getElementById('stMovBox'), b = document.getElementById('stMovBtn');
-  if (b) { b.classList.toggle('on', !!ST.movAperto); b.setAttribute('aria-expanded', ST.movAperto ? 'true' : 'false'); }
-  if (!box) return;
-  var era = box.style.display === 'block';
-  box.style.display = ST.movAperto ? 'block' : 'none';
-  if (!ST.movAperto) return;
-  stMovSegnoSync();
-  stMovLista();
-  if (!era || !box.contains(document.activeElement)) stMovPosiziona();
-}
-// Esce dal bordo inferiore del riquadro, largo uguale
-function stMovPosiziona() {
-  var box = document.getElementById('stMovBox'), rb = document.getElementById('stRendBox');
-  if (!box || !rb || box.style.display === 'none' || rb.style.display === 'none') return;
-  box.style.top = (rb.offsetTop + rb.offsetHeight - 1) + 'px';
-  box.style.left = rb.offsetLeft + 'px';
-  if (ST_DP.id === 'stMovData') stDpPosiziona();
-}
+// ── Movimenti di capitale: versamenti (+) e prelievi (−) con la data ──
+// Il capitale del Portafoglio resta un numero solo: la somma dei movimenti.
 function stMovSegno() { ST.movSegno = ST.movSegno < 0 ? 1 : -1; stMovSegnoSync(); }
 function stMovSegnoSync() {
-  var b = document.getElementById('stMovSegno'), inp = document.getElementById('stMovImp');
-  if (b) {
-    var neg = ST.movSegno < 0;
-    b.textContent = neg ? '−' : '+';
-    b.className = 'st-mov-s ' + (neg ? 'st-neg' : 'st-pos');
-    b.title = neg ? 'Prelievo' : 'Versamento';
-    b.setAttribute('aria-label', b.title);
-  }
-  if (inp) {
-    if (pfPriv) inp.style.setProperty('-webkit-text-security', 'disc');
-    else inp.style.removeProperty('-webkit-text-security');
-  }
+  var b = document.getElementById('stMovSegno');
+  if (!b) return;
+  var neg = ST.movSegno < 0;
+  b.textContent = neg ? '−' : '+';
+  b.className = 'st-mov-s ' + (neg ? 'st-neg' : 'st-pos');
+  b.title = neg ? 'Prelievo' : 'Versamento';
+  b.setAttribute('aria-label', b.title);
 }
 function stMovLista() {
   var el = document.getElementById('stMovLista');
@@ -20053,9 +19925,7 @@ function stMovSalva(mov) {
   if (PF_MOVIMENTI.length && tot > 0 && tot <= 1e12) PF_CAPITALE = tot;
   orosCfgSave();
   stRicalcola();
-  stRendRiempi();
-  stMovSync();
-  stRendPosiziona();
+  stCapRiempi();
 }
 
 // ── Testi della pagina ─────────────────────────────────────────
@@ -20116,7 +19986,7 @@ var ST_FRECCIA_GIU = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none
 function stHeroHtml(d) {
   return '<section class="st-card st-hero st-c5 st-rev" data-st-card="hero" style="--st-d:0;">' +
       '<div class="st-hero-glow" data-st-glow></div>' +
-      '<div class="st-h"><i style="background:' + ST_ARANCIO + ';"></i>P&amp;L netto</div>' +
+      '<div class="st-h" data-st-hero-t><i style="background:' + ST_ARANCIO + ';"></i>' + (isFinite(d.cap) ? 'NAV' : 'P&amp;L netto') + '</div>' +
       '<div class="st-hero-v" data-st="hNetto">—</div>' +
       '<div class="st-hero-row">' +
         '<span class="st-chip" data-st-chip="rend"></span>' +
@@ -20127,10 +19997,14 @@ function stHeroHtml(d) {
       '<div class="st-hero-f"><span data-st="hN"></span><span data-st="hDate"></span></div>' +
     '</section>';
 }
+// Con il capitale la card grande e' il NAV (capitale versato + P&L), senza e' il P&L netto
+function stHeroValore(d) { return isFinite(d.cap) ? { v: d.nav, segno: false, t: 'NAV' } : { v: d.netto, segno: true, t: 'P&L netto' }; }
 function stHeroTesti(conta) {
-  var d = ST.d;
-  var el = stTesto('hNetto', stEur(d.netto, true), pfPriv ? 'st-mut' : stCls(d.netto));
-  if (el && conta && !pfPriv) stConta(el, d.netto, function(x) { return pfFmtAmount(x, true); });
+  var d = ST.d, H = stHeroValore(d);
+  var tit = document.querySelector('#stBody [data-st-hero-t]');
+  if (tit && tit.lastChild && tit.lastChild.textContent !== H.t) tit.lastChild.textContent = H.t;
+  var el = stTesto('hNetto', stEur(H.v, H.segno), pfPriv ? 'st-mut' : stCls(d.netto));
+  if (el && conta && !pfPriv) stConta(el, H.v, function(x) { return pfFmtAmount(x, H.segno); });
   var glow = document.querySelector('#stBody [data-st-glow]');
   if (glow) glow.style.setProperty('--st-glow', stRgba(d.netto >= 0 ? stVerde() : stRosso(), 0.22));
   var c;
@@ -20155,18 +20029,29 @@ function stHeroTesti(conta) {
   var hd = document.querySelector('#stBody [data-st="hDate"]');
   if (hd) hd.textContent = 'dal ' + stData(d.t0) + ' al ' + stData(d.t1);
 }
-// Linea del P&L cumulato in miniatura: SVG, si disegna da sinistra a destra
+// Linea in miniatura, SVG, si disegna da sinistra a destra. Con il capitale e'
+// il NAV nel tempo (i versamenti sono gradini), senza e' il P&L cumulato.
 function stSparkSvg(d) {
-  var pts = [0].concat(d.curva || []);
+  var nav = isFinite(d.cap) && d.navSerie && d.navSerie.length > 1;
+  var pts, xs;
+  if (nav) {
+    var s0 = d.navSerie[0].t, s1 = Math.max(stTFine(d), d.navSerie[d.navSerie.length - 1].t);
+    var span = s1 > s0 ? s1 - s0 : 1;
+    pts = d.navSerie.map(function(p) { return p.v; });
+    xs = d.navSerie.map(function(p) { return (p.t - s0) / span; });
+    if (xs[xs.length - 1] < 1) { pts.push(pts[pts.length - 1]); xs.push(1); }
+  } else pts = [0].concat(d.curva || []);
   var W = 300, H = 56, mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts);
   if (mx === mn) { mx += 1; mn -= 1; }
   var n = pts.length;
-  function px(i) { return n > 1 ? (i / (n - 1)) * W : W / 2; }
+  function px(i) { return xs ? xs[i] * W : (n > 1 ? (i / (n - 1)) * W : W / 2); }
   function py(v) { return 4 + (1 - (v - mn) / (mx - mn)) * (H - 8); }
   var line = '', i;
   for (i = 0; i < n; i++) line += (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(pts[i]).toFixed(1);
-  var y0 = py(0).toFixed(1);
-  var area = line + 'L' + px(n - 1).toFixed(1) + ' ' + y0 + 'L' + px(0).toFixed(1) + ' ' + y0 + 'Z';
+  // la riga di riferimento: lo zero del P&L, o il NAV di partenza
+  var y0 = py(pts[0]).toFixed(1);
+  var fondo = nav ? H.toFixed(1) : y0;
+  var area = line + 'L' + px(n - 1).toFixed(1) + ' ' + fondo + 'L' + px(0).toFixed(1) + ' ' + fondo + 'Z';
   var col = (d.netto >= 0) ? stVerde() : stRosso();
   var gid = 'stSpG' + ST.gen;
   var last = py(pts[n - 1]) / H * 100;
@@ -20209,10 +20094,9 @@ function stCorpoHtml(d) {
   h += stHeroHtml(d);
   h += stCardHtml('esito', 'st-c3', 'Esito', stVerde(), stAnelloBox('esito') + stLeg('esito'), 1);
   h += stCardHtml('tipi', 'st-c4', 'Per strategia', ST_TIPI.cc.col, stAnelloBox('tipi') + stLeg('tipi'), 2);
+  h += stCapitaleHtml() + stMovimentiHtml();
   h += '<div class="st-tiles st-float st-c12" data-st-card="sintesi">' +
          ST_SINTESI.map(function(k, i) { return stTileHtml(k, i, ST_TILE[k].col); }).join('') + '</div>';
-  h += '<div class="st-tiles st-float st-c12" data-st-card="capitale">' +
-         ST_CAPITALE.map(function(k, i) { return stTileHtml(k, i, ST_TILE[k].col); }).join('') + '</div>';
 
   h += stSez('Andamento', ST_VIOLA);
   h += stCardHtml('equity', 'st-c12', isFinite(d.cap) ? 'Valore della quota e drawdown' : 'P&amp;L cumulato e drawdown', stVerde(),
@@ -22691,8 +22575,8 @@ function stContenuto(card, k, subito) {
     var sp = card.querySelector('[data-st-spark]');
     if (sp) stSparkMostra(sp, ST.anim && !subito);
     if (ST.anim && !subito && ST.d && !pfPriv) {
-      var el = card.querySelector('[data-st="hNetto"]');
-      if (el) stConta(el, ST.d.netto, function(x) { return pfFmtAmount(x, true); });
+      var el = card.querySelector('[data-st="hNetto"]'), H = stHeroValore(ST.d);
+      if (el) stConta(el, H.v, function(x) { return pfFmtAmount(x, H.segno); });
     }
     return;
   }
@@ -22779,10 +22663,6 @@ function stRender(opz) {
   stPrivBtnSync();
   stRenderPills();
   stCalSync();
-  var box = document.getElementById('stRendBox');
-  if (box) box.style.display = ST.rendAperto ? 'block' : 'none';
-  if (ST.rendAperto) stRendSync();
-  stMovSync();
   var body = document.getElementById('stBody');
   if (!body) return;
   stLegaEventi(body);
@@ -22794,6 +22674,7 @@ function stRender(opz) {
   var html = stCorpoHtml(ST.d);
   if (!ST.anim) html = html.replace(/ st-rev/g, '');
   body.innerHTML = html;
+  stCapRiempi();
   stAggiornaNumeri(false);
   if (!ST.anim) {
     var tl = body.querySelectorAll('.st-tiles');
@@ -22810,11 +22691,10 @@ function stRender(opz) {
 
 // ── Collegamenti con il resto dell'app ─────────────────────────
 function statOpenPage() {
-  if (ST.rendAperto) stRendRiempi();   // il capitale puo' essere cambiato dal Portafoglio
   stRender({ anim: true });
 }
 function statChiudi() {
-  if (ST.rendAperto) stRendSalva();
+  stRendSalva();
   stExpChiudi();
   stCalChiudi();
   stDpChiudi();
