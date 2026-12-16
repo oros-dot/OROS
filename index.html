@@ -7112,7 +7112,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '88';
+var OROS_BUILD = '91';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -11314,7 +11314,7 @@ function ccDividendiCorrenti(tab) {
     var VX = { x: 0, y: 0, a: 1, sc: 1, st: 1, dir: 0, u: 0, r: 0, phi: 0, fl: 1, om: 0 };
     var PX = { x: 0, y: 0, th: 0 };
     var FETTE = 24;                         // strisce in cui si stira una lettera di OROS
-    var POLVERE_N = 6000, POLVERE_S = 1024; // stelline della trama e suo lato
+    var POLVERE_N = 12000, POLVERE_S = 1024; // stelline della trama e suo lato
     // Bande del disco di accrescimento, dal bordo interno a quello esterno
     var DISCO = [[0, 'rgba(255,252,238,1)'], [0.09, 'rgba(255,241,196,1)'], [0.17, 'rgba(255,214,112,0.98)'],
                  [0.31, 'rgba(255,168,72,0.95)'], [0.47, 'rgba(255,116,92,0.9)'], [0.64, 'rgba(214,98,204,0.72)'],
@@ -11323,7 +11323,8 @@ function ccDividendiCorrenti(tab) {
                       '#7df9ff', '#80ffdb', '#a0c4ff', '#ffffff'];
     var TINTE_NUBI = ['#9d4edd', '#5e60ce', '#ff5d8f', '#48bfe3', '#c77dff', '#ff8fab', '#64dfdf', '#7b2cbf'];
     var TINTE_SEME = ['#c77dff', '#7df9ff', '#ff8fab', '#fff3b0'];
-    var TINTE_FILI = ['#ff9ec7', '#f48fb1', '#ce93d8', '#ffb38a', '#80cbc4', '#b39ddb', '#ff7eb6', '#ffd1e3'];
+    var RAMPA_BANG = [[0, '#ffffff'], [0.1, '#fff6d0'], [0.22, '#ffe66d'], [0.38, '#ff9e3d'], [0.56, '#ff4d9d'], [0.76, '#9d4edd'], [1, '#5a189a']]
+      .map(function (s) { return [s[0], rgbDi(s[1])]; });
     var TINTE_POLVERE = ['#ffffff', '#ffffff', '#dfe8ff', '#fff2c8', '#ffd1e8', '#c8f4ff', '#e6d8ff'];
     function fuori3(u) { u = clamp(u, 0, 1); return 1 - (1 - u) * (1 - u) * (1 - u); }
     function rimbalzo(u) { u = clamp(u, 0, 1) - 1; return 1 + 2.45 * u * u * u + 1.45 * u * u; }
@@ -11334,6 +11335,99 @@ function ccDividendiCorrenti(tab) {
       return [Math.round(p[0] + (q[0] - p[0]) * f), Math.round(p[1] + (q[1] - p[1]) * f), Math.round(p[2] + (q[2] - p[2]) * f)];
     }
     function rgbaV(v, a) { return 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',' + a + ')'; }
+    // ── Luce morbida: granelli, fasce, bagliori. Nessun contorno netto, e costa poco:
+    // un granello e' un'immagine pronta, si disegna con un solo drawImage
+    var ALONI = {}, GETTO = null;
+    function alone(col) {
+      var cv = ALONI[col];
+      if (cv) return cv;
+      cv = ALONI[col] = document.createElement('canvas');
+      cv.width = cv.height = 64;
+      var g = cv.getContext('2d');
+      if (g) {
+        var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, rgba(col, 0.9));
+        gr.addColorStop(0.4, rgba(col, 0.22)); gr.addColorStop(1, rgba(col, 0));
+        g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      }
+      return cv;
+    }
+    function luce(c, col, x, y, r, a) {
+      if (a < 0.004 || r < 0.2) return;
+      c.globalAlpha = Math.min(1, a);
+      c.drawImage(alone(col), x - r, y - r, r * 2, r * 2);
+    }
+    // una fascia di luce che sfuma dai due lati: tre tratti sovrapposti, larghi e tenui
+    // fuori, stretti e chiari dentro. Costa come un cerchio, non come un gradiente
+    function fascia(c, x, y, r, w, rgb, a) {
+      if (a < 0.004 || r <= 0) return;
+      c.beginPath(); c.arc(x, y, r, 0, TAU);
+      c.strokeStyle = 'rgba(' + rgb + ',' + (0.2 * a) + ')'; c.lineWidth = w; c.stroke();
+      c.strokeStyle = 'rgba(' + rgb + ',' + (0.32 * a) + ')'; c.lineWidth = w * 0.5; c.stroke();
+      c.strokeStyle = 'rgba(' + rgb + ',' + (0.5 * a) + ')'; c.lineWidth = w * 0.18; c.stroke();
+    }
+    function tela(S, H2) {
+      var cv = document.createElement('canvas');
+      cv.width = S; cv.height = H2 || S;
+      return cv;
+    }
+    // un fascio di luce come immagine sottile: parte dal centro, sfuma ai lati e in punta
+    var FASCI = {};
+    function fascioTex(col) {
+      var cv = FASCI[col];
+      if (cv) return cv;
+      var Lw = 256, Hw = 32, g;
+      cv = FASCI[col] = tela(Lw, Hw); g = cv.getContext('2d');
+      if (!g) return cv;
+      g.translate(0, Hw / 2); g.scale(1, Hw / 2 / Lw);
+      var gr = g.createRadialGradient(0, 0, 0, 0, 0, Lw);
+      gr.addColorStop(0, rgba(col, 1)); gr.addColorStop(0.15, rgba(col, 0.45)); gr.addColorStop(0.5, rgba(col, 0.1)); gr.addColorStop(1, rgba(col, 0));
+      g.fillStyle = gr; g.fillRect(0, -Lw, Lw, Lw * 2);
+      return cv;
+    }
+    function raggio(c, x, y, a, L, w, col, al) {
+      if (al < 0.004 || L < 1) return;
+      c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = Math.min(1, al);
+      c.drawImage(fascioTex(col), 0, -w / 2, L, w);
+      c.restore();
+    }
+    // La luce di una stella: nucleo, quattro punte bianche, quattro d'oro, sei sottili
+    function stellaLuce(c, x, y, L, rot, a) {
+      if (a < 0.004 || L < 1) return;
+      var j;
+      for (j = 0; j < 4; j++) raggio(c, x, y, rot + j * Math.PI / 2, L, Math.max(2, L * 0.05), '#fffaeb', a * 0.95);
+      for (j = 0; j < 4; j++) raggio(c, x, y, rot + Math.PI / 4 + j * Math.PI / 2, L * 0.62, Math.max(2, L * 0.06), '#ffe082', a * 0.7);
+      for (j = 0; j < 6; j++) raggio(c, x, y, rot + Math.PI / 6 + j * Math.PI / 3, L * 0.5, Math.max(1.5, L * 0.025), '#fff6e0', a * 0.35);
+      luce(c, '#ffe9a0', x, y, L * 0.3, a);
+      c.globalAlpha = 1;
+    }
+    // Il getto dai poli: un cono di gas fatto di tante nuvolette, con l'anima chiara
+    function gettoTex() {
+      if (GETTO) return GETTO;
+      var Wt = 128, Ht = 512, cv = GETTO = tela(Wt, Ht), g = cv.getContext('2d'), j;
+      if (!g) return cv;
+      g.globalCompositeOperation = 'lighter';
+      for (j = 0; j < 600; j++) {
+        var v = Math.pow(R(), 0.8), y = v * Ht, sp = Wt * (0.1 + 0.38 * v), x = Wt / 2 + rnd(-1, 1) * sp * 0.45, r = sp * rnd(0.5, 1.1), al = 0.06 * (1 - v * 0.75);
+        var gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, v < 0.3 && R() < 0.5 ? 'rgba(240,250,255,' + al * 1.6 + ')' : 'rgba(170,210,255,' + al + ')');
+        gr.addColorStop(1, 'rgba(110,140,255,0)');
+        g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      g.save(); g.translate(Wt / 2, 0); g.scale(0.05, 1);
+      var gk = g.createRadialGradient(0, 0, 0, 0, 0, Ht);
+      gk.addColorStop(0, 'rgba(255,255,255,0.7)'); gk.addColorStop(0.4, 'rgba(200,235,255,0.25)'); gk.addColorStop(1, 'rgba(160,220,255,0)');
+      g.fillStyle = gk; g.beginPath(); g.arc(0, 0, Ht, 0, TAU); g.fill();
+      g.restore();
+      g.globalCompositeOperation = 'destination-in';
+      var mv = g.createLinearGradient(0, 0, 0, Ht);
+      mv.addColorStop(0, 'rgba(0,0,0,1)'); mv.addColorStop(0.45, 'rgba(0,0,0,1)'); mv.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = mv; g.fillRect(0, 0, Wt, Ht);
+      var mo = g.createLinearGradient(0, 0, Wt, 0);
+      mo.addColorStop(0, 'rgba(0,0,0,0)'); mo.addColorStop(0.25, 'rgba(0,0,0,1)'); mo.addColorStop(0.75, 'rgba(0,0,0,1)'); mo.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = mo; g.fillRect(0, 0, Wt, Ht);
+      return cv;
+    }
     // Punto del piano del disco (raggio r, angolo phi, schiacciamento fl) sullo schermo
     function sulDisco(r, phi, fl) {
       var ex = r * Math.cos(phi), ey = r * Math.sin(phi) * fl;
@@ -11495,56 +11589,136 @@ function ccDividendiCorrenti(tab) {
                p: { x: x0, y: y0, rot: 0, st: 1, dir: 0, sc: 1, sx: 1, sy: 1, a: 1, flip: 1, calore: 0, bag: 0, tuffo: 0, ox: 0 } };
     }
 
-    // ── Trame preparate una volta: filamenti del guscio e polvere di stelle,
+    // ── Trame preparate una volta: guscio, esplosione e polvere di stelle,
     // un pezzo per fotogramma
-    function filiLavoro() {
-      var S = 1024, C = S / 2, R0 = S * 0.42, cv = null, g = null, fase = 0;
+    // Rumore morbido a ottave: gas che non ha mai due volte la stessa forma
+    function rumore() {
+      var v = new Float32Array(65536), j;
+      for (j = 0; j < v.length; j++) v[j] = R();
+      function base(x, y) {
+        var xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+        xi &= 255; yi &= 255;
+        var x1 = (xi + 1) & 255, y1 = (yi + 1) & 255;
+        fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        var a = v[yi * 256 + xi], b = v[yi * 256 + x1], c = v[y1 * 256 + xi], d = v[y1 * 256 + x1];
+        return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+      }
+      return function (x, y, ott, pers) {
+        var s = 0, amp = 1, tot = 0, f = 1;
+        for (var o = 0; o < ott; o++) { s += amp * base(x * f + o * 17.3, y * f + o * 31.7); tot += amp; amp *= pers; f *= 2; }
+        return s / tot;
+      };
+    }
+    function rampa(t, out) {
+      t = clamp(t, 0, 1);
+      for (var j = 1; j < RAMPA_BANG.length; j++) {
+        if (t > RAMPA_BANG[j][0]) continue;
+        var a = RAMPA_BANG[j - 1], b = RAMPA_BANG[j], u = (t - a[0]) / (b[0] - a[0]);
+        out[0] = a[1][0] + (b[1][0] - a[1][0]) * u; out[1] = a[1][1] + (b[1][1] - a[1][1]) * u; out[2] = a[1][2] + (b[1][2] - a[1][2]) * u;
+        return out;
+      }
+      return out;
+    }
+    // Una trama quadrata calcolata pixel per pixel, qualche riga per fotogramma
+    function tramaLavoro(S, pixel, fine) {
+      var cv = null, g = null, im = null, y = 0, px = [0, 0, 0, 0];
       return function () {
-        var j, a, rr, x, y, s, gr, col;
-        if (!fase) {
+        if (!cv) {
           cv = document.createElement('canvas');
           cv.width = cv.height = S;
           g = cv.getContext('2d');
           if (!g) return true;
-          g.lineCap = 'round';
-          for (j = 0; j < 48; j++) {
-            a = j / 48 * TAU + rnd(-0.06, 0.06); rr = R0 * rnd(0.88, 1.02);
-            x = C + Math.cos(a) * rr; y = C + Math.sin(a) * rr; s = R0 * rnd(0.05, 0.1); col = pick(TINTE_FILI);
-            gr = g.createRadialGradient(x, y, 0, x, y, s);
-            gr.addColorStop(0, rgba(col, 0.28)); gr.addColorStop(1, rgba(col, 0));
-            g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill();
-          }
-        } else if (fase === 1 || fase === 2) {
-          for (j = 0; j < 75; j++) {
-            a = R() * TAU; rr = R0 * rnd(0.84, 1.05);
-            g.strokeStyle = rgba(pick(TINTE_FILI), rnd(0.35, 0.85)); g.lineWidth = rnd(0.8, 2.6);
-            g.beginPath(); g.arc(C, C, rr, a, a + rnd(0.03, 0.12)); g.stroke();
-          }
-        } else if (fase === 3 || fase === 4) {
-          // dita di gas che spingono verso l'esterno, con la punta che brilla
-          for (j = 0; j < 20; j++) {
-            a = R() * TAU; rr = R0 * rnd(0.86, 0.95);
-            var l3 = R0 * rnd(0.06, 0.16), cu = rnd(-0.08, 0.08), lw = rnd(1.2, 3.2);
-            var xe = C + Math.cos(a + cu * 1.5) * (rr + l3), ye = C + Math.sin(a + cu * 1.5) * (rr + l3);
-            g.strokeStyle = rgba(pick(TINTE_FILI), rnd(0.4, 0.8)); g.lineWidth = lw;
-            g.beginPath(); g.moveTo(C + Math.cos(a) * rr, C + Math.sin(a) * rr);
-            g.quadraticCurveTo(C + Math.cos(a + cu) * (rr + l3 * 0.6), C + Math.sin(a + cu) * (rr + l3 * 0.6), xe, ye);
-            g.stroke();
-            g.fillStyle = 'rgba(255,240,248,0.75)'; g.beginPath(); g.arc(xe, ye, lw * 0.5, 0, TAU); g.fill();
-          }
-        } else {
-          for (j = 0; j < 30; j++) {
-            a = R() * TAU; rr = R0 * rnd(0.86, 1.03); x = C + Math.cos(a) * rr; y = C + Math.sin(a) * rr; s = rnd(3, 7);
-            gr = g.createRadialGradient(x, y, 0, x, y, s);
-            gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.4, 'rgba(255,190,225,0.5)'); gr.addColorStop(1, 'rgba(255,150,200,0)');
-            g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill();
-          }
-          FIN.guscio = cv; FIN.scalda.push(cv);
-          return true;
+          im = g.createImageData(S, S);
+          return false;
         }
-        fase++;
-        return false;
+        var d = im.data, t0 = performance.now(), x, i;
+        for (; y < S && performance.now() - t0 < 4; y++) for (x = 0; x < S; x++) {
+          px[3] = 0; pixel(x, y, px);
+          if (px[3] <= 0.002) continue;
+          i = (y * S + x) * 4;
+          d[i] = px[0]; d[i + 1] = px[1]; d[i + 2] = px[2]; d[i + 3] = Math.min(255, px[3] * 255);
+        }
+        if (y < S) return false;
+        g.putImageData(im, 0, 0); im = null;
+        fine(cv);
+        return true;
       };
+    }
+    // Il guscio: un'onda di plasma turbolento, morbida dentro e piu' fitta sul fronte
+    function gusciPlasma() {
+      var S = 768, C = S / 2, R0 = S * 0.42, n = rumore(), rgb = [0, 0, 0];
+      return tramaLavoro(S, function (x, y, p) {
+        var dx = (x - C) / R0, dy = (y - C) / R0, d0 = Math.sqrt(dx * dx + dy * dy);
+        if (d0 < 0.5 || d0 > 1.35) return;
+        var wx = n(dx * 2.2, dy * 2.2, 3, 0.5) - 0.5, wy = n(dx * 2.2 + 40, dy * 2.2 + 40, 3, 0.5) - 0.5;
+        var ex = dx + wx * 0.27, ey = dy + wy * 0.27, rr = Math.sqrt(ex * ex + ey * ey);
+        var pr = rr < 1 ? (rr - 1) / 0.22 : (rr - 1) / 0.05;
+        pr = Math.exp(-pr * pr);
+        if (pr < 0.01) return;
+        var t = n((dx + wx * 0.45) * 2.7 + 9, (dy + wy * 0.45) * 2.7 + 9, 5, 0.55);
+        var dens = pr * Math.pow(clamp(t * 2.2 - 0.6, 0, 1), 1.2);
+        dens = dens * 0.7 + Math.round(dens * 5) / 5 * 0.3;   // gradini morbidi, da cartone
+        if (dens < 0.004) return;
+        var tc = clamp(0.5 + 0.9 * (t - 0.5), 0, 1);
+        rampa(0.4 + 0.5 * tc, rgb);
+        var r = rgb[0] * 0.6 + (125 + 130 * tc) * 0.4, g = rgb[1] * 0.6 + (249 - 39 * tc) * 0.4, b = rgb[2] * 0.6 + (255 - 25 * tc) * 0.4;
+        if (R() < dens * 0.35) { r = r * 0.5 + 128; g = g * 0.5 + 128; b = b * 0.5 + 128; dens = Math.min(1, dens + 0.5 * R()); }
+        p[0] = r; p[1] = g; p[2] = b; p[3] = Math.min(1, dens * 1.3);
+      }, function (cv) { FIN.guscio = cv; FIN.scalda.push(cv); });
+    }
+    // Il disco di accrescimento: gas a strisce lungo l'orbita, coi colori delle bande
+    function discoTrama() {
+      var S = 768, C = S / 2, n = rumore();
+      var B = DISCO.map(function (d) { return [d[0], d[1].match(/[\d.]+/g).map(Number)]; });
+      return tramaLavoro(S, function (x, y, p) {
+        var dx = (x - C) / C, dy = (y - C) / C, u = Math.sqrt(dx * dx + dy * dy);
+        if (u < 0.4 || u > 1) return;
+        var f = clamp((u - 0.42) / 0.58, 0, 1), th = Math.atan2(dy, dx), j = 1;
+        while (j < B.length - 1 && B[j][0] < f) j++;
+        var A = B[j - 1], Z = B[j], q = clamp((f - A[0]) / (Z[0] - A[0]), 0, 1);
+        var t = n(Math.cos(th) * 4 + u * 38, Math.sin(th) * 4 + u * 23, 5, 0.55);
+        var ch = 0.45 + 1.1 * t * t + (R() < 0.04 ? 0.6 * R() : 0);
+        p[0] = Math.min(255, (A[1][0] + (Z[1][0] - A[1][0]) * q) * ch);
+        p[1] = Math.min(255, (A[1][1] + (Z[1][1] - A[1][1]) * q) * ch);
+        p[2] = Math.min(255, (A[1][2] + (Z[1][2] - A[1][2]) * q) * ch);
+        p[3] = (A[1][3] + (Z[1][3] - A[1][3]) * q) * clamp(0.25 + 1.1 * t, 0, 1) * liscio((u - 0.4) / 0.05);
+      }, function (cv) { FIN.discoTex = cv; FIN.scalda.push(cv); });
+    }
+    // L'esplosione: getti di plasma dal centro e una nebulosa che riempie i bordi.
+    // Si disegna ingrandendola: la materia viene verso chi guarda ed esce dallo schermo
+    function bangTrama() {
+      var S = 512, C = S / 2, n = rumore(), m = rumore(), a = [0, 0, 0], b = [0, 0, 0];
+      return tramaLavoro(S, function (x, y, p) {
+        var qx = (x - C) / C, qy = (y - C) / C, q = Math.sqrt(qx * qx + qy * qy);
+        if (q > 1) return;
+        var rr = q * 1.75, bordo = 1 - liscio((q - 0.82) / 0.18);
+        var gr = n(qx * 11, qy * 11, 5, 0.62), gn = clamp((gr - 0.42) * 3.5, 0, 1);
+        var pl = gn * gn * Math.exp(-(q / 0.54) * (q / 0.54)) * 6;
+        rampa(rr / 1.2 + 0.1 * (gr - 0.5), a);
+        var wx = m(qx * 3.3, qy * 3.3, 3, 0.5) - 0.5, wy = m(qx * 3.3 + 50, qy * 3.3 + 50, 3, 0.5) - 0.5;
+        var wv = m((qx + wx * 0.24) * 4.3 + 7, (qy + wy * 0.24) * 4.3 + 7, 5, 0.55);
+        var nb = Math.pow(clamp(wv * 1.8 - 0.5, 0, 1), 1.3) * Math.pow(clamp((rr - 0.35) / 0.8, 0, 1), 1.2) * 0.8;
+        rampa(0.55 + 0.45 * clamp(rr / 1.6, 0, 1) + 0.15 * (wv - 0.5), b);
+        var r = 1 - Math.exp(-(a[0] * pl + b[0] * nb) / 255 * 1.05), g = 1 - Math.exp(-(a[1] * pl + b[1] * nb) / 255 * 1.05),
+            bl = 1 - Math.exp(-(a[2] * pl + b[2] * nb) / 255 * 1.05), al = Math.max(r, g, bl) * bordo;
+        if (al < 0.003) return;
+        var mx = Math.max(r, g, bl);
+        p[0] = r / mx * 255; p[1] = g / mx * 255; p[2] = bl / mx * 255; p[3] = al;
+      }, function (cv) {
+        // scie radiali: la stessa trama ripetuta sempre piu' grande, sempre piu' tenue
+        var out = document.createElement('canvas'), g = out.getContext('2d'), N = 16, j;
+        out.width = out.height = S;
+        if (!g) { FIN.bangTex = cv; return; }
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = 0.35; g.drawImage(cv, 0, 0);
+        for (j = 0; j < N; j++) {
+          var f = 1 + 0.55 * j / N, D = S * f;
+          g.globalAlpha = 1.25 * (1 - j / N) / N;
+          g.drawImage(cv, C - D / 2, C - D / 2, D, D);
+        }
+        cv.width = cv.height = 0;
+        FIN.bangTex = out; FIN.scalda.push(out);
+      });
     }
     // Migliaia di stelline, poi disegnate in tre strati: entrano nel buco, poi esplodono col big bang
     function polvereTex() {
@@ -11555,16 +11729,16 @@ function ccDividendiCorrenti(tab) {
         P = FIN.polvere = { cv: cv, g: cv.getContext('2d'), fatti: 0 };
         if (!P.g) { P.cv = null; P.fatti = POLVERE_N; return true; }
       }
-      var g = P.g, quanti = Math.min(500, POLVERE_N - P.fatti);
+      var g = P.g, quanti = Math.min(1000, POLVERE_N - P.fatti);
       for (j = 0; j < quanti; j++) {
         var rr = Math.pow(R(), 0.7) * S * 0.49, a = R() * TAU, x = S / 2 + Math.cos(a) * rr, y = S / 2 + Math.sin(a) * rr;
         var q = R(), rad = 0.5 + q * q * q * 1.7;
-        g.globalAlpha = rnd(0.3, 1);
+        g.globalAlpha = rnd(0.25, 0.9);
         g.fillStyle = pick(TINTE_POLVERE);
-        if (q > 0.97) {
-          g.fillRect(x - rad * 2.6, y - 0.45, rad * 5.2, 0.9); g.fillRect(x - 0.45, y - rad * 2.6, 0.9, rad * 5.2);
-        } else if (rad < 0.85) g.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
-        else { g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill(); }
+        // la trama si vede ingrandita: granelli fini, perche' restino polvere e non fiocchi
+        if (q > 0.97) g.drawImage(alone(pick(TINTE_POLVERE)), x - rad * 3, y - rad * 3, rad * 6, rad * 6);
+        else if (rad < 0.85) g.fillRect(x - 0.4, y - 0.4, 0.8, 0.8);
+        else { g.beginPath(); g.arc(x, y, rad * 0.55, 0, TAU); g.fill(); }
       }
       g.globalAlpha = 1;
       P.fatti += quanti;
@@ -11593,20 +11767,18 @@ function ccDividendiCorrenti(tab) {
               lavori: [], passo: 0, scalda: [], scaldate: false, pronto: false, pagina: null, lett: [], celati: [], am: null, strati: 0,
               paginaAttiva: false, paginaRitorno: false, paginaTornata: false, paginaFine: 0, oros: false, orosTornato: false, orosFine: 0,
               guscio: null, polvere: null, fiammate: [], onde: [], ondeSazio: 0, granelli: [],
-              battito: 0, fb: 0, fbPrima: 0, raggiSeme: [], ondeSeme: [], esp: [], nubi: [], spicchi: [], fuochi: [], lampi: [],
+              battito: 0, fb: 0, fbPrima: 0, raggiSeme: [], ondeSeme: [], esp: [], nubi: [], schegge: [], bangTex: null, fuochi: [], lampi: [], discoTex: null,
               scoppio: false };
       var j;
       // dettagli fissi: il disco, i bracci di materia, il guscio, le linee del risucchio
-      FIN.strisce = []; for (j = 0; j < 60; j++) FIN.strisce.push({ f: Math.pow(R(), 1.4), a: R() * TAU, len: rnd(0.25, 1.0), w: rnd(0.6, 1.8), oro: R() < 0.4 });
       FIN.grumi = []; for (j = 0; j < 44; j++) FIN.grumi.push({ f: Math.pow(R(), 1.2), a: R() * TAU, len: rnd(0.12, 0.5), w: rnd(1, 2.4), caldo: R() < 0.6 });
-      FIN.solchi = []; for (j = 0; j < 20; j++) FIN.solchi.push({ f: rnd(0.04, 0.96), w: rnd(0.006, 0.02), chiaro: R() < 0.55 });
       FIN.scDisco = []; for (j = 0; j < 14; j++) FIN.scDisco.push({ f: R(), a: R() * TAU, ph: R() * TAU });
-      FIN.bracci = []; for (j = 0; j < 3; j++) FIN.bracci.push({ a: j / 3 * TAU + rnd(-0.3, 0.3), col: ['#ff7ab6', '#ffb36b', '#c77dff'][j], w: rnd(0.8, 1.3) });
+      FIN.bracci = []; for (j = 0; j < 3; j++) FIN.bracci.push({ a: j / 3 * TAU + rnd(-0.3, 0.3), col: ['#ff7ab6', '#ffb36b', '#c77dff'][j], w: rnd(0.8, 1.3), jit: [] });
+      FIN.bracci.forEach(function (b) { for (var z = 0; z < 40; z++) b.jit.push(rnd(-1, 1)); });
       FIN.raggi = []; for (j = 0; j < 8; j++) FIN.raggi.push({ a: j / 8 * TAU + rnd(-0.12, 0.12), l: rnd(0.6, 1), w: rnd(0.6, 1.3) });
-      FIN.nodi = []; for (j = 0; j < 26; j++) FIN.nodi.push({ a: R() * TAU, v: rnd(0.95, 1.2), s: rnd(1.2, 2.6), col: pick(TINTE_FILI) });
       FIN.fronte = []; for (j = 0; j < 28; j++) FIN.fronte.push({ a: R() * TAU, ph: R() * TAU });
-      FIN.attesa = []; for (j = 0; j < 18; j++) FIN.attesa.push({ a: R() * TAU, r: rnd(0.18, 0.5), ph: R() * TAU });
-      FIN.linee = []; for (j = 0; j < 36; j++) FIN.linee.push({ a: R() * TAU, r: rnd(0.55, 1.1), d: rnd(0, 0.9) });
+      FIN.attesa = []; for (j = 0; j < 140; j++) FIN.attesa.push({ a: R() * TAU, r: rnd(0.12, 0.55), ph: R() * TAU, s: rnd(1.2, 3.6), oro: R() < 0.6 });
+      FIN.linee = []; for (j = 0; j < 50; j++) FIN.linee.push({ a: R() * TAU, r: rnd(0.55, 1.1), d: rnd(0, 0.9), s: rnd(0.6, 1.4) });
       FIN.orbite = []; for (j = 0; j < 5; j++) FIN.orbite.push({ r: rnd(0.6, 1.4), v: rnd(1.4, 2.6) * (j % 2 ? 1 : -1), ph: R() * TAU, col: pick(TINTE_SEME) });
       // Ogni oggetto ha i suoi tempi: le stelle piu' vicine al buco cadono per prime
       var rmax = 1, ord = stelle.slice();
@@ -11628,7 +11800,7 @@ function ccDividendiCorrenti(tab) {
       });
       // Il lavoro pesante, un pezzo per fotogramma: prima la pagina e le lettere, poi le trame
       FIN.lavori.push(preparaPagina);
-      FIN.lavori.push(filiLavoro(), polvereTex);
+      FIN.lavori.push(gusciPlasma(), discoTrama(), polvereTex, bangTrama());
       // Partendo da solo trova la scena vuota; avviato a mano toglie quel che resta
       eventi.forEach(function (e) { if (e.angolo) angoliLiberi.push(e.angolo); });
       eventi.length = 0; scintille.length = 0;
@@ -11760,7 +11932,7 @@ function ccDividendiCorrenti(tab) {
       [stelle, pianeti, stazioniFisse, navi].forEach(function (l) { l.forEach(function (o) { o.fv = null; o.nb = null; }); });
       // le trame si liberano subito: su iPhone la memoria delle tele conta
       FIN.lett.forEach(function (l) { l.cv.width = l.cv.height = 0; if (l.gl) l.gl.width = l.gl.height = 0; });
-      [FIN.guscio, FIN.polvere && FIN.polvere.cv].forEach(function (cv) { if (cv) cv.width = cv.height = 0; });
+      [FIN.guscio, FIN.bangTex, FIN.discoTex, FIN.polvere && FIN.polvere.cv].forEach(function (cv) { if (cv) cv.width = cv.height = 0; });
       FIN = null;
       visti = {};
       finPuoT = -1;
@@ -12313,10 +12485,14 @@ function ccDividendiCorrenti(tab) {
     function bangCrea() {
       FIN.scoppio = true;
       var sp = FIN.mn / 800 + 0.25, j, a, v;
-      for (j = 0; j < 380; j++) {
+      for (j = 0; j < 115; j++) {
         a = R() * TAU; v = rnd(160, 1150) * sp * (R() < 0.15 ? 1.6 : 1);
         FIN.esp.push({ x: FIN.cx, y: FIN.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, dur: rnd(2.2, 4.6),
-                       r: rnd(0.8, 2.6), col: pick(TINTE_BANG), croce: R() < 0.3 });
+                       r: rnd(0.8, 2.6), col: pick(TINTE_BANG), croce: true });
+      }
+      for (j = 0; j < 240; j++) {
+        FIN.schegge.push({ a: R() * TAU, r0: rnd(0.02, 0.25) * FIN.diag, v: rnd(0.35, 1.3) * FIN.diag, w: rnd(0.6, 2.2) * sp,
+                           t0: rnd(0, 0.9), dur: rnd(1.4, 2.6), col: pick(TINTE_BANG) });
       }
       // e una nuvola di stelline minute, a migliaia, che si allarga piano piano
       for (j = 0; j < 1200; j++) {
@@ -12325,7 +12501,6 @@ function ccDividendiCorrenti(tab) {
                        attrito: rnd(0.9, 1.7), r: rnd(0.45, 1.25), ph: R() * TAU, punto: true,
                        col: TINTE_POLVERE[Math.floor(j / 1200 * TINTE_POLVERE.length)] });
       }
-      for (j = 0; j < 18; j++) FIN.spicchi.push(rnd(0.78, 1.18));
       for (j = 0; j < 7; j++) {
         FIN.nubi.push({ a: R() * TAU, d: rnd(0.12, 0.45) * FIN.diag, R: rnd(0.1, 0.2) * FIN.diag, col: pick(TINTE_NUBI) });
       }
@@ -12387,14 +12562,6 @@ function ccDividendiCorrenti(tab) {
 
     // ── Supernova: scintille che convergono, un punto d'oro, poi una stella e
     // un guscio di gas pieno di filamenti che cresce sempre di piu'
-    function scintilla4(c, x, y, r, rot) {
-      c.save(); c.translate(x, y); c.rotate(rot);
-      c.beginPath();
-      c.moveTo(0, -r); c.quadraticCurveTo(r * 0.1, -r * 0.1, r, 0); c.quadraticCurveTo(r * 0.1, r * 0.1, 0, r);
-      c.quadraticCurveTo(-r * 0.1, r * 0.1, -r, 0); c.quadraticCurveTo(-r * 0.1, -r * 0.1, 0, -r);
-      c.fill();
-      c.restore();
-    }
     function supernova(c, F, k) {
       var cx = FIN.cx, cy = FIN.cy, S = FIN.mn, j;
       var acc = liscio(F / 6.5), cresce = liscio((F - FT.guscio) / (FT.apice - FT.guscio));
@@ -12407,9 +12574,10 @@ function ccDividendiCorrenti(tab) {
       if (F < 7) {
         var aa = liscio(F / 1.2) * (1 - liscio((F - 5) / 1.5)) * k;
         for (j = 0; j < FIN.attesa.length && aa > 0.01; j++) {
-          var at = FIN.attesa[j], ra = at.r * S * (1 - liscio(F / 6.2)), aj = at.a + F * 0.25;
-          stellina(c, cx + Math.cos(aj) * ra, cy + Math.sin(aj) * ra, 0.9 + 0.6 * Math.sin(F * 5 + at.ph), 'rgba(255,224,150,', aa * (0.4 + 0.4 * Math.sin(F * 3 + at.ph)));
+          var at = FIN.attesa[j], ra = at.r * S * (1 - liscio(F / 6.2)), aj = at.a + F * 0.25 + 2.2 * liscio(F / 6.2);
+          luce(c, at.oro ? '#ffd98a' : '#fff3d0', cx + Math.cos(aj) * ra, cy + Math.sin(aj) * ra, at.s * 1.6 * (1 + 0.35 * Math.sin(F * 5 + at.ph)), aa * (0.75 + 0.25 * Math.sin(F * 3 + at.ph)));
         }
+        c.globalAlpha = 1;
       }
       if (ag > 0.01 && Rg > 3) {
         // nebulosa: luce calda dentro, rosa sul fronte d'urto
@@ -12421,62 +12589,29 @@ function ccDividendiCorrenti(tab) {
         neb.addColorStop(0.9, 'rgba(244,143,177,' + (0.07 * ag) + ')');
         neb.addColorStop(1, 'rgba(244,143,177,0)');
         c.fillStyle = neb; c.beginPath(); c.arc(cx, cy, Re, 0, TAU); c.fill();
-        // fronte d'urto interno, piu' freddo
-        c.strokeStyle = 'rgba(128,203,196,' + (0.16 * ag) + ')'; c.lineWidth = Math.max(1, Rg * 0.01);
-        c.beginPath(); c.arc(cx, cy, Rg * 0.62, 0, TAU); c.stroke();
         // centinaia di filamenti: due trame che girano piano in versi opposti
         var gira = 0.8 * Math.pow(liscio((F - FT.crollo) / 9), 2) * FIN.verso;
         for (j = 0; j < 2 && FIN.guscio; j++) {
           var Ds = Rg * (j ? 1.05 : 1) / 0.42;
-          c.save(); c.globalAlpha = ag * (j ? 0.5 : 0.75); c.translate(cx, cy);
+          c.save(); c.globalAlpha = ag * (j ? 0.32 : 0.55); c.globalCompositeOperation = 'lighter'; c.translate(cx, cy);
           c.rotate((j ? -0.013 : 0.01) * F + gira * (j ? 0.6 : 1) + j * 2.2);
           c.drawImage(FIN.guscio, -Ds / 2, -Ds / 2, Ds, Ds);
           c.restore();
         }
-        // filamenti morbidi che ondeggiano
-        for (j = 0; j < 2; j++) {
-          var rf = Rg * (0.9 + j * 0.07);
-          c.strokeStyle = (j ? 'rgba(128,203,196,' : 'rgba(255,170,205,') + (0.2 * ag) + ')';
-          c.lineWidth = 1;
-          c.beginPath();
-          for (var q = 0; q <= 72; q++) {
-            var aq = q / 72 * TAU, w = 1 + 0.025 * Math.sin(aq * (3 + j * 2) + F * 0.25 + j * 2) + 0.012 * Math.sin(aq * 7 - F * 0.2);
-            var px = cx + Math.cos(aq) * rf * w, py = cy + Math.sin(aq) * rf * w;
-            if (q) c.lineTo(px, py); else c.moveTo(px, py);
-          }
-          c.stroke();
-        }
-        // frammenti che corrono davanti al guscio, con la loro scia
-        c.lineCap = 'round';
-        for (j = 0; j < FIN.nodi.length; j++) {
-          var nd = FIN.nodi[j], rn = Rg * nd.v, an = nd.a + gira * 0.7, cn = Math.cos(an), sn = Math.sin(an);
-          c.strokeStyle = rgba(nd.col, 0.45 * ag); c.lineWidth = nd.s;
-          c.beginPath(); c.moveTo(cx + cn * rn * 0.9, cy + sn * rn * 0.9); c.lineTo(cx + cn * rn, cy + sn * rn); c.stroke();
-          c.fillStyle = 'rgba(255,248,252,' + (0.8 * ag) + ')';
-          c.beginPath(); c.arc(cx + cn * rn, cy + sn * rn, nd.s * 0.7, 0, TAU); c.fill();
-        }
-        // il fronte d'urto: un anello netto e luminoso, con punti che brillano
-        c.strokeStyle = 'rgba(255,210,230,' + (0.1 * ag) + ')'; c.lineWidth = Math.max(3, Rg * 0.045);
-        c.beginPath(); c.arc(cx, cy, Rg * 0.99, 0, TAU); c.stroke();
-        c.strokeStyle = 'rgba(255,240,248,' + (0.45 * ag) + ')'; c.lineWidth = Math.max(1, Rg * 0.007);
-        c.beginPath(); c.arc(cx, cy, Rg, 0, TAU); c.stroke();
+        // sul fronte, punti che brillano
         for (j = 0; j < FIN.fronte.length; j++) {
           var fp = FIN.fronte[j], tw = Math.max(0, Math.sin(F * 2.2 + fp.ph));
           if (tw < 0.02) continue;
-          stellina(c, cx + Math.cos(fp.a + gira) * Rg, cy + Math.sin(fp.a + gira) * Rg, 1.1 + tw, 'rgba(255,245,250,', ag * tw * 0.8);
+          luce(c, '#fff5fa', cx + Math.cos(fp.a + gira) * Rg, cy + Math.sin(fp.a + gira) * Rg, (1.1 + tw) * 2.4, ag * tw * 0.8);
         }
+        c.globalAlpha = 1;
       }
       if (lum > 0.005) {
         c.globalCompositeOperation = 'lighter';
         if (ag > 0.01) {
           for (j = 0; j < FIN.raggi.length; j++) {
-            var rg = FIN.raggi[j], ar = rg.a + F * 0.02, L = Rg * 0.9 * rg.l, wr = Math.max(1.5, Rg * 0.014 * rg.w);
-            var gl = c.createLinearGradient(cx, cy, cx + Math.cos(ar) * L, cy + Math.sin(ar) * L);
-            gl.addColorStop(0, 'rgba(255,240,210,' + (0.09 * ag * lum) + ')'); gl.addColorStop(1, 'rgba(255,200,160,0)');
-            c.fillStyle = gl;
-            c.beginPath(); c.moveTo(cx - Math.sin(ar) * wr, cy + Math.cos(ar) * wr);
-            c.lineTo(cx + Math.cos(ar) * L, cy + Math.sin(ar) * L); c.lineTo(cx + Math.sin(ar) * wr, cy - Math.cos(ar) * wr);
-            c.closePath(); c.fill();
+            var rg = FIN.raggi[j];
+            raggio(c, cx, cy, rg.a + F * 0.02, Rg * 0.9 * rg.l, Math.max(3, Rg * 0.05 * rg.w), '#ffe6c8', 0.35 * ag * lum);
           }
         }
         var Rh = S * (0.03 + 0.085 * cresce) * (1 + 0.12 * batte) * (1 - 0.85 * crolla);
@@ -12487,58 +12622,40 @@ function ccDividendiCorrenti(tab) {
         gh.addColorStop(0.65, 'rgba(255,140,60,' + (0.16 * lum) + ')');
         gh.addColorStop(1, 'rgba(255,100,60,0)');
         c.fillStyle = gh; c.beginPath(); c.arc(cx, cy, Rh, 0, TAU); c.fill();
-        // un anello di luce attorno al nucleo, come in un obiettivo
-        c.strokeStyle = 'rgba(255,230,190,' + (0.16 * Math.min(1, lum)) + ')'; c.lineWidth = 1;
-        c.beginPath(); c.arc(cx, cy, Rh * 1.55, 0, TAU); c.stroke();
-        // quattro punte di luce che sfumano verso l'esterno, e sei raggi sottili che girano
-        var Ls = S * (0.05 + 0.16 * cresce) * Math.min(1, lum);
-        for (j = 0; j < 10; j++) {
-          var sei = j >= 4, as = sei ? (j - 4) / 6 * TAU + F * 0.06 + Math.PI / 6 : j * Math.PI / 2;
-          var Lj = sei ? Ls * 0.55 : Ls, wj = sei ? 0.7 : 1.4;
-          var gs = c.createLinearGradient(cx, cy, cx + Math.cos(as) * Lj, cy + Math.sin(as) * Lj);
-          gs.addColorStop(0, 'rgba(255,250,235,' + ((sei ? 0.4 : 0.7) * Math.min(1, lum)) + ')'); gs.addColorStop(1, 'rgba(255,250,235,0)');
-          c.fillStyle = gs;
-          c.beginPath(); c.moveTo(cx - Math.sin(as) * wj, cy + Math.cos(as) * wj);
-          c.lineTo(cx + Math.cos(as) * Lj, cy + Math.sin(as) * Lj); c.lineTo(cx + Math.sin(as) * wj, cy - Math.cos(as) * wj);
-          c.closePath(); c.fill();
-        }
-        var Ss = S * (0.016 + 0.04 * cresce) * (1 + 0.15 * batte) * (1 - crolla);
-        c.globalCompositeOperation = 'source-over';
-        c.fillStyle = 'rgba(255,255,255,' + Math.min(1, lum) + ')';
-        scintilla4(c, cx, cy, Ss, F * 0.05);
-        c.fillStyle = 'rgba(255,224,130,' + (0.85 * Math.min(1, lum)) + ')';
-        scintilla4(c, cx, cy, Ss * 0.62, F * 0.05 + Math.PI / 4);
+        // le punte di luce della stella, sfumate, che girano piano
+        stellaLuce(c, cx, cy, S * (0.05 + 0.16 * cresce) * Math.min(1, lum) * 1.1 * (1 + 0.08 * batte), F * 0.015, Math.min(1, lum));
       }
       c.restore();
     }
     // Il crollo: la luce viene risucchiata al centro, onde che si stringono,
     // e quando nasce il buco un lampo ad anello
+    // Flussi di granelli che scendono a spirale verso il centro, con la loro scia
+    function flussi(c, F, t0, R0, dur, rit, col, k) {
+      var cx = FIN.cx, cy = FIN.cy, j, q;
+      for (j = 0; j < FIN.linee.length; j++) {
+        var ln = FIN.linee[j], p = clamp((F - t0 - ln.d * rit) / dur, 0, 1);
+        if (p <= 0 || p >= 1) continue;
+        var a = Math.sin(Math.PI * p) * k;
+        for (q = 0; q < 3; q++) {
+          var pq = Math.max(0, p - q * 0.05), r = R0 * ln.r * Math.pow(1 - pq, 1.5) + 2, an = ln.a + FIN.verso * 1.3 * pq * pq;
+          luce(c, col, cx + Math.cos(an) * r, cy + Math.sin(an) * r, (2.8 - q * 0.6) * ln.s, a * (0.6 - q * 0.16));
+        }
+      }
+      c.globalAlpha = 1;
+    }
     function crollo(c, F, k) {
       var R0 = FIN.rGuscio * 0.45, cx = FIN.cx, cy = FIN.cy, j;
-      c.save();
-      c.lineCap = 'round';
-      for (j = 0; j < FIN.linee.length; j++) {
-        var ln = FIN.linee[j], p = clamp((F - FT.crollo + 0.3 - ln.d * 0.6) / 1.8, 0, 1);
-        if (p <= 0 || p >= 1) continue;
-        var r = R0 * ln.r * Math.pow(1 - p, 1.5) + 2, len = 28 * (1 - p) + 4;
-        c.strokeStyle = 'rgba(255,236,210,' + (Math.sin(Math.PI * p) * 0.5 * k) + ')'; c.lineWidth = 1.3;
-        c.beginPath(); c.moveTo(cx + Math.cos(ln.a) * r, cy + Math.sin(ln.a) * r);
-        c.lineTo(cx + Math.cos(ln.a) * (r + len), cy + Math.sin(ln.a) * (r + len)); c.stroke();
-      }
+      c.save(); c.globalCompositeOperation = 'lighter';
+      flussi(c, F, FT.crollo - 0.3, R0, 1.8, 0.6, '#ffecd2', k);
       var COLORI_ONDE = ['200,190,255', '255,190,230', '170,230,255', '200,190,255', '255,220,170'];
       for (j = 0; j < 5; j++) {
         var q = (F - FT.crollo - 0.6 - j * 0.35) / 1.6;
         if (q <= 0 || q >= 1) continue;
         var rr = R0 + (Math.max(2, FIN.rbh * 0.6) - R0) * liscio(q);
-        c.strokeStyle = 'rgba(' + COLORI_ONDE[j] + ',' + (Math.sin(Math.PI * q) * 0.45 * k) + ')';
-        c.lineWidth = 2 - q;
-        c.beginPath(); c.arc(cx, cy, rr, 0, TAU); c.stroke();
+        fascia(c, cx, cy, rr, Math.max(4, rr * 0.12), COLORI_ONDE[j], Math.sin(Math.PI * q) * 0.35 * k);
       }
       var b = (F - FT.ombra) / 1.3;
-      if (b > 0 && b < 1) {
-        c.strokeStyle = 'rgba(255,246,225,' + ((1 - b) * (1 - b) * 0.7 * k) + ')'; c.lineWidth = 2.5 * (1 - b) + 0.5;
-        c.beginPath(); c.arc(cx, cy, FIN.rbh * (0.4 + 3 * fuori3(b)), 0, TAU); c.stroke();
-      }
+      if (b > 0 && b < 1) fascia(c, cx, cy, FIN.rbh * (0.4 + 3 * fuori3(b)), FIN.rbh * 0.5, '255,246,225', (1 - b) * (1 - b) * 0.6 * k);
       c.restore();
     }
 
@@ -12566,119 +12683,72 @@ function ccDividendiCorrenti(tab) {
       lg.addColorStop(chiaro, 'rgba(255,248,220,0.22)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)');
       lg.addColorStop(1 - chiaro, 'rgba(120,0,60,0.22)');
       c.fillStyle = lg; c.fill();
-      // solchi sottili, chiari e scuri, come negli anelli di Saturno
-      for (j = 0; j < FIN.solchi.length; j++) {
-        var sl = FIN.solchi[j], rr = ri + (ro - ri) * sl.f;
-        c.strokeStyle = sl.chiaro ? 'rgba(255,250,235,' + (0.3 * (1 - sl.f)) + ')' : 'rgba(50,10,70,' + (0.25 + 0.1 * sl.f) + ')';
-        c.lineWidth = Math.max(0.6, rs * sl.w);
-        c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.stroke();
+      // la materia del disco: granelli e strisce di gas che girano
+      if (FIN.discoTex) {
+        c.save(); c.clip(); c.rotate(FIN.giroDisco * 1.1); c.globalAlpha = D * 0.9;
+        c.drawImage(FIN.discoTex, -ro, -ro, ro * 2, ro * 2);
+        c.restore();
       }
-      // grumi caldi a due toni e strisce, piu' svelti verso l'interno
-      c.lineCap = 'round';
+      // grumi caldi, piu' svelti verso l'interno, come nuvole di luce
+      c.globalCompositeOperation = 'lighter';
       for (j = 0; j < FIN.grumi.length; j++) {
         var gm = FIN.grumi[j], rg = ri + (ro - ri) * gm.f, wv = Math.pow(ri / rg, 1.5), ag = gm.a + FIN.giroDisco * 1.6 * wv;
         if (ritaglio && !versoDiNoi(ag - gm.len, ag)) continue;
-        var lw = Math.max(1, gm.w * rs * 0.045);
-        c.strokeStyle = gm.caldo ? 'rgba(255,190,90,0.75)' : 'rgba(255,120,150,0.6)'; c.lineWidth = lw;
-        c.beginPath(); c.arc(0, 0, rg, ag - gm.len, ag); c.stroke();
-        c.strokeStyle = 'rgba(255,252,235,0.85)'; c.lineWidth = lw * 0.45;
-        c.beginPath(); c.arc(0, 0, rg, ag - gm.len * 0.75, ag - gm.len * 0.1); c.stroke();
+        var lw = Math.max(1.5, gm.w * rs * 0.06), z;
+        for (z = 0; z < 3; z++) {
+          var az = ag - gm.len * z / 3;
+          luce(c, gm.caldo ? '#ffbe5a' : '#ff7896', Math.cos(az) * rg, Math.sin(az) * rg, lw * (1.5 - z * 0.25), D * (0.42 - z * 0.1));
+        }
       }
-      for (j = 0; j < FIN.strisce.length; j++) {
-        var s = FIN.strisce[j], r = ri + (ro - ri) * s.f, w = Math.pow(ri / r, 1.5);
-        var a = s.a + FIN.giroDisco * 1.6 * w, len = s.len * (0.5 + 0.5 * w);
-        if (ritaglio && !versoDiNoi(Math.min(a, a - len * FIN.verso), Math.max(a, a - len * FIN.verso))) continue;
-        c.strokeStyle = s.oro ? 'rgba(255,236,170,' + (0.5 * (1 - s.f)) + ')' : 'rgba(255,255,255,' + (0.42 * (1 - s.f)) + ')';
-        c.lineWidth = Math.max(0.8, s.w * rs * 0.03);
-        c.beginPath(); c.arc(0, 0, r, a - len * FIN.verso, a, FIN.verso < 0); c.stroke();
-      }
-      // bordo interno incandescente
-      c.strokeStyle = 'rgba(255,255,250,0.9)'; c.lineWidth = Math.max(1, rs * 0.04);
-      c.beginPath(); c.arc(0, 0, ri, 0, TAU); c.stroke();
-      // lo spessore del disco sul davanti, col suo filo d'inchiostro
-      if (!ritaglio) {
-        c.strokeStyle = 'rgba(40,10,60,0.4)'; c.lineWidth = 3;
-        c.beginPath(); c.arc(0, 2.5 / FIN.q, ro * 0.97, 0.15, Math.PI - 0.15); c.stroke();
-        c.strokeStyle = 'rgba(6,10,24,0.35)'; c.lineWidth = 1.2;
-        c.beginPath(); c.arc(0, 0, ro * 0.985, 0, Math.PI); c.stroke();
-      }
+      c.globalAlpha = D;
+      // bordo interno incandescente, sfumato
+      fascia(c, 0, 0, ri, Math.max(2, rs * 0.12), '255,255,250', 0.8);
       c.globalAlpha = 1;
       c.restore();
     }
     function lente(c, rs, D, sopra) {
       c.save(); c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa);
-      var j;
-      if (sopra) {
-        // l'immagine del disco piegata dalla gravita': un arco spesso sopra l'ombra, a bande
-        var gs = c.createRadialGradient(0, 0, rs, 0, 0, rs * 1.55);
-        gs.addColorStop(0, 'rgba(255,250,232,' + D + ')'); gs.addColorStop(0.18, 'rgba(255,226,150,' + (0.9 * D) + ')');
-        gs.addColorStop(0.5, 'rgba(255,160,80,' + (0.45 * D) + ')'); gs.addColorStop(1, 'rgba(255,110,90,0)');
-        c.fillStyle = gs;
-        c.beginPath(); c.arc(0, 0, rs * 1.55, Math.PI, TAU); c.arc(0, 0, rs, TAU, Math.PI, true); c.closePath(); c.fill();
-        var lg = c.createLinearGradient(-rs * 1.55, 0, rs * 1.55, 0), chiaro = FIN.verso > 0 ? 1 : 0;
-        lg.addColorStop(chiaro, 'rgba(255,255,240,' + (0.25 * D) + ')'); lg.addColorStop(0.5, 'rgba(255,255,255,0)');
-        lg.addColorStop(1 - chiaro, 'rgba(90,0,50,' + (0.2 * D) + ')');
-        c.fillStyle = lg; c.fill();
-        for (j = 0; j < 3; j++) {
-          c.strokeStyle = (j === 1 ? 'rgba(120,40,30,' : 'rgba(255,250,235,') + ((0.35 - j * 0.07) * D) + ')';
-          c.lineWidth = Math.max(0.6, rs * 0.018);
-          c.beginPath(); c.arc(0, 0, rs * (1.1 + j * 0.13), Math.PI + 0.12, TAU - 0.12); c.stroke();
-        }
-      } else {
-        // e uno sottile sotto, che passa dietro alla parte vicina del disco
-        var gi = c.createRadialGradient(0, 0, rs, 0, 0, rs * 1.22);
-        gi.addColorStop(0, 'rgba(255,246,225,' + (0.85 * D) + ')'); gi.addColorStop(0.4, 'rgba(255,200,120,' + (0.4 * D) + ')');
-        gi.addColorStop(1, 'rgba(255,140,90,0)');
-        c.fillStyle = gi;
-        c.beginPath(); c.arc(0, 0, rs * 1.22, 0, Math.PI); c.arc(0, 0, rs, Math.PI, 0, true); c.closePath(); c.fill();
-      }
+      // l'immagine del disco piegata dalla gravita': sopra un alone ampio, sotto uno piu' sottile.
+      // Nessun bordo: sfuma tutto attorno e l'ombra nera ne copre il centro
+      var y0 = sopra ? -rs * 0.35 : rs * 0.25, sx = sopra ? 1.6 : 1.25, sy = sopra ? 1.1 : 0.6, a = sopra ? 1 : 0.7;
+      c.translate(0, y0); c.scale(sx, sy);
+      var g = c.createRadialGradient(0, 0, 0, 0, 0, rs);
+      g.addColorStop(0, 'rgba(255,250,232,' + (0.9 * a * D) + ')'); g.addColorStop(0.55, 'rgba(255,214,140,' + (0.5 * a * D) + ')');
+      g.addColorStop(0.8, 'rgba(255,150,90,' + (0.18 * a * D) + ')'); g.addColorStop(1, 'rgba(255,110,90,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, rs, 0, TAU); c.fill();
       c.restore();
     }
-    // Bracci di materia che arrivano da fuori e si avvolgono attorno al disco:
-    // tre passate sempre piu' corte e sottili, il braccio sfuma verso l'esterno
     function bracci(c, rs, ro, D) {
-      var cresce = liscio((FIN.t - FT.ombra - 1) / 9) * (1 - liscio((FIN.t - FT.implode) / 1.5)), j, z, q, N = 18;
+      var cresce = liscio((FIN.t - FT.ombra - 1) / 9) * (1 - liscio((FIN.t - FT.implode) / 1.5)), j, z, N = 40;
       if (cresce < 0.02) return;
       c.save(); c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa); c.scale(1, FIN.q);
-      c.lineCap = 'round'; c.lineJoin = 'round'; c.globalCompositeOperation = 'lighter';
+      c.globalCompositeOperation = 'lighter';
       for (j = 0; j < FIN.bracci.length; j++) {
         var b = FIN.bracci[j];
-        for (q = 0; q < 3; q++) {
-          var fino = N * (1 - q * 0.3);
-          c.beginPath();
-          for (z = 0; z <= fino; z++) {
-            var s = 1.1 * cresce * z / N, r = ro * (1 + 0.95 * s), a = b.a + FIN.giroDisco * 0.35 - FIN.verso * s * 2.3;
-            if (z) c.lineTo(Math.cos(a) * r, Math.sin(a) * r); else c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-          }
-          c.strokeStyle = rgba(b.col, (0.1 + 0.08 * q) * D); c.lineWidth = Math.max(1, rs * b.w * (0.16 - 0.045 * q));
-          c.stroke();
+        for (z = 0; z < N; z++) {
+          var u = z / N, s = 1.1 * cresce * u, jt = b.jit[z];
+          var r = ro * (1 + 0.95 * s) + jt * rs * 0.22 * (0.3 + u), a = b.a + FIN.giroDisco * 0.35 - FIN.verso * s * 2.3 + jt * 0.03;
+          luce(c, b.col, Math.cos(a) * r, Math.sin(a) * r, rs * b.w * (0.24 - 0.13 * u) * (0.7 + 0.5 * Math.abs(jt)), (0.26 - 0.17 * u) * D);
         }
       }
       c.restore();
     }
-    // Getti di luce lungo l'asse del disco, con nodi luminosi che corrono via
+    // Getti di gas lungo l'asse del disco, con nodi luminosi che corrono via
     function getti(c, rs, D) {
       var f = FIN.getto * D;
       if (f < 0.02) return;
-      var L = rs * (1.2 + 3.6 * f) * (1 + 0.25 * FIN.gettoLampo), F = FIN.t, j, s;
+      var L = rs * (1.2 + 3.6 * f) * (1 + 0.25 * FIN.gettoLampo), F = FIN.t, j, s, tx = gettoTex();
       c.save(); c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa); c.globalCompositeOperation = 'lighter';
       for (s = -1; s <= 1; s += 2) {
-        var b0 = rs * 0.55 * s, b1 = (rs * 0.55 + L) * s, w0 = rs * 0.14, w1 = rs * (0.38 + 0.3 * f);
-        var g = c.createLinearGradient(0, b0, 0, b1);
-        g.addColorStop(0, 'rgba(200,240,255,' + (0.34 * f) + ')'); g.addColorStop(0.35, 'rgba(120,170,255,' + (0.15 * f) + ')');
-        g.addColorStop(1, 'rgba(90,110,255,0)');
-        c.fillStyle = g;
-        c.beginPath(); c.moveTo(-w0, b0); c.lineTo(-w1, b1); c.lineTo(w1, b1); c.lineTo(w0, b0); c.closePath(); c.fill();
-        var g2 = c.createLinearGradient(0, b0, 0, b1);
-        g2.addColorStop(0, 'rgba(255,255,255,' + (0.5 * f) + ')'); g2.addColorStop(1, 'rgba(160,220,255,0)');
-        c.fillStyle = g2;
-        c.beginPath(); c.moveTo(-w0 * 0.3, b0); c.lineTo(-w0 * 0.12, b1); c.lineTo(w0 * 0.12, b1); c.lineTo(w0 * 0.3, b0); c.closePath(); c.fill();
+        var b0 = rs * 0.55, w1 = rs * (0.38 + 0.3 * f);
+        c.save(); c.scale(1, s);
+        c.globalAlpha = Math.min(1, 1.3 * f);
+        c.drawImage(tx, -w1 * 1.8, b0, w1 * 3.6, L);
         for (j = 0; j < 5; j++) {
-          var fr = (j / 5 + F * (0.3 + 0.08 * j)) % 1, y = b0 + (b1 - b0) * fr, rr = rs * (0.1 + 0.1 * fr) * (1 + FIN.gettoLampo * 0.5);
-          var gk = c.createRadialGradient(0, y, 0, 0, y, rr);
-          gk.addColorStop(0, 'rgba(240,250,255,' + ((1 - fr) * 0.6 * f) + ')'); gk.addColorStop(1, 'rgba(140,190,255,0)');
-          c.fillStyle = gk; c.beginPath(); c.arc(0, y, rr, 0, TAU); c.fill();
+          var fr = (j / 5 + F * (0.3 + 0.08 * j)) % 1, rr = rs * (0.1 + 0.1 * fr) * (1 + FIN.gettoLampo * 0.5);
+          luce(c, '#dcecff', 0, b0 + L * fr, rr * 1.8, (1 - fr) * 0.6 * f);
         }
+        c.restore();
       }
       c.restore();
     }
@@ -12691,8 +12761,9 @@ function ccDividendiCorrenti(tab) {
         var a = D * liscio(gr.t / 0.6) * liscio((gr.r - 0.43) / 0.25) * 0.9 * k;
         if (a < 0.02) continue;
         sulDisco(gr.r * ro, gr.phi, FIN.q);
-        c.fillStyle = rgba(gr.col, a); c.beginPath(); c.arc(PX.x, PX.y, gr.s, 0, TAU); c.fill();
+        luce(c, gr.col, PX.x, PX.y, gr.s * 2.8, a);
       }
+      c.globalAlpha = 1;
     }
     function bucoDietro(c, k) {
       var rs = FIN.rs, cx = FIN.cx, cy = FIN.cy, D = FIN.dal * k, ro = rs * 3.1 * FIN.dsc, ri = rs * 1.32, j;
@@ -12702,14 +12773,10 @@ function ccDividendiCorrenti(tab) {
       h.addColorStop(1, 'rgba(60,40,160,0)');
       c.fillStyle = h; c.beginPath(); c.arc(cx, cy, rs * 5.5, 0, TAU); c.fill();
       // lo spazio piegato: un anello tenue di luce lontana e le onde gravitazionali
-      if (D > 0.01) {
-        c.strokeStyle = 'rgba(190,200,255,' + (0.07 * D) + ')'; c.lineWidth = Math.max(1, rs * 0.06);
-        c.beginPath(); c.arc(cx, cy, rs * 2.6, 0, TAU); c.stroke();
-      }
+      if (D > 0.01) fascia(c, cx, cy, rs * 2.6, rs * 1.1, '190,200,255', 0.07 * D);
       for (j = 0; j < FIN.onde.length; j++) {
         var o = FIN.onde[j], uo = o.t / 2.6;
-        c.strokeStyle = 'rgba(200,190,255,' + (0.16 * o.forza * (1 - uo) * liscio(uo / 0.06) * k) + ')'; c.lineWidth = 1.5;
-        c.beginPath(); c.arc(cx, cy, rs * 1.5 + FIN.diag * 0.55 * fuori3(uo), 0, TAU); c.stroke();
+        fascia(c, cx, cy, rs * 1.5 + FIN.diag * 0.55 * fuori3(uo), 50 + 70 * (1 - uo), '200,190,255', 0.12 * o.forza * (1 - uo) * (1 - uo) * liscio(uo / 0.06) * k);
       }
       if (D > 0.01) {
         bracci(c, rs, ro, D);
@@ -12723,32 +12790,24 @@ function ccDividendiCorrenti(tab) {
           if (tw < 0.05) continue;
           var rr = ri + (ro - ri) * sd.f;
           sulDisco(rr, sd.a + FIN.giroDisco * 1.6 * Math.pow(ri / rr, 1.5), FIN.q);
-          stellina(c, PX.x, PX.y, Math.max(0.8, rs * 0.05) * (0.6 + tw), 'rgba(255,250,230,', D * tw * 0.9);
+          luce(c, '#fffae6', PX.x, PX.y, Math.max(1.6, rs * 0.11) * (0.6 + tw), D * tw * 0.9);
         }
+        c.globalAlpha = 1;
         granelli(c, ro, D, false);
       }
       if (FIN.fiammate.length) fiammate(c, false);
       c.fillStyle = '#000'; c.beginPath(); c.arc(cx, cy, rs, 0, TAU); c.fill();
       if (af > 0.01) {
-        c.strokeStyle = 'rgba(255,190,120,' + (0.22 * af) + ')'; c.lineWidth = Math.max(2, rs * 0.18);
-        c.beginPath(); c.arc(cx, cy, rs * 1.03, 0, TAU); c.stroke();
-        c.strokeStyle = 'rgba(255,248,230,' + (0.95 * af) + ')'; c.lineWidth = Math.max(1, rs * 0.035);
-        c.beginPath(); c.arc(cx, cy, rs * 1.01, 0, TAU); c.stroke();
-        // il secondo anello, sottilissimo, appena fuori dal primo
-        c.strokeStyle = 'rgba(255,236,210,' + (0.35 * af) + ')'; c.lineWidth = Math.max(0.6, rs * 0.012);
-        c.beginPath(); c.arc(cx, cy, rs * 1.075, 0, TAU); c.stroke();
+        // l'anello di luce attorno all'ombra: un alone caldo, una fascia chiara, un velo appena fuori
+        fascia(c, cx, cy, rs * 1.06, Math.max(3, rs * 0.22), '255,190,120', 0.28 * af);
+        fascia(c, cx, cy, rs * 1.015, Math.max(2, rs * 0.06), '255,248,230', 0.9 * af);
+        fascia(c, cx, cy, rs * 1.09, Math.max(1.5, rs * 0.03), '255,236,210', 0.3 * af);
       }
     }
     function bucoDavanti(c, k) {
       var rs = FIN.rs, D = FIN.dal * k, ro = rs * 3.1 * FIN.dsc, ri = rs * 1.32;
       if (D < 0.01 || !(ro > ri)) return;
       discoAccr(c, ri, ro, D, true);
-      c.save();
-      c.beginPath(); c.arc(FIN.cx, FIN.cy, rs * 1.05, 0, TAU); c.clip();
-      c.translate(FIN.cx, FIN.cy); c.rotate(FIN.alfa); c.scale(1, FIN.q);
-      c.strokeStyle = 'rgba(6,10,24,' + (0.4 * D) + ')'; c.lineWidth = 1.2;
-      c.beginPath(); c.arc(0, 0, ri, 0, Math.PI); c.stroke();
-      c.restore();
       granelli(c, ro, D, true);
     }
     // Fiammate: quelle sulla meta' lontana restano dietro l'ombra
@@ -12769,22 +12828,12 @@ function ccDividendiCorrenti(tab) {
     }
     // Quando implode: la luce rimasta corre al centro e un ultimo punto si spegne
     function risucchio(c, F, k) {
-      var cx = FIN.cx, cy = FIN.cy, j;
-      c.save(); c.lineCap = 'round'; c.globalCompositeOperation = 'lighter';
-      for (j = 0; j < FIN.linee.length; j++) {
-        var ln = FIN.linee[j], p = clamp((F - FT.implode + 0.4 - ln.d * 0.9) / 2.4, 0, 1);
-        if (p <= 0 || p >= 1) continue;
-        var r = FIN.diag * 0.45 * ln.r * Math.pow(1 - p, 1.6) + 2, len = 36 * (1 - p) + 6;
-        c.strokeStyle = 'rgba(255,225,190,' + (Math.sin(Math.PI * p) * 0.55 * k) + ')'; c.lineWidth = 1.4;
-        c.beginPath(); c.moveTo(cx + Math.cos(ln.a) * r, cy + Math.sin(ln.a) * r);
-        c.lineTo(cx + Math.cos(ln.a) * (r + len), cy + Math.sin(ln.a) * (r + len)); c.stroke();
-      }
+      var cx = FIN.cx, cy = FIN.cy;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      flussi(c, F, FT.implode - 0.4, FIN.diag * 0.45, 2.4, 0.9, '#ffe1be', k);
       var pz = (F - FT.spento + 0.65) / 0.6;
       if (pz > 0 && pz < 1) {
-        var a = Math.sin(Math.PI * pz) * k;
-        c.fillStyle = 'rgba(255,255,255,' + a + ')';
-        scintilla4(c, cx, cy, 2 + 9 * (1 - pz), pz * 2);
-        c.beginPath(); c.arc(cx, cy, 1.5 * (1 - pz) + 0.5, 0, TAU); c.fill();
+        stellaLuce(c, cx, cy, (2 + 9 * (1 - pz)) * 2.2, pz * 2, Math.sin(Math.PI * pz) * k);
       }
       c.restore();
     }
@@ -12802,7 +12851,7 @@ function ccDividendiCorrenti(tab) {
           a = liscio((F - t0) / 2) * (1 - liscio((F - (FT.spento - 1.1)) / 0.8));
           s = (1.25 + 0.2 * j) * Math.pow(1 - p, 1.5);
           rot = FIN.verso * ((F - t0) * (0.25 + 0.12 * j) + Math.pow(p, 3) * (5 + 2 * j));
-          fl = 1 - 0.55 * p; copie = 2; giro = 0.05;
+          fl = 1 - 0.55 * p;
         } else if (F < FT.bang) {
           if (j) continue;
           var us = clamp((F - FT.seme) / (FT.bang - FT.seme), 0, 1);
@@ -12846,25 +12895,26 @@ function ccDividendiCorrenti(tab) {
       c.save();
       c.globalCompositeOperation = 'lighter';
       FIN.ondeSeme.forEach(function (o) {
-        var r = 4 + o.t * (60 + 90 * o.f) * sc, a = liscio(o.t / 0.1) * (1 - o.t / 2) * 0.35 * nasce;
-        c.strokeStyle = rgbaV(col, a); c.lineWidth = 1.2;
-        c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+        var r = 4 + o.t * (60 + 90 * o.f) * sc;
+        fascia(c, cx, cy, r, 6 + r * 0.12, col.join(','), liscio(o.t / 0.1) * (1 - o.t / 2) * 0.3 * nasce);
       });
-      c.lineCap = 'round';
       FIN.raggiSeme.forEach(function (n) {
         var a = liscio(n.r / 40) * 0.7 * nasce;
-        c.strokeStyle = rgba(n.c, a); c.lineWidth = 1.1;
-        c.beginPath(); c.moveTo(cx + Math.cos(n.a) * n.r, cy + Math.sin(n.a) * n.r);
-        c.lineTo(cx + Math.cos(n.a) * (n.r + n.l), cy + Math.sin(n.a) * (n.r + n.l)); c.stroke();
+        for (var q = 0; q < 4; q++) {
+          var rq = n.r + n.l * q / 3;
+          luce(c, n.c, cx + Math.cos(n.a) * rq, cy + Math.sin(n.a) * rq, 2.4 - q * 0.45, a * (1 - q * 0.22));
+        }
       });
-      // scintille che gli girano attorno, sempre piu' vicine
+      // scintille che gli girano attorno, sempre piu' vicine, con la loro scia
       for (j = 0; j < FIN.orbite.length; j++) {
-        var ob = FIN.orbite[j], ro = (8 + 26 * u) * ob.r * (1 - 0.7 * ins) * sc, ao = ob.ph + F * ob.v * (1 + 2 * ins);
-        c.strokeStyle = rgba(ob.col, 0.55 * nasce); c.lineWidth = 1.4;
-        c.beginPath(); c.arc(cx, cy, ro, ao - 0.6 * Math.sign(ob.v), ao, ob.v < 0); c.stroke();
-        c.fillStyle = 'rgba(255,255,255,' + (0.9 * nasce) + ')';
-        c.beginPath(); c.arc(cx + Math.cos(ao) * ro, cy + Math.sin(ao) * ro, 1.3, 0, TAU); c.fill();
+        var ob = FIN.orbite[j], ro = (8 + 26 * u) * ob.r * (1 - 0.7 * ins) * sc, ao = ob.ph + F * ob.v * (1 + 2 * ins), z;
+        for (z = 0; z < 10; z++) {
+          var az = ao - 0.6 * Math.sign(ob.v) * z / 10;
+          luce(c, ob.col, cx + Math.cos(az) * ro, cy + Math.sin(az) * ro, 2.6 - z * 0.15, 0.5 * nasce * (1 - z / 10));
+        }
+        luce(c, '#ffffff', cx + Math.cos(ao) * ro, cy + Math.sin(ao) * ro, 3.2, 0.9 * nasce);
       }
+      c.globalAlpha = 1;
       var rg = (10 + 70 * u) * (1 + 0.45 * p) * (1 - 0.75 * ins) * sc;
       var g = c.createRadialGradient(cx, cy, 0, cx, cy, rg);
       g.addColorStop(0, 'rgba(255,255,255,' + (0.9 * nasce) + ')'); g.addColorStop(0.22, rgbaV(col, 0.55 * nasce)); g.addColorStop(1, rgbaV(col, 0));
@@ -12872,8 +12922,8 @@ function ccDividendiCorrenti(tab) {
       c.globalCompositeOperation = 'source-over';
       c.fillStyle = 'rgba(255,255,255,' + nasce + ')';
       c.beginPath(); c.arc(cx, cy, (1 + 3.2 * u) * (1 + 0.4 * p) * (1 - 0.5 * ins), 0, TAU); c.fill();
-      c.fillStyle = rgbaV(mescolaTinte('#ffffff', TINTE_SEME[i0], 0.35), 0.9 * nasce);
-      scintilla4(c, cx, cy, (3 + 14 * u) * (1 + 0.5 * p) * (1 - 0.6 * ins), F * 0.4);
+      c.globalCompositeOperation = 'lighter';
+      stellaLuce(c, cx, cy, (3 + 14 * u) * (1 + 0.5 * p) * (1 - 0.6 * ins) * 2.2, F * 0.4, 0.9 * nasce);
       c.restore();
     }
     function bang(c, t, k) {
@@ -12891,45 +12941,43 @@ function ccDividendiCorrenti(tab) {
         c.fillStyle = g; c.beginPath(); c.arc(x, y, R2, 0, TAU); c.fill();
       });
       c.globalCompositeOperation = 'source-over';
-      // la stella dell'esplosione, a spicchi e a strati, come nei cartoni
-      var es = fuori3(t / 0.9), ae = (1 - liscio((t - 0.15) / 1.3)) * k;
-      if (ae > 0.01) {
-        var STRATI = ['#5a189a', '#9d4edd', '#ff4d9d', '#ff9e3d', '#ffe66d', '#ffffff'], N = FIN.spicchi.length;
-        for (var s = 0; s < STRATI.length; s++) {
-          var Ro = D * 0.75 * es * (1 - s * 0.15), Ri = Ro * 0.55, rot = t * 0.25 + s * 0.12;
-          c.beginPath();
-          for (j = 0; j < N * 2; j++) {
-            var aj = j / (N * 2) * TAU + rot, rj = j % 2 ? Ri : Ro * FIN.spicchi[j / 2 | 0];
-            if (j) c.lineTo(cx + Math.cos(aj) * rj, cy + Math.sin(aj) * rj); else c.moveTo(cx + Math.cos(aj) * rj, cy + Math.sin(aj) * rj);
-          }
-          c.closePath();
-          c.fillStyle = rgba(STRATI[s], ae * (0.82 + 0.03 * s));
-          c.fill();
-          c.strokeStyle = 'rgba(6,10,24,' + (0.35 * ae) + ')'; c.lineWidth = 1.2; c.stroke();
-        }
+      // l'esplosione: la trama si ingrandisce oltre lo schermo, verso chi guarda
+      var ab = liscio(t / 0.12) * (1 - liscio((t - 0.5) / 2.5)) * k;
+      if (FIN.bangTex && ab > 0.01) {
+        var Db = D * (0.25 + 2.3 * fuori3(t / 2.2));
+        c.globalCompositeOperation = 'lighter'; c.globalAlpha = ab;
+        c.drawImage(FIN.bangTex, cx - Db / 2, cy - Db / 2, Db, Db);
+        c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
       }
+      // schegge che volano verso chi guarda: accelerano, si allungano, si allargano
+      // la testa chiara va verso fuori, la scia sfuma verso il centro
+      c.globalCompositeOperation = 'lighter';
+      for (j = 0; j < FIN.schegge.length; j++) {
+        var sg = FIN.schegge[j], us = (t - sg.t0) / sg.dur;
+        if (us <= 0 || us >= 1) continue;
+        var rs = sg.r0 + sg.v * us * us, ls = rs * (0.12 + 0.3 * us), ws = sg.w * (1 + 5 * us * us);
+        var as = liscio(us / 0.15) * (1 - liscio((us - 0.6) / 0.4)) * k, x2 = cx + Math.cos(sg.a) * rs, y2 = cy + Math.sin(sg.a) * rs;
+        raggio(c, x2, y2, sg.a + Math.PI, ls * 1.3, ws * 3, sg.col, as);
+        raggio(c, x2, y2, sg.a + Math.PI, ls * 0.8, Math.max(2, ws * 1.1), '#ffffff', as);
+      }
+      c.globalCompositeOperation = 'source-over';
       // onde d'urto
       var ONDE = [['#7df9ff', 1.0, 1.4], ['#ff8fab', 0.75, 1.8], ['#ffd166', 0.55, 2.3]];
       for (j = 0; j < ONDE.length; j++) {
         var uo = clamp(t / ONDE[j][2], 0, 1);
         if (uo >= 1) continue;
-        c.strokeStyle = rgba(ONDE[j][0], (1 - liscio(uo)) * 0.7 * k); c.lineWidth = Math.max(1, 10 * (1 - uo));
-        c.beginPath(); c.arc(cx, cy, D * ONDE[j][1] * fuori3(uo), 0, TAU); c.stroke();
+        var ro = D * ONDE[j][1] * fuori3(uo);
+        fascia(c, cx, cy, ro, Math.max(6, ro * 0.12), rgbDi(ONDE[j][0]).join(','), (1 - liscio(uo)) * 0.45 * k);
       }
       // i fuochi: piccole stelle a spicchi che si accendono qua e la'
       FIN.lampi.forEach(function (l) {
         var ul = (t - l.t0) / 0.55;
         if (ul < 0 || ul > 1) return;
         var al = (1 - ul) * k, Rl = l.R * fuori3(ul * 1.6);
-        c.fillStyle = rgba(l.col, 0.85 * al);
-        c.beginPath();
-        for (var q = 0; q < 16; q++) {
-          var aq = q / 16 * TAU + l.t0, rq = q % 2 ? Rl * 0.45 : Rl;
-          if (q) c.lineTo(l.x + Math.cos(aq) * rq, l.y + Math.sin(aq) * rq); else c.moveTo(l.x + Math.cos(aq) * rq, l.y + Math.sin(aq) * rq);
-        }
-        c.closePath(); c.fill();
-        c.fillStyle = 'rgba(255,255,255,' + (0.9 * al) + ')';
-        c.beginPath(); c.arc(l.x, l.y, Rl * 0.3, 0, TAU); c.fill();
+        c.globalCompositeOperation = 'lighter';
+        luce(c, l.col, l.x, l.y, Rl * 1.6, 0.9 * al);
+        for (var q = 0; q < 4; q++) raggio(c, l.x, l.y, l.t0 + q * Math.PI / 2, Rl * 1.3, Math.max(2, Rl * 0.12), l.col, 0.7 * al);
+        c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
       });
       // scintille, poi la nuvola di stelline che luccicano
       c.globalCompositeOperation = 'lighter';
