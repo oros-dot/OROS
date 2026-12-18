@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://*.tradingview.com https://www.tradingview-widget.com; frame-src https://oros-analytics.firebaseapp.com https://www.tradingview.com https://*.tradingview.com https://www.tradingview-widget.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://*.tradingview.com https://www.tradingview-widget.com; frame-src https://oros-analytics.firebaseapp.com https://www.tradingview.com https://*.tradingview.com https://www.tradingview-widget.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>OROS</title>
 <link rel="apple-touch-icon" sizes="180x180" href="oros-icon.png">
 <link rel="icon" type="image/png" sizes="180x180" href="oros-icon.png">
@@ -3437,6 +3437,45 @@ input[type="date"]::-webkit-date-and-time-value {
 .app-emo-b:hover { background: rgba(255,255,255,.07); }
 [data-theme="light"] .app-emo-b:hover { background: rgba(0,0,0,.05); }
 
+/* ══════════════════════════════════════════════
+   APPUNTI — PDF allegati e anteprima
+   ══════════════════════════════════════════════ */
+.app-rt div[data-pdf] {
+  display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%;
+  margin: 6px 0; padding: 8px 14px 8px 10px; border: 1px solid var(--tv-bord); border-radius: 8px;
+  background: rgba(255,255,255,.03); cursor: pointer; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-theme="light"] .app-rt div[data-pdf] { background: rgba(0,0,0,.03); }
+.app-rt div[data-pdf]::before {
+  content: ''; flex: 0 0 20px; height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24' fill='none' stroke='%23ef5350' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M3 1.5h9.5l5 5V21a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 21V3A1.5 1.5 0 0 1 3 1.5z'/%3E%3Cpath d='M12.5 1.5v5h5'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.app-rt div[data-pdf]::after {
+  content: attr(data-nome); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: var(--tv-text);
+}
+@media (hover: hover) { .app-rt div[data-pdf]:hover { border-color: rgba(244,114,182,.45); } }
+.app-pdfv {
+  display: none; position: fixed; inset: 0; z-index: 10002; flex-direction: column;
+  background: var(--tv-bg);
+}
+.app-pdfv.ap { display: flex; }
+.app-pdfv-head {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px 20px; border-bottom: 1px solid var(--tv-bord);
+}
+.app-pdfv-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: var(--tv-text); }
+.app-pdfv-btn { background: transparent; border: 1px solid var(--tv-bord); color: var(--tv-text); }
+.app-pdfv-btn:disabled { opacity: .35; cursor: default; }
+.app-pdfv-pag {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+}
+.app-pdfv-p { position: relative; width: 100%; max-width: 900px; margin: 0 auto 12px; background: #fff; border-radius: 2px; box-shadow: 0 2px 12px rgba(0,0,0,.35); }
+.app-pdfv-p canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.app-pdfv-msg { padding: 60px 20px; text-align: center; font-family: 'Inter', sans-serif; font-size: 13px; color: var(--tv-muted); }
+
 </style>
 <style id="statStyle">
 /* ══════════════════════════════════════════════
@@ -4863,13 +4902,25 @@ input[type="date"]::-webkit-date-and-time-value {
       <button type="button" class="app-tb-b" data-cmd="removeFormat" title="Cancella formattazione" aria-label="Cancella formattazione"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 3.5h8M6.5 3.5V12"/><path d="M10 9.5l4 4M14 9.5l-4 4"/></svg></button>
       <span class="app-tb-sep"></span>
       <button type="button" class="app-tb-b" data-pop="emoji" title="Emoji" aria-label="Emoji"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.3"/><path d="M5.4 9.6c.6.9 1.5 1.4 2.6 1.4s2-.5 2.6-1.4"/><circle cx="5.9" cy="6.4" r=".6" fill="currentColor" stroke="none"/><circle cx="10.1" cy="6.4" r=".6" fill="currentColor" stroke="none"/></svg></button>
-      <button type="button" class="app-tb-b" data-img="1" title="Immagine" aria-label="Aggiungi immagine"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.6"/><circle cx="5.6" cy="6.3" r="1.2"/><path d="M2.2 12l3.6-3.4 2.6 2.4 2.2-2 3.2 3"/></svg></button>
+      <button type="button" class="app-tb-b" data-img="1" title="Immagine o PDF" aria-label="Aggiungi immagine o PDF"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.6"/><circle cx="5.6" cy="6.3" r="1.2"/><path d="M2.2 12l3.6-3.4 2.6 2.4 2.2-2 3.2 3"/></svg></button>
     </div>
     <div class="app-testo app-rt" id="appTesto" contenteditable="true" spellcheck="true" autocapitalize="sentences" role="textbox" aria-multiline="true" aria-label="Testo dell'appunto"></div>
     <div class="app-ed-foot" id="appEdMod"></div>
     <div class="app-pop" id="appPop" role="menu"></div>
-    <input type="file" id="appImgFile" class="app-file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+    <input type="file" id="appImgFile" class="app-file" accept="image/*,application/pdf,.pdf" multiple tabindex="-1" aria-hidden="true">
   </div>
+</div>
+
+<!-- ════ APPUNTI — anteprima PDF ════ -->
+<div id="appPdfV" class="app-pdfv" data-no-swipe role="dialog" aria-modal="true" aria-label="PDF">
+  <div class="app-pdfv-head">
+    <div class="app-pdfv-nome" id="appPdfVNome"></div>
+    <div class="met-hd-btns">
+      <button type="button" class="app-ed-btn app-pdfv-btn" id="appPdfVGiu" onclick="appPdfScarica()" title="Scarica" aria-label="Scarica" disabled><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.8v7.4M3.8 6.2 7 9.4l3.2-3.2M2 12.2h10"/></svg></button>
+      <button type="button" class="app-ed-btn app-pdfv-btn" onclick="appPdfVChiudi()" title="Chiudi" aria-label="Chiudi"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>
+    </div>
+  </div>
+  <div class="app-pdfv-pag" id="appPdfVPag"></div>
 </div>
 
 <script id="appScript">
@@ -4931,6 +4982,16 @@ var APP_RE_ALL  = /^(left|center|right|justify|start|end)$/i;
 var APP_RE_DECO = /^(none|underline|line-through|overline)(\s+(underline|line-through|overline))*$/i;
 // Immagini: solo dati incorporati, nei formati che escono dalla compressione
 var APP_RE_IMG  = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+=*$/;
+// PDF: nella nota resta solo il segnaposto; il file vive nel cloud a parti,
+// ognuna in un documento suo, perche' un documento non supera 1 MB.
+var APP_RE_PDFID      = /^p[a-z0-9]{8,24}$/;
+var APP_PDF_MAX       = 10 * 1024 * 1024;   // byte massimi di un PDF
+var APP_PDF_PARTE     = 900000;             // byte di ogni parte nel cloud
+var APP_PDF_PARTI_MAX = Math.ceil(APP_PDF_MAX / APP_PDF_PARTE);
+function appPdfNome(v) {
+  var s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>"\\]/g, '').trim().slice(0, 120);
+  return s || 'documento.pdf';
+}
 var APP_STILI = {
   'color': APP_RE_COL,
   'background-color': APP_RE_COL,
@@ -4978,6 +5039,12 @@ function appPulisciAttr(el, tag) {
     var st = appStile(el.getAttribute('style'));
     if (st) tieni.style = st;
   }
+  if (tag === 'DIV' && APP_RE_PDFID.test((el.getAttribute('data-pdf') || '').trim())) {
+    var pa = parseInt(el.getAttribute('data-parti'), 10), kb = parseInt(el.getAttribute('data-kb'), 10);
+    tieni = { 'data-pdf': el.getAttribute('data-pdf').trim(), 'data-nome': appPdfNome(el.getAttribute('data-nome')),
+              'data-kb': String(kb > 0 ? kb : 0), 'data-parti': String(pa >= 1 && pa <= APP_PDF_PARTI_MAX ? pa : 1),
+              'contenteditable': 'false' };
+  }
   for (var i = el.attributes.length - 1; i >= 0; i--) el.removeAttribute(el.attributes[i].name);
   Object.keys(tieni).forEach(function (k) { el.setAttribute(k, tieni[k]); });
 }
@@ -4997,6 +5064,7 @@ function appPulisciNodo(padre) {
     if (!APP_TAG_OK[tag]) { appScarta(padre, n); return; }
     appPulisciAttr(n, tag);
     if (tag === 'IMG' && !n.hasAttribute('src')) { padre.removeChild(n); return; }
+    if (tag === 'DIV' && n.hasAttribute('data-pdf')) { while (n.firstChild) n.removeChild(n.firstChild); return; }
     // Contenitori in linea rimasti senza attributi: non servono a niente
     if ((tag === 'SPAN' || tag === 'FONT') && !n.attributes.length) appScarta(padre, n);
   });
@@ -5012,7 +5080,7 @@ function appPulisci(html) {
 function appHtmlVuoto(html) {
   var t = document.createElement('template');
   t.innerHTML = String(html == null ? '' : html);
-  if (t.content.querySelector('img')) return false;   // una nota con sola immagine non e' vuota
+  if (t.content.querySelector('img, [data-pdf]')) return false;   // una nota con sola immagine o PDF non e' vuota
   return t.content.textContent.replace(/[\s\u00A0\u200B]/g, '') === '';
 }
 
@@ -5779,13 +5847,17 @@ function appPeso() {
 // L'immagine va dove sta il cursore, in un suo blocco; se resta in fondo
 // sotto si lascia una riga vuota, per continuare a scrivere.
 function appImgMetti(src) {
+  var blocco = document.createElement('div'), img = document.createElement('img');
+  img.setAttribute('src', src);
+  blocco.appendChild(img);
+  appMettiBlocco(blocco);
+}
+
+function appMettiBlocco(blocco) {
   var ed = appEl('appTesto');
   if (!ed) return;
   var r = (APP.range && ed.contains(APP.range.commonAncestorContainer)) ? APP.range.cloneRange() : appUltimaPosizione(ed);
   r.deleteContents();
-  var blocco = document.createElement('div'), img = document.createElement('img');
-  img.setAttribute('src', src);
-  blocco.appendChild(img);
   r.insertNode(blocco);
   var dopo = blocco.nextSibling;
   while (dopo && dopo.nodeType === 3 && !dopo.nodeValue) dopo = dopo.nextSibling;
@@ -5833,6 +5905,197 @@ function appImgAggiungi(files) {
     });
   }
   prossima();
+}
+
+// ── PDF ──────────────────────────────────────────────────────────
+// Si caricano nel cloud prima di entrare nella nota: il segnaposto compare
+// solo quando il file e' gia' leggibile dagli altri dispositivi.
+function appPdfAggiungi(files) {
+  var id = APP.aperta, lista = Array.prototype.slice.call(files || []), i = 0, problemi = [];
+  if (!id || !lista.length) return;
+  if (typeof window.fsAppPdfSalva !== 'function' || !window._orosUserId || navigator.onLine === false) {
+    orosAlert('Per aggiungere un PDF serve la connessione al cloud.');
+    return;
+  }
+  var piede = appEl('appEdMod');
+  function fine() {
+    if (APP.aperta === id) appPiede();
+    if (problemi.length) orosAlert(problemi.join(' '));
+  }
+  function prossimo() {
+    if (i >= lista.length) { fine(); return; }
+    var f = lista[i++], nome = appPdfNome(f.name);
+    if (f.size > APP_PDF_MAX) { problemi.push('«' + nome + '» supera 10 MB: non allegato.'); prossimo(); return; }
+    if (APP.aperta === id && piede) piede.textContent = 'Caricamento PDF…';
+    var rd = new FileReader();
+    rd.onerror = function () { problemi.push('«' + nome + '» non si è potuto leggere.'); prossimo(); };
+    rd.onload = function () {
+      var u8 = new Uint8Array(rd.result);
+      var testa = String.fromCharCode.apply(null, Array.prototype.slice.call(u8.subarray(0, 1024)));
+      if (testa.indexOf('%PDF-') < 0) { problemi.push('«' + nome + '» non è un PDF valido.'); prossimo(); return; }
+      var pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      window.fsAppPdfSalva(pid, u8).then(function (parti) {
+        if (APP.aperta !== id) { problemi.push('«' + nome + '»: l’appunto è stato chiuso prima della fine del caricamento, riaggiungilo.'); return; }
+        var d = document.createElement('div');
+        d.setAttribute('data-pdf', pid);
+        d.setAttribute('data-nome', nome);
+        d.setAttribute('data-kb', String(Math.max(1, Math.round(u8.length / 1024))));
+        d.setAttribute('data-parti', String(parti));
+        d.setAttribute('contenteditable', 'false');
+        appMettiBlocco(d);
+        appSuInput();
+      }, function (e) {
+        console.warn('Caricamento PDF non riuscito:', e);
+        problemi.push('«' + nome + '» non si è potuto caricare nel cloud.');
+      }).then(prossimo);
+    };
+    rd.readAsArrayBuffer(f);
+  }
+  prossimo();
+}
+
+// Anteprima: pdf.js disegna le pagine nella app, uguale su iPhone, iPad e Mac.
+// Il worker si carica come script: gira nella pagina, senza indirizzi blob:.
+var APP_PDF_LIB = [
+  ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', function () { return !!window.pdfjsLib; },
+   'sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ=='],
+  ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js', function () { return !!(window.pdfjsWorker && window.pdfjsWorker.WorkerMessageHandler); },
+   'sha512-BbrZ76UNZq5BhH7LL7pn9A4TKQpQeNCHOo65/akfelcIBbcVvYWOFQKPXIrykE3qZxYjmDX573oa4Ywsc7rpTw==']
+];
+var APP_PDFV = { gen: 0, doc: null, byte: null, nome: '', oss: null };
+
+function appPdfLib() {
+  return APP_PDF_LIB.reduce(function (p, l) {
+    return p.then(function () {
+      if (l[1]()) return;
+      return new Promise(function (ok, ko) {
+        var sc = document.createElement('script');
+        sc.integrity = l[2];
+        sc.crossOrigin = 'anonymous';
+        sc.src = l[0];
+        sc.onload = ok;
+        sc.onerror = function () { sc.remove(); ko(new Error('libreria non scaricata')); };
+        document.head.appendChild(sc);
+      });
+    });
+  }, Promise.resolve()).then(function () {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = APP_PDF_LIB[1][0];
+    return window.pdfjsLib;
+  });
+}
+
+function appPdfMsg(t) {
+  var c = appEl('appPdfVPag');
+  if (c) c.innerHTML = '<div class="app-pdfv-msg">' + escapeHtml(t) + '</div>';
+}
+
+function appPdfVApri(el) {
+  var pid = el.getAttribute('data-pdf'), parti = parseInt(el.getAttribute('data-parti'), 10) || 1;
+  var v = appEl('appPdfV'), giu = appEl('appPdfVGiu');
+  if (!v || !APP_RE_PDFID.test(pid || '')) return;
+  appPdfVChiudi();
+  var gen = APP_PDFV.gen;
+  APP_PDFV.nome = appPdfNome(el.getAttribute('data-nome'));
+  if (!/\.pdf$/i.test(APP_PDFV.nome)) APP_PDFV.nome += '.pdf';
+  appEl('appPdfVNome').textContent = APP_PDFV.nome;
+  if (giu) giu.disabled = true;
+  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+  v.classList.add('ap');
+  appPdfMsg('Caricamento…');
+  if (typeof window.fsAppPdfLeggi !== 'function' || !window._orosUserId) { appPdfMsg('Per aprire il PDF serve la connessione al cloud.'); return; }
+  window.fsAppPdfLeggi(pid, parti).then(function (u8) {
+    if (gen !== APP_PDFV.gen) return;
+    APP_PDFV.byte = u8;
+    if (giu) giu.disabled = false;
+    return appPdfLib().then(function (lib) {
+      if (gen !== APP_PDFV.gen) return;
+      return lib.getDocument({ data: u8.slice(0), isEvalSupported: false }).promise.then(function (doc) {
+        if (gen !== APP_PDFV.gen) { doc.destroy(); return; }
+        APP_PDFV.doc = doc;
+        return appPdfPagine(doc, gen);
+      });
+    }).catch(function (e) {
+      if (gen !== APP_PDFV.gen) return;
+      console.warn('Anteprima PDF non riuscita:', e);
+      appPdfMsg('Anteprima non disponibile. Il PDF si può comunque scaricare.');
+    });
+  }, function (e) {
+    if (gen !== APP_PDFV.gen) return;
+    console.warn('Lettura PDF non riuscita:', e);
+    appPdfMsg(navigator.onLine === false ? 'Per aprire il PDF serve la connessione.' : 'PDF non disponibile nel cloud.');
+  });
+}
+
+// Le pagine si disegnano solo vicino all'area visibile e si liberano quando
+// se ne allontanano: un PDF lungo non esaurisce la memoria di iPhone.
+function appPdfPagine(doc, gen) {
+  var c = appEl('appPdfVPag'), dims = [], k = 0;
+  function prossima() {
+    if (gen !== APP_PDFV.gen) return;
+    if (k < doc.numPages) {
+      return doc.getPage(++k).then(function (p) { var vp = p.getViewport({ scale: 1 }); dims.push([vp.width, vp.height]); return prossima(); });
+    }
+    c.innerHTML = '';
+    var oss = ('IntersectionObserver' in window) ? new IntersectionObserver(function (voci) {
+      voci.forEach(function (v) { if (v.isIntersecting) appPdfDisegna(v.target, gen); else appPdfLibera(v.target); });
+    }, { root: c, rootMargin: '150% 0px' }) : null;
+    APP_PDFV.oss = oss;
+    dims.forEach(function (d, i) {
+      var p = document.createElement('div');
+      p.className = 'app-pdfv-p';
+      p.setAttribute('data-n', String(i + 1));
+      p.style.aspectRatio = d[0] + ' / ' + d[1];
+      c.appendChild(p);
+      if (oss) oss.observe(p); else appPdfDisegna(p, gen);
+    });
+  }
+  return prossima();
+}
+
+function appPdfDisegna(box, gen) {
+  if (box.firstChild || !APP_PDFV.doc || gen !== APP_PDFV.gen) return;
+  var cv = document.createElement('canvas');
+  box.appendChild(cv);
+  APP_PDFV.doc.getPage(+box.getAttribute('data-n')).then(function (p) {
+    if (gen !== APP_PDFV.gen || cv.parentNode !== box) return;
+    var vp1 = p.getViewport({ scale: 1 });
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = box.clientWidth || 800;
+    var sc = Math.min(w * dpr / vp1.width, Math.sqrt(4e6 / (vp1.width * vp1.height)));
+    var vp = p.getViewport({ scale: sc });
+    cv.width = Math.floor(vp.width);
+    cv.height = Math.floor(vp.height);
+    var cx = cv.getContext('2d');
+    if (!cx) return;
+    box._task = p.render({ canvasContext: cx, viewport: vp });
+    return box._task.promise.catch(function () {});
+  });
+}
+
+function appPdfLibera(box) {
+  if (box._task) { try { box._task.cancel(); } catch (e) {} box._task = null; }
+  var cv = box.firstChild;
+  if (cv) { cv.width = 0; cv.height = 0; box.removeChild(cv); }
+}
+
+function appPdfVChiudi() {
+  APP_PDFV.gen++;
+  if (APP_PDFV.oss) { APP_PDFV.oss.disconnect(); APP_PDFV.oss = null; }
+  var c = appEl('appPdfVPag');
+  if (c) { Array.prototype.forEach.call(c.querySelectorAll('.app-pdfv-p'), appPdfLibera); c.innerHTML = ''; }
+  if (APP_PDFV.doc) { try { APP_PDFV.doc.destroy(); } catch (e) {} APP_PDFV.doc = null; }
+  APP_PDFV.byte = null;
+  var v = appEl('appPdfV');
+  if (v) v.classList.remove('ap');
+}
+
+function appPdfVAperto() {
+  var v = appEl('appPdfV');
+  return !!(v && v.classList.contains('ap'));
+}
+
+function appPdfScarica() {
+  if (!APP_PDFV.byte) return;
+  stSalvaFile(new Blob([APP_PDFV.byte], { type: 'application/pdf' }), APP_PDFV.nome, 'application/pdf');
 }
 
 // ── Tastiera di iPhone ───────────────────────────────────────────
@@ -5897,6 +6160,7 @@ function appSuSelezione() {
 }
 
 function appSuTasto(e) {
+  if (e.key === 'Escape' && appPdfVAperto()) { appPdfVChiudi(); return; }
   if (!APP.aperta || e.key !== 'Escape') return;
   var conf = appEl('orosConfirmOverlay');
   if (conf && conf.style.display === 'block') return;
@@ -5938,8 +6202,20 @@ function appSuTasto(e) {
   if (fi) fi.addEventListener('change', function () {
     var scelte = fi.files ? Array.prototype.slice.call(fi.files) : [];
     fi.value = '';
-    appImgAggiungi(scelte);
+    function pdf(f) { return /^application\/pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name || ''); }
+    appImgAggiungi(scelte.filter(function (f) { return !pdf(f); }));
+    appPdfAggiungi(scelte.filter(pdf));
   });
+  function suPdf(e) {
+    var p = (e.target && e.target.closest) ? e.target.closest('[data-pdf]') : null;
+    if (!p) return;
+    e.preventDefault();
+    e.stopPropagation();
+    appPdfVApri(p);
+  }
+  ed.addEventListener('click', suPdf);
+  var bacheca = appEl('appBoard');
+  if (bacheca) bacheca.addEventListener('click', suPdf, true);
   tb.addEventListener('scroll', function () { appPopChiudi(); appTbFine(); }, { passive: true });
   ed.addEventListener('input', appSuInput);
   ed.addEventListener('compositionstart', function () { APP.componendo = true; });
@@ -7112,7 +7388,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '91';
+var OROS_BUILD = '92';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -16128,6 +16404,44 @@ function meteoTipLato(t) {
         console.warn('Firestore save error (appunti):', e);
         orosDocSyncSet(OROS_APP_DOC, false, m);
       });
+  };
+
+  // PDF degli appunti: una parte per documento, scritte in fila.
+  // Se una scrittura fallisce si tolgono le parti gia' scritte.
+  function _pdfDoc(pid, i) {
+    return _db.collection('users').doc(window._orosUserId).collection('data').doc('appPdf_' + pid + '_' + i);
+  }
+  window.fsAppPdfSalva = function(pid, u8) {
+    if (!window._orosUserId) return Promise.reject(new Error('non connesso'));
+    var parti = Math.max(1, Math.ceil(u8.length / APP_PDF_PARTE)), k = 0, ora = new Date().toISOString();
+    if (parti > APP_PDF_PARTI_MAX) return Promise.reject(new Error('PDF troppo grande'));
+    function prossima() {
+      if (k >= parti) return parti;
+      var i = k++;
+      return _pdfDoc(pid, i).set({
+        b: firebase.firestore.Blob.fromUint8Array(u8.subarray(i * APP_PDF_PARTE, (i + 1) * APP_PDF_PARTE)),
+        parte: i, parti: parti, creato: ora
+      }).then(prossima);
+    }
+    return prossima().catch(function(e) {
+      for (var j = 0; j < k; j++) _pdfDoc(pid, j).delete().catch(function() {});
+      throw e;
+    });
+  };
+  window.fsAppPdfLeggi = function(pid, parti) {
+    if (!window._orosUserId) return Promise.reject(new Error('non connesso'));
+    var att = [];
+    for (var i = 0; i < parti; i++) att.push(_pdfDoc(pid, i).get());
+    return Promise.all(att).then(function(snaps) {
+      var pezzi = snaps.map(function(s) {
+        var b = s.exists ? (s.data() || {}).b : null;
+        if (!b || typeof b.toUint8Array !== 'function') throw new Error('parte mancante');
+        return b.toUint8Array();
+      });
+      var tot = pezzi.reduce(function(a, p) { return a + p.length; }, 0), out = new Uint8Array(tot), pos = 0;
+      pezzi.forEach(function(p) { out.set(p, pos); pos += p.length; });
+      return out;
+    });
   };
 
   // ── Impostazioni ──────────────────────────────────────────────────
