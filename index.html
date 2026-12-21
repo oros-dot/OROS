@@ -7388,7 +7388,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '92';
+var OROS_BUILD = '93';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -18275,9 +18275,11 @@ function portafoglioRender(opts) {
     // Separatore sezione
     if (showSections) {
       var isOpenGroup = group.isOpenGroup;
+      var totAperte = 0;
+      if (isOpenGroup) group.entries.forEach(function(e){ totAperte += pfEntryNetProfit(e); });
       html += '<div style="display:flex;align-items:center;gap:8px;' + (!isOpenGroup ? 'margin-top:28px;' : '') + 'margin-bottom:12px;">' +
         '<span style="width:7px;height:7px;border-radius:50%;background:' + (isOpenGroup ? '#26a69a' : 'var(--tv-muted)') + ';display:inline-block;' + (isOpenGroup ? 'animation:pulse 2s infinite;' : '') + '"></span>' +
-        '<span style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tv-muted);font-family:\'Inter\',sans-serif;">' + (isOpenGroup ? 'Aperte' : 'Chiuse') + '</span>' +
+        '<span style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tv-muted);font-family:\'Inter\',sans-serif;">' + (isOpenGroup ? 'Aperte · ' + (pfPriv ? PF_PRIV_MASK : pfFmtAmount(totAperte, true)) : 'Chiuse') + '</span>' +
         '<div style="flex:1;height:1px;background:var(--tv-bord);"></div>' +
       '</div>';
     }
@@ -18399,6 +18401,21 @@ function portafoglioRender(opts) {
   container.innerHTML = html;
 }
 
+// Contratti e controvalore allo strike. Le voci vecchie senza questi dati
+// li ricavano dai parametri salvati, con la stessa formula di compute().
+function pfContrCv(entry) {
+  var d = entry.data || {}, r = entry.results || {};
+  var strike = parseNum(d.strike), qta = parseNum(d.quantitaOpz), n;
+  if (entry.tipo === 'csp') {
+    n = (typeof r.quantita === 'number' && isFinite(r.quantita)) ? r.quantita
+      : (strike > 0 && qta > 0 ? Math.floor(parseNum(d.cash) / (strike * qta)) : NaN);
+    var cv = (typeof r.controvaloreTot === 'number' && isFinite(r.controvaloreTot)) ? r.controvaloreTot : n * qta * strike;
+    return { n: n, cv: cv };
+  }
+  n = parseNum(d.contratti);
+  return { n: n, cv: n * qta * strike };
+}
+
 // ── Apri modal dettaglio da portafoglio (riutilizza storiaModal)
 function pfOpenDetailModal(id) {
   var entry = pfLoad().find(function(e){ return e.id === id; });
@@ -18466,6 +18483,8 @@ function pfOpenDetailModal(id) {
       ['Cash',          d.cash         ? '€' + d.cash         : '—'],
       ['Premio',        d.premio       || '—'],
       ['Qtà per opz.',  d.quantitaOpz  || '—'],
+      ['Contratti',     fmtInt(pfContrCv(entry).n)],
+      ['Controvalore',  fmt(pfContrCv(entry).cv)],
     ].map(function(row){ return '<tr><td style="padding:8px 12px;color:var(--tv-muted);font-size:12px;">' + escapeHtml(row[0]) + '</td><td style="padding:8px 12px;color:var(--tv-text);font-family:\'Inter\',sans-serif;font-size:12px;">' + escapeHtml(row[1]) + '</td></tr>'; }).join('');
     if (r) {
       resultRows = [
@@ -18483,6 +18502,7 @@ function pfOpenDetailModal(id) {
       ['Premio',       d.premio      || '—'],
       ['Contratti',    d.contratti   || '—'],
       ['Qtà per opz.', d.quantitaOpz || '—'],
+      ['Controvalore', fmt(pfContrCv(entry).cv)],
     ].map(function(row){ return '<tr><td style="padding:8px 12px;color:var(--tv-muted);font-size:12px;">' + escapeHtml(row[0]) + '</td><td style="padding:8px 12px;color:var(--tv-text);font-family:\'Inter\',sans-serif;font-size:12px;">' + escapeHtml(row[1]) + '</td></tr>'; }).join('');
     if (r) {
       var ccRows = [
