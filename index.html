@@ -7388,7 +7388,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '93';
+var OROS_BUILD = '94';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -18484,7 +18484,7 @@ function pfOpenDetailModal(id) {
       ['Premio',        d.premio       || '—'],
       ['Qtà per opz.',  d.quantitaOpz  || '—'],
       ['Contratti',     fmtInt(pfContrCv(entry).n)],
-      ['Controvalore',  fmt(pfContrCv(entry).cv)],
+      ['Controvalore',  fmt(pfContrCv(entry).cv, 0)],
     ].map(function(row){ return '<tr><td style="padding:8px 12px;color:var(--tv-muted);font-size:12px;">' + escapeHtml(row[0]) + '</td><td style="padding:8px 12px;color:var(--tv-text);font-family:\'Inter\',sans-serif;font-size:12px;">' + escapeHtml(row[1]) + '</td></tr>'; }).join('');
     if (r) {
       resultRows = [
@@ -18502,7 +18502,7 @@ function pfOpenDetailModal(id) {
       ['Premio',       d.premio      || '—'],
       ['Contratti',    d.contratti   || '—'],
       ['Qtà per opz.', d.quantitaOpz || '—'],
-      ['Controvalore', fmt(pfContrCv(entry).cv)],
+      ['Controvalore', fmt(pfContrCv(entry).cv, 0)],
     ].map(function(row){ return '<tr><td style="padding:8px 12px;color:var(--tv-muted);font-size:12px;">' + escapeHtml(row[0]) + '</td><td style="padding:8px 12px;color:var(--tv-text);font-family:\'Inter\',sans-serif;font-size:12px;">' + escapeHtml(row[1]) + '</td></tr>'; }).join('');
     if (r) {
       var ccRows = [
