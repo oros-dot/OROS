@@ -3489,17 +3489,8 @@ input[type="date"]::-webkit-date-and-time-value {
   background: var(--tv-bg);
   margin: 0 -24px; padding: 0 24px;
 }
-/* iPhone: scorre la finestra, non la pagina. Il body con overflow nascosto era
-   un contenitore di scorrimento a se' e teneva ferma la barra solo sulla carta:
-   con clip taglia ai lati senza esserlo. Il velo copre la striscia dietro al
-   logo OROS, la barra si ferma subito sotto. */
 @media (max-width: 768px) {
-  body.has-sidebar.st-aperta { overflow-x: clip !important; overflow-y: visible !important; }
-  #stSummaryRow { top: calc(32px + env(safe-area-inset-top)); margin: 0; padding: 0; box-shadow: -16px 0 0 var(--tv-bg), 16px 0 0 var(--tv-bg); }
-  #pageStatistiche::before {
-    content: ''; position: fixed; left: 0; right: 0; top: -100px; z-index: 29; pointer-events: none;
-    height: calc(132px + env(safe-area-inset-top)); background: var(--tv-bg);
-  }
+  #stSummaryRow { position: relative; margin: 0; padding: 0; }
 }
 .st-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 0 16px; }
 .st-pill {
@@ -7399,7 +7390,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '95';
+var OROS_BUILD = '96';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -23405,11 +23396,9 @@ function stRender(opz) {
 
 // ── Collegamenti con il resto dell'app ─────────────────────────
 function statOpenPage() {
-  document.body.classList.add('st-aperta');
   stRender({ anim: true });
 }
 function statChiudi() {
-  document.body.classList.remove('st-aperta');
   stRendSalva();
   stExpChiudi();
   stCalChiudi();
