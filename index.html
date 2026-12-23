@@ -415,7 +415,7 @@ function orosBadgeChiudi(err) {
   _badgeEsito = _badgeNuova = null;
   if (f) { if (err) f.no(err); else f.ok(); }
 }
-function orosBadgeAnnulla() { orosBadgeChiudi(orosBadgeErrore('Identificazione annullata.')); }
+function orosBadgeAnnulla() { orosBadgeChiudi(orosBadgeErrore('Autenticazione annullata.')); }
 
 // Si risolve solo col badge registrato; altrimenti esce da Firebase e rifiuta.
 function orosBadgeVerifica(uid) {
@@ -7147,8 +7147,8 @@ appCarica();
 
 <div id="orosBadgeOverlay" style="display:none;position:fixed;inset:0;background:rgba(9,11,17,.92);z-index:10000;backdrop-filter:blur(8px);">
   <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(420px,93vw);max-height:90vh;overflow-y:auto;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:12px;padding:22px;box-sizing:border-box;font-family:'Inter',sans-serif;text-align:center;">
-    <div style="font-size:17px;font-weight:700;color:#7aa3ff;">Identificazione a due fattori</div>
-    <div style="font-size:12px;color:var(--tv-muted);margin:4px 0 16px;">Chiave crittografica</div>
+    <div style="font-size:17px;font-weight:700;color:#7aa3ff;">Autenticazione a due fattori</div>
+    <div style="font-size:12px;color:var(--tv-muted);margin:4px 0 16px;">Token di possesso · 140 bit · SHA-256</div>
     <div id="badgeCam" style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#000;">
       <video id="badgeVideo" playsinline muted autoplay style="display:block;width:100%;height:100%;object-fit:cover;"></video>
       <div style="position:absolute;inset:19%;border:2px solid #f0b429;border-radius:8px;pointer-events:none;"></div>
@@ -7591,7 +7591,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '97';
+var OROS_BUILD = '98';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
