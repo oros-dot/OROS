@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://*.tradingview.com https://www.tradingview-widget.com; frame-src https://oros-analytics.firebaseapp.com https://www.tradingview.com https://*.tradingview.com https://www.tradingview-widget.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://*.tradingview.com https://www.tradingview-widget.com; frame-src https://oros-analytics.firebaseapp.com https://www.tradingview.com https://*.tradingview.com https://www.tradingview-widget.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>OROS</title>
 <link rel="apple-touch-icon" sizes="180x180" href="oros-icon.png">
 <link rel="icon" type="image/png" sizes="180x180" href="oros-icon.png">
@@ -343,7 +343,176 @@ function orosLoginErrore(e) {
   if (c === 'auth/network-request-failed' || c === 'oros/offline') return 'Serve la connessione per accedere.';
   if (c === 'auth/invalid-email') return 'Email non valida.';
   if (c === 'auth/user-disabled') return 'Account disattivato.';
+  if (c === 'oros/badge') return e.message;
   return 'Credenziali non valide.';
+}
+
+// ── Badge: secondo passaggio facoltativo del login ──
+// Il simbolo nel campo email decide se, dopo la password, va inquadrato il
+// badge. La scelta resta sul dispositivo. Sul cloud c'e' solo l'impronta
+// SHA-256 della chiave: la chiave sta soltanto sulla tessera.
+var OROS_BADGE_KEY = 'oros_badge_v1';
+var _badgeFlusso = null, _badgeGiro = 0, _badgeLato = 'environment', _badgeEsito = null, _badgeNuova = null, _badgeLettore = null;
+
+function orosBadgeAttivo() {
+  try { return localStorage.getItem(OROS_BADGE_KEY) === '1'; } catch (e) { return false; }
+}
+function orosBadgeMostra() {
+  var b = document.getElementById('badgeToggleBtn'), on = orosBadgeAttivo();
+  if (!b) return;
+  b.setAttribute('aria-pressed', String(on));
+  b.style.color = on ? '#f0b429' : '#787b86';
+  b.style.filter = on ? 'drop-shadow(0 0 5px rgba(240,180,41,0.55))' : 'none';
+}
+function orosBadgeCambia() {
+  orosLsSet(OROS_BADGE_KEY, orosBadgeAttivo() ? '0' : '1');
+  orosBadgeMostra();
+}
+function orosBadgeErrore(m) { var e = new Error(m); e.code = 'oros/badge'; return e; }
+
+// Il lettore pesa piu' di 1 MB: sta in un file a parte e si scarica solo col badge attivo.
+function orosBadgeLettore() {
+  if (!_badgeLettore) _badgeLettore = new Promise(function(ok, no) {
+    var s = document.createElement('script');
+    s.src = 'badge-lettore.js';
+    s.onload = ok;
+    s.onerror = function() { _badgeLettore = null; s.remove(); no(orosBadgeErrore('Manca il file badge-lettore.js.')); };
+    document.head.appendChild(s);
+  });
+  return _badgeLettore;
+}
+function orosBadgeSha(t) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b) { return new Uint8Array(b); });
+}
+// Impronta della chiave, oppure '' se il codice non e' un badge OROS:
+// OAM1 + 28 caratteri casuali + 4 di controllo (come li scrive crea-badge.html).
+function orosBadgeImpronta(t) {
+  if (!/^OAM1[A-Z2-7]{32}$/.test(t)) return Promise.resolve('');
+  return orosBadgeSha(t.slice(0, 32)).then(function(c) {
+    var ctrl = Array.from(c.slice(0, 4), function(v) { return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[v & 31]; }).join('');
+    if (ctrl !== t.slice(32)) return '';
+    return orosBadgeSha(t).then(function(h) { return Array.from(h, function(v) { return v.toString(16).padStart(2, '0'); }).join(''); });
+  });
+}
+// L'ID stampato sotto il codice della tessera
+function orosBadgeId(h) { return (h.slice(0, 4) + '-' + h.slice(4, 8)).toUpperCase(); }
+
+function orosBadgeStato(t, colore) {
+  var el = document.getElementById('badgeStato');
+  el.textContent = t;
+  el.style.color = colore || 'var(--tv-muted)';
+}
+function orosBadgeFerma() {
+  _badgeGiro++;
+  if (_badgeFlusso) _badgeFlusso.getTracks().forEach(function(t) { t.stop(); });
+  _badgeFlusso = null;
+  document.getElementById('badgeVideo').srcObject = null;
+}
+function orosBadgeChiudi(err) {
+  orosBadgeFerma();
+  document.getElementById('orosBadgeOverlay').style.display = 'none';
+  var f = _badgeEsito;
+  _badgeEsito = _badgeNuova = null;
+  if (f) { if (err) f.no(err); else f.ok(); }
+}
+function orosBadgeAnnulla() { orosBadgeChiudi(orosBadgeErrore('Identificazione annullata.')); }
+
+// Si risolve solo col badge registrato; altrimenti esce da Firebase e rifiuta.
+function orosBadgeVerifica(uid) {
+  return Promise.all([window.fsBadgeLeggi(uid), orosBadgeLettore()]).then(function(r) {
+    return new Promise(function(ok, no) {
+      _badgeEsito = { ok: ok, no: no, uid: uid, atteso: r[0] };
+      if (document.activeElement) document.activeElement.blur();
+      document.getElementById('badgeCam').style.display = 'block';
+      document.getElementById('badgeCambiaCam').style.display = '';
+      document.getElementById('badgeRegistra').style.display = 'none';
+      document.getElementById('orosBadgeOverlay').style.display = 'block';
+      orosBadgeAvvia();
+    });
+  }).catch(function(e) {
+    return window.orosAuthLogout().then(function() {
+      throw (e && e.code === 'oros/badge') ? e : orosBadgeErrore('Badge non verificabile: ' + ((e && e.message) || e));
+    });
+  });
+}
+function orosBadgeAvvia() {
+  orosBadgeFerma();
+  orosBadgeStato('Mostra il retro del badge');
+  if (!navigator.mediaDevices) { orosBadgeStato('Fotocamera non disponibile', 'var(--tv-red)'); return; }
+  var mio = _badgeGiro;
+  navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: _badgeLato, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function(s) {
+    if (mio !== _badgeGiro) { s.getTracks().forEach(function(t) { t.stop(); }); return; }
+    _badgeFlusso = s;
+    var v = document.getElementById('badgeVideo'), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+    v.style.transform = s.getVideoTracks()[0].getSettings().facingMode === 'environment' ? '' : 'scaleX(-1)';
+    v.srcObject = s;
+    v.play().catch(function() {});
+    (function passo() {
+      if (mio !== _badgeGiro) return;
+      if (!v.videoWidth) { setTimeout(passo, 60); return; }
+      // Quadrato centrale: e' li' che si inquadra il badge
+      var l = Math.min(v.videoWidth, v.videoHeight), o = Math.min(l, 1080);
+      c.width = c.height = o;
+      g.drawImage(v, (v.videoWidth - l) / 2, (v.videoHeight - l) / 2, l, l, 0, 0, o, o);
+      window.orosBadgeDecodifica(g.getImageData(0, 0, o, o)).then(function(t) {
+        return t ? orosBadgeImpronta(t).then(function(h) { return mio === _badgeGiro && orosBadgeLetto(h); }) : false;
+      }).then(function(fatto) {
+        if (!fatto) setTimeout(passo, 60);
+      }).catch(function(e) { if (mio === _badgeGiro) { orosBadgeFerma(); orosBadgeStato('Lettura non riuscita: ' + e.message, 'var(--tv-red)'); } });
+    })();
+  }).catch(function(e) {
+    if (mio !== _badgeGiro) return;
+    var m = { NotAllowedError: 'Permesso fotocamera negato', NotFoundError: 'Nessuna fotocamera trovata', NotReadableError: 'Fotocamera occupata da un\u2019altra app' };
+    orosBadgeStato(m[e.name] || 'Fotocamera non disponibile', 'var(--tv-red)');
+  });
+}
+// true = lettura conclusa, false = si continua a cercare
+function orosBadgeLetto(h) {
+  if (!h) { orosBadgeStato('Non \u00e8 un badge OROS', 'var(--tv-red)'); return false; }
+  if (_badgeEsito.atteso) {
+    if (h !== _badgeEsito.atteso) { orosBadgeStato('Badge ' + orosBadgeId(h) + ' non riconosciuto', 'var(--tv-red)'); return false; }
+    orosBadgeChiudi();
+    return true;
+  }
+  // Nessun badge registrato: il primo si registra, ma solo se lo si conferma
+  orosBadgeFerma();
+  _badgeNuova = h;
+  document.getElementById('badgeCam').style.display = 'none';
+  document.getElementById('badgeCambiaCam').style.display = 'none';
+  document.getElementById('badgeRegistra').style.display = '';
+  orosBadgeStato('Nessun badge registrato.\nRegistrare ' + orosBadgeId(h) + '?', 'var(--tv-text)');
+  return true;
+}
+function orosBadgeRegistra() {
+  var h = _badgeNuova;
+  if (!h) return;
+  _badgeNuova = null;
+  orosBadgeStato('\u2026');
+  window.fsBadgeSalva(_badgeEsito.uid, h).then(function() { orosBadgeChiudi(); }, function(e) {
+    orosBadgeChiudi(orosBadgeErrore('Badge non registrato: ' + ((e && e.message) || e)));
+  });
+}
+function orosBadgeCambiaCam() {
+  _badgeLato = _badgeLato === 'environment' ? 'user' : 'environment';
+  orosBadgeAvvia();
+}
+document.addEventListener('visibilitychange', function() { if (document.hidden && _badgeFlusso) orosBadgeAnnulla(); });
+
+// Riga "Badge" nel pannello Versione e sincronizzazione
+function orosBadgePannello() {
+  var t = document.getElementById('badgePannello'), b = document.getElementById('badgeScollega');
+  b.style.display = 'none';
+  if (!window._orosUserId) { t.textContent = 'Non connesso'; return; }
+  t.textContent = '\u2026';
+  window.fsBadgeLeggi(window._orosUserId).then(function(h) {
+    t.textContent = h ? 'Registrato: ' + orosBadgeId(h) : 'Nessun badge registrato';
+    b.style.display = h ? '' : 'none';
+  }, function() { t.textContent = 'Non leggibile ora'; });
+}
+function orosBadgeScollega() {
+  orosConfirm('Scollegare il badge? Al prossimo accesso con il simbolo attivo potrai registrarne un altro.', function() {
+    window.fsBadgeSalva(window._orosUserId, '').then(orosBadgePannello, function(e) { orosAlert('Badge non scollegato: ' + ((e && e.message) || e)); });
+  }, { okLabel: 'Scollega' });
 }
 
 function loginAttempt() {
@@ -363,8 +532,12 @@ function loginAttempt() {
 
   orosLoginTxt('\u2026');
   btn.disabled = true;
+  var badge = orosBadgeAttivo();
+  if (badge) orosBadgeLettore().catch(function() {});   // si scarica intanto che Firebase risponde
 
   window.orosAuthLogin(email, psw).then(function(user) {
+    return badge ? orosBadgeVerifica(user.uid).then(function() { return user; }) : user;
+  }).then(function(user) {
     sessionSet(user.uid);
     orosLoginTxt('\u2713');
     setTimeout(function() {
@@ -436,6 +609,7 @@ function authInit() {
     sessionClear();
     if (user) window.orosAuthLogout();
   });
+  orosBadgeMostra();
   // Pre-focus username field
   setTimeout(function() {
     var u = document.getElementById('loginUser');
@@ -4239,11 +4413,13 @@ input[type="date"]::-webkit-date-and-time-value {
       <!-- Email: la parola sta dentro il campo e sfuma appena si scrive -->
       <div class="login-fld" style="margin-bottom:14px;">
         <input id="loginUser" type="email" autocomplete="username" placeholder=" " aria-label="Email"
-          style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:13px 16px;color:#e2eaf8;font-family:'Inter',sans-serif;font-size:16px;font-weight:500;outline:none;transition:all 0.2s;box-sizing:border-box;"
+          style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:13px 44px 13px 16px;color:#e2eaf8;font-family:'Inter',sans-serif;font-size:16px;font-weight:500;outline:none;transition:all 0.2s;box-sizing:border-box;"
           onfocus="this.style.borderColor='#2962ff';this.style.boxShadow='0 0 0 3px rgba(41,98,255,0.2)';this.style.background='rgba(255,255,255,0.08)'"
           onblur="this.style.borderColor='rgba(255,255,255,0.1)';this.style.boxShadow='none';this.style.background='rgba(255,255,255,0.04)'"
           onkeydown="if(event.key==='Enter')document.getElementById('loginPsw').focus()">
         <span class="login-ph" aria-hidden="true">Email</span>
+        <button type="button" onclick="orosBadgeCambia()" tabindex="-1" id="badgeToggleBtn" aria-pressed="false" aria-label="Richiedi il badge" title="Richiedi il badge"
+          style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#787b86;padding:6px;line-height:0;transition:color 0.2s,filter 0.2s;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z" fill="currentColor" stroke="none"/></svg></button>
       </div>
 
       <!-- Password -->
@@ -6969,6 +7145,23 @@ appCarica();
   </div>
 </div>
 
+<div id="orosBadgeOverlay" style="display:none;position:fixed;inset:0;background:rgba(9,11,17,.92);z-index:10000;backdrop-filter:blur(8px);">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(420px,93vw);max-height:90vh;overflow-y:auto;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:12px;padding:22px;box-sizing:border-box;font-family:'Inter',sans-serif;text-align:center;">
+    <div style="font-size:17px;font-weight:700;color:#7aa3ff;">Identificazione a due fattori</div>
+    <div style="font-size:12px;color:var(--tv-muted);margin:4px 0 16px;">Chiave crittografica</div>
+    <div id="badgeCam" style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#000;">
+      <video id="badgeVideo" playsinline muted autoplay style="display:block;width:100%;height:100%;object-fit:cover;"></video>
+      <div style="position:absolute;inset:19%;border:2px solid #f0b429;border-radius:8px;pointer-events:none;"></div>
+    </div>
+    <div id="badgeStato" role="status" style="font-size:14px;font-weight:600;line-height:1.5;min-height:21px;margin:14px 0;white-space:pre-line;"></div>
+    <button type="button" id="badgeRegistra" onclick="orosBadgeRegistra()" style="display:none;width:100%;padding:13px;margin-bottom:8px;background:var(--tv-blue);border:none;border-radius:8px;color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;">Registra questo badge</button>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="badgeCambiaCam" onclick="orosBadgeCambiaCam()" style="flex:1;padding:12px;background:transparent;border:1px solid var(--tv-bord);border-radius:8px;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">Cambia fotocamera</button>
+      <button type="button" onclick="orosBadgeAnnulla()" style="flex:1;padding:12px;background:rgba(239,83,80,.12);border:1px solid rgba(239,83,80,.3);border-radius:8px;color:var(--tv-red);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">Annulla</button>
+    </div>
+  </div>
+</div>
+
 <div id="orosSyncOverlay" style="display:none;position:fixed;inset:0;background:rgba(9,11,17,.92);z-index:10000;backdrop-filter:blur(8px);">
   <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(420px,93vw);max-height:90vh;overflow-y:auto;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:12px;padding:26px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
@@ -6985,6 +7178,14 @@ appCarica();
     <div style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:8px;padding:14px 16px;margin-bottom:16px;">
       <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:7px;">Impostazioni</div>
       <div style="font-size:12px;color:var(--tv-text);line-height:1.6;" id="orosSyncStato">—</div>
+    </div>
+
+    <div style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:8px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:7px;">Badge</div>
+        <div style="font-size:12px;color:var(--tv-text);line-height:1.6;" id="badgePannello">—</div>
+      </div>
+      <button type="button" id="badgeScollega" onclick="orosBadgeScollega()" style="display:none;padding:8px 13px;background:transparent;border:1px solid var(--tv-bord);border-radius:6px;color:var(--tv-text);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;">Scollega</button>
     </div>
 
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--tv-bord);">
@@ -7390,7 +7591,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '96';
+var OROS_BUILD = '97';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -7465,6 +7666,7 @@ window.addEventListener('resize', function () { if (orosVetrinaAttiva()) orosVet
 
 function orosSyncApri() {
   orosSyncStatoRender();
+  orosBadgePannello();
   var m = document.getElementById('orosSyncOverlay');
   if (m) m.style.display = 'block';
 }
@@ -16321,6 +16523,7 @@ function meteoTipLato(t) {
   window.orosAuthLogin  = function() { return Promise.reject({ code: 'oros/offline' }); };
   window.orosAuthLogout = function() { return Promise.resolve(); };
   window.orosAuthPronto = function(cb) { cb(null, true); };
+  window.fsBadgeLeggi = window.fsBadgeSalva = function() { return Promise.reject(new Error('Firestore non disponibile')); };
 
   if (typeof firebase === 'undefined' || typeof firebase.auth !== 'function') {
     return; // offline mode, stubs handle all calls silently
@@ -16350,6 +16553,15 @@ function meteoTipLato(t) {
   // Prima risposta di Firebase sull'utente salvato (anche senza rete).
   window.orosAuthPronto = function(cb) {
     var stop = _auth.onAuthStateChanged(function(u) { stop(); cb(u || null, false); });
+  };
+
+  // ── Badge: impronta della chiave, letta sempre dal server ──
+  function _badgeDoc(uid) { return _db.collection('users').doc(uid).collection('data').doc('badge'); }
+  window.fsBadgeLeggi = function(uid) {
+    return _badgeDoc(uid).get({ source: 'server' }).then(function(d) { return String((d.exists && d.data().impronta) || ''); });
+  };
+  window.fsBadgeSalva = function(uid, h) {
+    return _badgeDoc(uid).set({ impronta: h, updatedAt: new Date().toISOString() });
   };
 
   // ── Helper: chiave localStorage del timestamp di sync ──
