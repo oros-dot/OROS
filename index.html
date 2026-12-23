@@ -3489,8 +3489,17 @@ input[type="date"]::-webkit-date-and-time-value {
   background: var(--tv-bg);
   margin: 0 -24px; padding: 0 24px;
 }
+/* iPhone: scorre la finestra, non la pagina. Il body con overflow nascosto era
+   un contenitore di scorrimento a se' e teneva ferma la barra solo sulla carta:
+   con clip taglia ai lati senza esserlo. Il velo copre la striscia dietro al
+   logo OROS, la barra si ferma subito sotto. */
 @media (max-width: 768px) {
-  #stSummaryRow { position: relative; margin: 0; padding: 0; }
+  body.has-sidebar.st-aperta { overflow-x: clip !important; overflow-y: visible !important; }
+  #stSummaryRow { top: calc(32px + env(safe-area-inset-top)); margin: 0; padding: 0; box-shadow: -16px 0 0 var(--tv-bg), 16px 0 0 var(--tv-bg); }
+  #pageStatistiche::before {
+    content: ''; position: fixed; left: 0; right: 0; top: -100px; z-index: 29; pointer-events: none;
+    height: calc(132px + env(safe-area-inset-top)); background: var(--tv-bg);
+  }
 }
 .st-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 0 16px; }
 .st-pill {
@@ -3654,6 +3663,8 @@ input[type="date"]::-webkit-date-and-time-value {
 .st-hero.st-piatto .st-tile-bt { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .st-hero-bk .st-tile-bt.st-piu { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); }
 @media (max-width: 768px) { .st-hero-bk { padding: 16px 14px; } }
+[data-st-card="capitale"] .st-hero-bk { border-color: rgba(96,165,250,.45); background: linear-gradient(140deg, rgba(96,165,250,.13), var(--tv-surf) 70%), var(--tv-surf); }
+[data-st-card="capitale"] .st-hero-bk p em { color: #60a5fa; }
 .st-hero-glow {
   position: absolute; width: 320px; height: 320px; right: -110px; top: -150px;
   border-radius: 50%; pointer-events: none; opacity: .9;
@@ -4005,8 +4016,8 @@ input[type="date"]::-webkit-date-and-time-value {
 /* Prima riga: quota, capitale, movimenti alti uguali. Su iPad la quota prende
    tutta la riga e gli altri due la meta' ciascuno; su iPhone uno sotto l'altro */
 @media (min-width: 769px) and (max-width: 1100px) {
-  #pageStatistiche .st-r1.st-hero { grid-column: span 12; }
-  #pageStatistiche .st-r1:not(.st-hero) { grid-column: span 6; }
+  #pageStatistiche .st-r1[data-st-card="hero"] { grid-column: span 12; }
+  #pageStatistiche .st-r1:not([data-st-card="hero"]) { grid-column: span 6; }
 }
 #stBody [data-st-card="capitale"], #stBody [data-st-card="movimenti"] { display: flex; flex-direction: column; }
 .st-cap-g { flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
@@ -7388,7 +7399,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '94';
+var OROS_BUILD = '95';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -20241,12 +20252,37 @@ function stMovTotale() { return stMovimenti().reduce(function(s, m) { return s +
 var ST_ICO_OK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function stCapCella(lab, k) { return '<div class="st-cap-c"><span>' + lab + '</span><b data-st-rend="' + k + '">—</b></div>'; }
 function stCapitaleHtml() {
-  return stCardHtml('capitale', 'st-c4 st-r1', 'Capitale e rendimenti', '#60a5fa',
+  return '<section class="st-card st-hero st-c4 st-r1 st-rev" data-st-card="capitale" style="--st-d:1;" role="button" tabindex="0" aria-label="Tocca per la spiegazione">' +
+    '<div class="st-hero-fr">' +
+    '<div class="st-h"><i style="background:#60a5fa;"></i>Capitale e rendimenti<span class="st-tile-q" aria-hidden="true">i</span></div>' +
     '<div class="st-cap-g">' +
       '<label class="st-cap-c st-cap-in" for="stRendCap"><span>Capitale investito</span><input type="text" id="stRendCap" inputmode="decimal" autocomplete="off" placeholder="—" oninput="orosStrikeFmt(this, event); stRendCalc()" onchange="stRendSalva()"></label>' +
       stCapCella('P&amp;L netto', 'netto') + stCapCella('P&amp;L lordo', 'lordo') + stCapCella('Valore quota', 'quota') +
       stCapCella('Rend. netto', 'rend') + stCapCella('Rend. lordo', 'rendL') + stCapCella('Rend. annuo', 'annuo') + stCapCella('Max drawdown', 'dd') +
-    '</div>', 1);
+    '</div></div>' +
+    '<div class="st-hero-bk"><b>Capitale e rendimenti</b><div class="st-tile-bt" data-st-hero-b data-st-cap-b></div></div>' +
+  '</section>';
+}
+// Retro della card: ogni voce nell'ordine del fronte, col suo calcolo e i numeri veri
+function stCapRetro(d) {
+  var v = function(l, t) { return '<p><em>' + l + '</em>' + t + '</p>'; };
+  var c = isFinite(d.cap), gg = stGg(d.giorni);
+  return v('Capitale investito', d.conMov
+      ? 'Versamenti meno prelievi fino alla fine del periodo: la somma dei Movimenti di capitale.'
+      : 'Il capitale scritto nella casella. Con i Movimenti di capitale diventa la loro somma.') +
+    v('P&amp;L netto', 'Somma dei risultati delle operazioni chiuse nel periodo, già tolte tasse e commissioni: è l’importo registrato alla chiusura in Portafoglio.') +
+    v('P&amp;L lordo', 'Le stesse operazioni prima di tasse e commissioni: premio incassato per CSP e CC, guadagno sul prezzo per i BOT, risultato lordo per le manuali. Per CSP, CC e BOT è quello salvato all’apertura: se il risultato cambia alla chiusura, cambia solo il netto.') +
+    v('Valore quota', 'Patrimonio ÷ numero di quote. Parte da 100 alla prima apertura del periodo e si muove solo con il P&amp;L netto; versamenti e prelievi cambiano il numero di quote, non il loro valore.') +
+    v('Rend. netto', 'Quanto hai guadagnato dopo tasse e commissioni in tutto il periodo' + (c ? ' (' + gg + '): valore quota ' + fmtDec(d.quota, 2) + ' ÷ 100 − 1 = ' + stPct(d.rendCap, true) : ': valore quota ÷ 100 − 1') + '. ' +
+      (d.conMov ? 'Non è il P&amp;L diviso il capitale di oggi: ogni guadagno pesa sul capitale che c’era in quel momento.' : 'Senza movimenti è il P&amp;L netto ÷ il capitale investito.')) +
+    v('Rend. lordo', 'Stesso periodo e stesso calcolo del Rend. netto, ma con il P&amp;L lordo. Non è riportato a un anno.') +
+    v('Rend. annuo', 'Il Rend. <b>netto</b> riportato a 365 giorni: ' + (isFinite(d.rendAnn)
+      ? '(1 ' + (d.rendCap < 0 ? '− ' : '+ ') + stPct(Math.abs(d.rendCap)) + ') ^ (365 ÷ ' + fmtDec(Math.round(d.giorni), 0) + ' giorni) − 1 ≈ ' + stPct(d.rendAnn, true)
+      : '(1 + Rend. netto) ^ (365 ÷ giorni) − 1. Compare con il capitale e almeno 30 giorni') + '. ' +
+      (d.giorni < 365 ? 'È una proiezione: quanto farebbe un anno intero allo stesso ritmo, non un guadagno già fatto.' : 'È il ritmo medio di un anno.')) +
+    v('Max drawdown', (c ? 'La discesa più ampia della quota dal suo massimo precedente: quota ÷ massimo − 1.' : 'La discesa più ampia del P&amp;L cumulato dal suo massimo, in euro.') +
+      ' Conta solo le operazioni chiuse: le perdite temporanee di quelle aperte non si vedono.') +
+    '<p class="st-hb-n">Lordo e annuo non si confrontano fra loro: il lordo è prima delle tasse sul periodo vero, l’annuo è dopo le tasse su un anno intero. Tutto segue i filtri in alto.</p>';
 }
 function stMovimentiHtml() {
   var oggi = stIsoData(Date.now());
@@ -20307,6 +20343,8 @@ function stRendOutput() {
   stRendOut('quota', c ? fmtDec(d.quota, 2) : '—', c ? d.quota - 100 : 0, false);
   if (c) stRendOut('dd', stPct(d.ddPctMax), d.ddPctMax < 0 ? -1 : 0, false);
   else stRendOut('dd', ok ? pfFmtAmount(d.ddMax, d.ddMax < 0) : '—', d.ddMax < 0 ? -1 : 0, true);
+  var bk = ok ? document.querySelector('#stBody [data-st-cap-b]') : null;
+  if (bk) { var hb = stCapRetro(d); if (bk._stH !== hb) { bk.innerHTML = hb; bk._stH = hb; } }
 }
 function stRendCalc() {
   var inp = document.getElementById('stRendCap');
@@ -23099,7 +23137,7 @@ function stHeroReset(el) {
   el.style.transform = el.classList.contains('flip') ? 'perspective(1200px) rotateY(180deg)' : '';
   el.style.boxShadow = '';
 }
-// Card grande: un tocco ovunque la gira, sul retro la spiegazione delle voci.
+// Card grande e Capitale e rendimenti: un tocco ovunque la gira, sul retro la spiegazione delle voci.
 // Come i riquadri, a giro finito il retro torna piatto e il testo scorre.
 function stHeroFlip(el) {
   var f = !el.classList.contains('flip');
@@ -23145,7 +23183,14 @@ function stLegaEventi(body) {
     var tile = vicino(e.target, '.st-tile-in');
     if (tile) { stTileFlip(tile); return; }
     var hero = vicino(e.target, '.st-hero');
-    if (hero) { stHeroFlip(hero); return; }
+    if (hero) {
+      // Capitale investito: finche' si puo' scrivere, il tocco e' per il campo
+      var cc = vicino(e.target, '.st-cap-in'), ci = cc ? cc.querySelector('input') : null;
+      if (ci && !ci.readOnly) return;
+      if (ci) { e.preventDefault(); ci.blur(); }   // senza, l'etichetta manda un secondo clic
+      stHeroFlip(hero);
+      return;
+    }
     var cell = vicino(e.target, '.st-hm-c[data-st-hk]');
     if (cell) stHeatTip(cell);
   });
@@ -23360,9 +23405,11 @@ function stRender(opz) {
 
 // ── Collegamenti con il resto dell'app ─────────────────────────
 function statOpenPage() {
+  document.body.classList.add('st-aperta');
   stRender({ anim: true });
 }
 function statChiudi() {
+  document.body.classList.remove('st-aperta');
   stRendSalva();
   stExpChiudi();
   stCalChiudi();
