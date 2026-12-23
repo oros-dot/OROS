@@ -347,6 +347,19 @@ function orosLoginErrore(e) {
   return 'Credenziali non valide.';
 }
 
+// ══════════════════════════════════════════════════════════════════
+// NON TOCCARE SENZA AUTORIZZAZIONE ESPRESSA DI LUCA: TESSERA STAMPATA
+// ══════════════════════════════════════════════════════════════════
+// Il codice sul retro della tessera di plastica e' gia' stampato e pagato:
+// non puo' cambiare. Qualunque modifica si faccia a OROS, quel codice deve
+// essere SEMPRE accettato come secondo fattore. Restano quindi come sono:
+//   - orosBadgeImpronta: formato OAM1 + 32 caratteri, controllo e SHA-256
+//   - orosBadgeVerifica e orosBadgeLetto: confronto con l'impronta registrata
+//   - fsBadgeLeggi e fsBadgeSalva: documento users/{uid}/data/badge, campo impronta
+//   - il file badge-lettore.js, che legge il codice: deve restare su GitHub
+//   - l'utente Firebase di Luca: l'impronta sta sotto il suo uid
+// Se il badge viene scollegato non e' perso: la stessa tessera si registra di nuovo.
+// ══════════════════════════════════════════════════════════════════
 // ── Badge: secondo passaggio facoltativo del login ──
 // Il simbolo nel campo email decide se, dopo la password, va inquadrato il
 // badge. La scelta resta sul dispositivo. Sul cloud c'e' solo l'impronta
@@ -1838,6 +1851,8 @@ html, body {
   overscroll-behavior-x: none;
   overscroll-behavior-y: auto;
 }
+/* In Home nemmeno il rimbalzo: la pagina resta ferma */
+html:has(body:not(.has-sidebar)) { overscroll-behavior: none; }
 
 /* ── BODY OFFSET WHEN SIDEBAR VISIBLE ── */
 body.has-sidebar {
@@ -3073,102 +3088,71 @@ input[type="number"]:focus {
 #navScreener:hover, #navCSP:hover, #navCC:hover, #navMeteo:hover,
 #navCentro:hover, #navBOT:hover, #navCostruz:hover, #navAppunti:hover, #navStoria:hover, #navStatistiche:hover { opacity: 0.85; }
 
-/* ── HOME NAV HOVER DROPDOWN ── */
-.home-nav-trigger { display: inline-block; position: relative; }
-
+/* ── MENU DELLA HOME: il quadrato apre le pagine a tutto schermo ── */
 .home-nav-icon-btn {
-  width: 52px; height: 52px;
+  width: 52px; height: 52px; padding: 0;
   display: flex; align-items: center; justify-content: center;
   border-radius: 14px;
   border: 1px solid rgba(240,180,41,0.25);
   background: rgba(240,180,41,0.06);
   color: rgba(240,180,41,0.6);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(.4,0,.2,1);
+  transition: color .25s, background .25s, border-color .25s, box-shadow .25s;
 }
-.home-nav-trigger:hover .home-nav-icon-btn {
-  color: rgba(240,180,41,0.95);
-  background: rgba(240,180,41,0.12);
-  border-color: rgba(240,180,41,0.5);
-  box-shadow: 0 0 28px rgba(240,180,41,0.15);
-}
-
-.home-nav-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 50%; transform: translateX(-50%);
-  width: 210px;
-  /* invisible top padding = bridge between icon and visual panel, prevents hover gap */
-  padding-top: 14px;
-  opacity: 0; visibility: hidden;
-  pointer-events: none;
-  transform: translateX(-50%) translateY(-4px);
-  transition: opacity 0.2s cubic-bezier(.4,0,.2,1), transform 0.2s cubic-bezier(.4,0,.2,1), visibility 0.2s;
-  z-index: 100;
-}
-.home-nav-trigger:hover .home-nav-dropdown {
-  opacity: 1; visibility: visible; pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
-}
-
-/* visible glass panel inside the dropdown */
-.home-nav-dropdown-inner {
-  background: rgba(19,23,34,0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 14px;
-  padding: 8px;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04);
-  position: relative;
-}
-
-/* small arrow */
-.home-nav-dropdown-inner::before {
-  content: '';
-  position: absolute;
-  top: -6px; left: 50%; transform: translateX(-50%) rotate(45deg);
-  width: 10px; height: 10px;
-  background: rgba(19,23,34,0.82);
-  border-left: 1px solid rgba(255,255,255,0.08);
-  border-top: 1px solid rgba(255,255,255,0.08);
-}
-
-.home-nav-item {
-  display: flex; align-items: center; gap: 11px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px; font-weight: 600;
-  color: rgba(209,212,220,0.75);
-  transition: background 0.15s, color 0.15s;
-  letter-spacing: 0.2px;
-}
-.home-nav-item:hover {
-  background: rgba(255,255,255,0.06);
-  color: #d1d4dc;
-}
-.home-nav-item-icon {
-  width: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
-.home-nav-divider {
-  height: 1px; background: rgba(255,255,255,0.07); margin: 5px 4px;
-}
-[data-theme="light"] .home-nav-dropdown-inner {
-  background: rgba(255,255,255,0.88);
-  border-color: rgba(0,0,0,0.1);
-  box-shadow: 0 24px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05);
-}
-[data-theme="light"] .home-nav-dropdown-inner::before {
-  background: rgba(255,255,255,0.88);
-  border-color: rgba(0,0,0,0.1);
-}
-[data-theme="light"] .home-nav-item { color: rgba(19,23,34,0.7); }
-[data-theme="light"] .home-nav-item:hover { background: rgba(0,0,0,0.05); color: #131722; }
-[data-theme="light"] .home-nav-divider { background: rgba(0,0,0,0.08); }
 [data-theme="light"] .home-nav-icon-btn { border-color: rgba(180,134,11,0.3); background: rgba(180,134,11,0.07); color: rgba(180,134,11,0.7); }
-[data-theme="light"] .home-nav-trigger:hover .home-nav-icon-btn { color: #b8860b; background: rgba(180,134,11,0.14); border-color: rgba(180,134,11,0.5); }
+@media (hover: hover) {
+  .home-nav-icon-btn:hover {
+    color: rgba(240,180,41,0.95);
+    background: rgba(240,180,41,0.12);
+    border-color: rgba(240,180,41,0.5);
+    box-shadow: 0 0 28px rgba(240,180,41,0.15);
+  }
+  [data-theme="light"] .home-nav-icon-btn:hover { color: #b8860b; background: rgba(180,134,11,0.14); border-color: rgba(180,134,11,0.5); }
+  .home-menu-voce:hover { color: #fff; }
+  .home-menu-voce:hover span { border-color: var(--c); }
+}
+#homeMenuOverlay {
+  position: fixed; inset: 0; z-index: 20;
+  flex-direction: column; align-items: center; justify-content: center; gap: 38px;
+  background: rgba(5,8,16,.74);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  animation: homeMenuEntra .18s ease;
+}
+@keyframes homeMenuEntra { from { opacity: 0; } }
+.home-menu-griglia { display: flex; flex-wrap: wrap; justify-content: center; width: 660px; row-gap: 30px; }
+.home-menu-voce {
+  width: 165px; padding: 0; border: none; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 11px;
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: #d1d4dc; white-space: nowrap;
+  transition: color .15s;
+}
+.home-menu-voce span {
+  width: 76px; height: 76px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--c);
+  border: 1px solid color-mix(in srgb, var(--c) 38%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, #0d1424), color-mix(in srgb, var(--c) 7%, #0a0f1c));
+  transition: border-color .15s;
+}
+.home-menu-voce svg { transform: scale(2.1); }
+@media (max-width: 700px) {
+  #homeMenuOverlay { gap: 30px; }
+  .home-menu-griglia { width: min(348px, 100%); row-gap: 22px; }
+  .home-menu-voce { width: 33.33%; font-size: 12px; }
+  .home-menu-voce span { width: 66px; height: 66px; }
+  .home-menu-voce svg { transform: scale(1.9); }
+}
+/* Telefono in orizzontale: tutto deve stare in poca altezza */
+@media (max-height: 500px) {
+  #appHome { padding: 0 24px !important; }
+  #homeLogo { font-size: 80px !important; margin-bottom: 14px !important; }
+  #homeLogo + .vt-sparisce { margin-bottom: 18px !important; }
+  #homeMenuOverlay { gap: 16px; }
+  .home-menu-griglia { width: 600px; row-gap: 14px; }
+  .home-menu-voce { width: 100px; font-size: 11px; gap: 7px; }
+  .home-menu-voce span { width: 52px; height: 52px; border-radius: 15px; }
+  .home-menu-voce svg { transform: scale(1.5); }
+}
 
 /* ── iOS zoom prevention: Safari fa zoom su input con font-size < 16px ── */
 @media screen and (-webkit-min-device-pixel-ratio: 0) and (max-width: 1024px) {
@@ -4456,7 +4440,7 @@ input[type="date"]::-webkit-date-and-time-value {
 </div>
 
 <!-- APP HOME (shown after login) -->
-<div id="appHome" style="display:none;position:relative;z-index:1;min-height:100%;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;box-sizing:border-box;">
+<div id="appHome" style="display:none;position:relative;z-index:1;height:100%;overflow:hidden;touch-action:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;box-sizing:border-box;">
 
   <div style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;"></div>
 
@@ -4478,98 +4462,38 @@ input[type="date"]::-webkit-date-and-time-value {
     </div>
 
     <div class="vt-sparisce" style="display:flex;justify-content:center;margin-top:8px;">
-      <div class="home-nav-trigger" style="position:relative;display:inline-block;">
-
-        <!-- Trigger symbol -->
-        <div class="home-nav-icon-btn">
+      <button type="button" class="home-nav-icon-btn" onclick="orosMenu(true)" title="Pagine" aria-label="Pagine">
           <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="5.5" cy="5.5" r="2.2" fill="currentColor" opacity="0.75"/>
-            <circle cx="11" cy="5.5" r="2.2" fill="currentColor" opacity="0.75"/>
-            <circle cx="16.5" cy="5.5" r="2.2" fill="currentColor" opacity="0.75"/>
-            <circle cx="5.5" cy="11" r="2.2" fill="currentColor" opacity="0.75"/>
-            <circle cx="11" cy="11" r="2.2" fill="currentColor" opacity="0.75"/>
-            <circle cx="16.5" cy="11" r="2.2" fill="currentColor" opacity="0.75"/>
-            <circle cx="5.5" cy="16.5" r="2.2" fill="currentColor" opacity="0.75"/>
-            <circle cx="11" cy="16.5" r="2.2" fill="currentColor" opacity="0.75"/>
-            <circle cx="16.5" cy="16.5" r="2.2" fill="currentColor" opacity="0.75"/>
-          </svg>
-        </div>
-
-        <!-- Dropdown panel -->
-        <div class="home-nav-dropdown">
-          <div class="home-nav-dropdown-inner">
-          <div class="home-nav-item" onclick="goPage('screener')">
-            <span class="home-nav-item-icon" style="color:#2962ff;">
-              <svg width="14" height="14" viewBox="0 0 13 13" fill="none"><rect x="0.5" y="0.5" width="12" height="3" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="0.5" y="5" width="12" height="3" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="0.5" y="9.5" width="12" height="3" rx="0.6" fill="currentColor" opacity="0.9"/></svg>
-            </span>
-            <span>Screener</span>
-          </div>
-          <div class="home-nav-item" onclick="goPage('csp')">
-            <span class="home-nav-item-icon" style="color:#26a69a;">
-              <svg width="12" height="15" viewBox="0 0 11 14" fill="none"><path d="M6.5 0.5L0.5 7.5H5.5L4.5 13.5L10.5 6.5H5.5L6.5 0.5Z" fill="currentColor" opacity="0.9"/></svg>
-            </span>
-            <span>Cash Secured Put</span>
-          </div>
-          <div class="home-nav-item" onclick="goPage('cc')">
-            <span class="home-nav-item-icon" style="color:#f0b429;">
-              <svg width="15" height="14" viewBox="0 0 14 13" fill="none"><rect x="0.5" y="6.5" width="3" height="6" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="5.5" y="3.5" width="3" height="9" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="10.5" y="0.5" width="3" height="12" rx="0.6" fill="currentColor" opacity="0.9"/></svg>
-            </span>
-            <span>Covered Call</span>
-          </div>
-          <div class="home-nav-item" onclick="goPage('centro')">
-            <span class="home-nav-item-icon" style="color:#c084fc;">
-              <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4" opacity="0.9"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/></svg>
-            </span>
-            <span>Sup-Res MM</span>
-          </div>
-          <div class="home-nav-item" onclick="goPage('bot')">
-            <span class="home-nav-item-icon" style="color:#7aa3ff;">
-              <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/><line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/><line x1="4" y1="10" x2="7.5" y2="10" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/></svg>
-            </span>
-            <span>Rendimento BOT</span>
-          </div>
-          <div class="home-nav-item" onclick="goPage('portafoglio')">
-            <span class="home-nav-item-icon" style="color:#00e5a0;">
-              <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><rect x="1" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3" opacity="0.9"/><path d="M4.5 4V3C4.5 1.9 5.4 1 6.5 1H7.5C8.6 1 9.5 1.9 9.5 3V4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/><line x1="1" y1="7.5" x2="13" y2="7.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/></svg>
-            </span>
-            <span>Portafoglio</span>
-          </div>
-          <div class="home-nav-item" onclick="goPage('statistiche')">
-            <span class="home-nav-item-icon" style="color:#fb923c;">
-              <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M6.2 2.3A5.5 5.5 0 1 0 11.7 7.8H6.2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" opacity="0.9"/><path d="M7.6 0.9A5.5 5.5 0 0 1 13.1 6.4H7.6z" fill="currentColor" opacity="0.95"/></svg>
-            </span>
-            <span>Statistiche</span>
-          </div>
-          <div class="home-nav-item" onclick="goPage('meteo')">
-            <span class="home-nav-item-icon" style="color:#38bdf8;">
-              <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3" opacity="0.9"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1" opacity="0.6"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1" opacity="0.6"/><circle cx="4.1" cy="4.1" r="1.9" fill="currentColor" opacity="0.95"/></svg>
-            </span>
-            <span>Outlook</span>
-          </div>
-          <div class="home-nav-item" onclick="goPage('costruz')">
-            <span class="home-nav-item-icon" style="color:#a78bfa;">
-              <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><rect x="1" y="8.5" width="3.4" height="4.5" rx="0.7" fill="currentColor" opacity="0.8"/><rect x="5.3" y="5" width="3.4" height="8" rx="0.7" fill="currentColor" opacity="0.9"/><rect x="9.6" y="1" width="3.4" height="12" rx="0.7" fill="currentColor"/><circle cx="2.7" cy="5.4" r="1.35" stroke="currentColor" stroke-width="1.1" opacity="0.75"/></svg>
-            </span>
-            <span>Allocazione</span>
-          </div>
-          <div class="home-nav-divider"></div>
-          <div class="home-nav-item" onclick="goPage('appunti')">
-            <span class="home-nav-item-icon" style="color:#f472b6;">
-              <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M2.5 1.5h9a1 1 0 0 1 1 1v6.3l-3.7 3.7H2.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" opacity="0.9"/><path d="M12.5 8.8H9.8a1 1 0 0 0-1 1v2.7" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" opacity="0.8"/><line x1="4" y1="4.6" x2="10" y2="4.6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/><line x1="4" y1="7" x2="7.5" y2="7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/></svg>
-            </span>
-            <span>Appunti</span>
-          </div>
-          <div class="home-nav-item" onclick="goPage('storia')">
-            <span class="home-nav-item-icon" style="color:#787b86;">
-              <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.8" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M7 4V7.2L9.2 9.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg>
-            </span>
-            <span>Storico</span>
-          </div>
-          </div><!-- end inner -->
-        </div>
-
-      </div>
+          <circle cx="5.5" cy="5.5" r="2.2" fill="currentColor" opacity="0.75"/>
+          <circle cx="11" cy="5.5" r="2.2" fill="currentColor" opacity="0.75"/>
+          <circle cx="16.5" cy="5.5" r="2.2" fill="currentColor" opacity="0.75"/>
+          <circle cx="5.5" cy="11" r="2.2" fill="currentColor" opacity="0.75"/>
+          <circle cx="11" cy="11" r="2.2" fill="currentColor" opacity="0.75"/>
+          <circle cx="16.5" cy="11" r="2.2" fill="currentColor" opacity="0.75"/>
+          <circle cx="5.5" cy="16.5" r="2.2" fill="currentColor" opacity="0.75"/>
+          <circle cx="11" cy="16.5" r="2.2" fill="currentColor" opacity="0.75"/>
+          <circle cx="16.5" cy="16.5" r="2.2" fill="currentColor" opacity="0.75"/>
+        </svg>
+      </button>
     </div>
+  </div>
+
+  <!-- Pagine a tutto schermo: qualunque tocco lo chiude, anche quello su una pagina -->
+  <div id="homeMenuOverlay" style="display:none;" onclick="orosMenu(false)" role="dialog" aria-label="Pagine">
+    <div class="home-menu-griglia">
+      <button type="button" class="home-menu-voce" style="--c:#2962ff" onclick="goPage('screener')"><span><svg width="14" height="14" viewBox="0 0 13 13" fill="none"><rect x="0.5" y="0.5" width="12" height="3" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="0.5" y="5" width="12" height="3" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="0.5" y="9.5" width="12" height="3" rx="0.6" fill="currentColor" opacity="0.9"/></svg></span>Screener</button>
+      <button type="button" class="home-menu-voce" style="--c:#26a69a" onclick="goPage('csp')"><span><svg width="12" height="15" viewBox="0 0 11 14" fill="none"><path d="M6.5 0.5L0.5 7.5H5.5L4.5 13.5L10.5 6.5H5.5L6.5 0.5Z" fill="currentColor" opacity="0.9"/></svg></span>Cash Secured Put</button>
+      <button type="button" class="home-menu-voce" style="--c:#f0b429" onclick="goPage('cc')"><span><svg width="15" height="14" viewBox="0 0 14 13" fill="none"><rect x="0.5" y="6.5" width="3" height="6" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="5.5" y="3.5" width="3" height="9" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="10.5" y="0.5" width="3" height="12" rx="0.6" fill="currentColor" opacity="0.9"/></svg></span>Covered Call</button>
+      <button type="button" class="home-menu-voce" style="--c:#c084fc" onclick="goPage('centro')"><span><svg width="15" height="15" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4" opacity="0.9"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/></svg></span>Sup-Res MM</button>
+      <button type="button" class="home-menu-voce" style="--c:#7aa3ff" onclick="goPage('bot')"><span><svg width="15" height="15" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/><line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/><line x1="4" y1="10" x2="7.5" y2="10" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/></svg></span>Rendimento BOT</button>
+      <button type="button" class="home-menu-voce" style="--c:#00e5a0" onclick="goPage('portafoglio')"><span><svg width="15" height="15" viewBox="0 0 14 14" fill="none"><rect x="1" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3" opacity="0.9"/><path d="M4.5 4V3C4.5 1.9 5.4 1 6.5 1H7.5C8.6 1 9.5 1.9 9.5 3V4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/><line x1="1" y1="7.5" x2="13" y2="7.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.5"/></svg></span>Portafoglio</button>
+      <button type="button" class="home-menu-voce" style="--c:#fb923c" onclick="goPage('statistiche')"><span><svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M6.2 2.3A5.5 5.5 0 1 0 11.7 7.8H6.2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" opacity="0.9"/><path d="M7.6 0.9A5.5 5.5 0 0 1 13.1 6.4H7.6z" fill="currentColor" opacity="0.95"/></svg></span>Statistiche</button>
+      <button type="button" class="home-menu-voce" style="--c:#38bdf8" onclick="goPage('meteo')"><span><svg width="15" height="15" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3" opacity="0.9"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1" opacity="0.6"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1" opacity="0.6"/><circle cx="4.1" cy="4.1" r="1.9" fill="currentColor" opacity="0.95"/></svg></span>Outlook</button>
+      <button type="button" class="home-menu-voce" style="--c:#a78bfa" onclick="goPage('costruz')"><span><svg width="15" height="15" viewBox="0 0 14 14" fill="none"><rect x="1" y="8.5" width="3.4" height="4.5" rx="0.7" fill="currentColor" opacity="0.8"/><rect x="5.3" y="5" width="3.4" height="8" rx="0.7" fill="currentColor" opacity="0.9"/><rect x="9.6" y="1" width="3.4" height="12" rx="0.7" fill="currentColor"/><circle cx="2.7" cy="5.4" r="1.35" stroke="currentColor" stroke-width="1.1" opacity="0.75"/></svg></span>Allocazione</button>
+      <button type="button" class="home-menu-voce" style="--c:#f472b6" onclick="goPage('appunti')"><span><svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M2.5 1.5h9a1 1 0 0 1 1 1v6.3l-3.7 3.7H2.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" opacity="0.9"/><path d="M12.5 8.8H9.8a1 1 0 0 0-1 1v2.7" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" opacity="0.8"/><line x1="4" y1="4.6" x2="10" y2="4.6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/><line x1="4" y1="7" x2="7.5" y2="7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/></svg></span>Appunti</button>
+      <button type="button" class="home-menu-voce" style="--c:#9aa3b5" onclick="goPage('storia')"><span><svg width="15" height="15" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.8" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M7 4V7.2L9.2 9.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg></span>Storico</button>
+    </div>
+    <button type="button" class="home-nav-icon-btn" title="Chiudi" aria-label="Chiudi"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l12 12M17 5L5 17"/></svg></button>
   </div>
 
   <!-- Versione e sincronizzazione: stessa discrezione del logout -->
@@ -7591,7 +7515,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '98';
+var OROS_BUILD = '99';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -7599,6 +7523,13 @@ function orosTsLabel(iso) {
   var due = function (n) { return (n < 10 ? '0' : '') + n; };
   return due(d.getDate()) + '/' + due(d.getMonth() + 1) + ' ' + due(d.getHours()) + ':' + due(d.getMinutes());
 }
+
+// ══ MENU DELLA HOME ══
+// Il nome finisce per "Overlay": finche' e' aperto il finale non parte.
+function orosMenu(apri) {
+  document.getElementById('homeMenuOverlay').style.display = apri ? 'flex' : 'none';
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') orosMenu(false); });
 
 // ══ VETRINA ══
 // Un tocco sul bottone in alto a sinistra lascia solo sfondo e logo, con
@@ -12239,8 +12170,8 @@ function ccDividendiCorrenti(tab) {
         tw = Math.max(20, rt.width - (parseFloat(getComputedStyle(lg.testo).letterSpacing) || 0));
         cx = rt.left + tw / 2; cy = rt.top + rt.height / 2;
       }
-      var alfa = -0.12;
-      FIN = { t: 0, dt: 0, k: 1, indietro: false, rinato: false, logo: lg, cx: cx, cy: cy, tw: tw, mn: mn, diag: diag,
+      var alfa = -0.12, rl = lg.testo.getBoundingClientRect();
+      FIN = { logoX: rl.left, logoY: rl.top, t: 0, dt: 0, k: 1, indietro: false, rinato: false, logo: lg, cx: cx, cy: cy, tw: tw, mn: mn, diag: diag,
               rbh: clamp(0.2 * tw, 0.05 * mn, 0.12 * mn), rs: 0, rAss: 4, q: 0.3, alfa: alfa, ca: Math.cos(alfa), sa: Math.sin(alfa),
               verso: 1, om0: 0.16, rRif: 0.5 * mn, rGuscio: 0.5 * mn + 0.04 * Math.max(W, H),
               pasto: 0, fameV: 1, dsc: 0, dal: 0, giroDisco: 0, getto: 0, gettoLampo: 0,
@@ -12304,7 +12235,7 @@ function ccDividendiCorrenti(tab) {
         if (el) {
           testi.push(el);
           var nav = el.nextElementSibling;
-          if (nav) blocchi.push(nav.querySelector('.home-nav-trigger') || nav);
+          if (nav) blocchi.push(nav.querySelector('.home-nav-icon-btn') || nav);
         }
         var ah = document.getElementById('appHome');
         if (ah) for (j = 0; j < ah.children.length; j++) if (ah.children[j].tagName === 'BUTTON') blocchi.push(ah.children[j]);
@@ -12386,6 +12317,16 @@ function ccDividendiCorrenti(tab) {
       FIN.pagina.testi.forEach(function (el) { el.style.setProperty('opacity', '1', 'important'); });
     }
 
+    // Sicurezza: se dall'inizio del finale la pagina si e' spostata, prima di
+    // tornare le lettere si spostano altrettanto. OROS e la sua copia coincidono sempre.
+    function riallinea() {
+      var r = FIN.logo.testo.getBoundingClientRect(), dx = r.left - FIN.logoX, dy = r.top - FIN.logoY;
+      if (!r.width || (!dx && !dy)) return;
+      FIN.logoX += dx; FIN.logoY += dy; FIN.cx += dx; FIN.cy += dy;
+      FIN.lett.forEach(function (l) { l.x0 += dx; l.ox += dx; l.gx += dx; l.y0 += dy; l.oy += dy; l.gy += dy; });
+      if (FIN.pagina) FIN.pagina.unita.forEach(function (q) { q.x0 += dx; q.y0 += dy; });
+    }
+
     // ── Interruzione: un tocco, un tasto, la rotella, un cambio di misura
     function finaleTocco() { if (FIN && !FIN.indietro) finaleInterrompi(); }
     function finaleAscolta(on) {
@@ -12399,6 +12340,7 @@ function ccDividendiCorrenti(tab) {
     }
     function finaleInterrompi() {
       if (!FIN || FIN.indietro) return;
+      riallinea();
       if (!FIN.rinato && FIN.t >= FT.spento) rinasce();
       if (FIN.paginaAttiva && !FIN.paginaTornata) paginaRiappare();
       FIN.indietro = true;
@@ -12422,6 +12364,7 @@ function ccDividendiCorrenti(tab) {
     // ── Il mondo nuovo nasce nel buio, ancora invisibile
     function rinasce() {
       FIN.rinato = true;
+      riallinea();
       var t0 = T + (FT.bang - FIN.t) + 1.2;
       nuoveStelle();
       nuovaScena(t0);
@@ -16556,6 +16499,7 @@ function meteoTipLato(t) {
   };
 
   // ── Badge: impronta della chiave, letta sempre dal server ──
+  // NON TOCCARE: la tessera e' gia' stampata (vedi il riquadro sopra OROS_BADGE_KEY)
   function _badgeDoc(uid) { return _db.collection('users').doc(uid).collection('data').doc('badge'); }
   window.fsBadgeLeggi = function(uid) {
     return _badgeDoc(uid).get({ source: 'server' }).then(function(d) { return String((d.exists && d.data().impronta) || ''); });
