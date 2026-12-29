@@ -890,7 +890,65 @@ document.addEventListener('focusin', function(e) {
   .foglio .panel-grid { gap: clamp(32px, 4vw, 56px); }
   .biglietto { padding: 26px 30px 28px; }
   .biglietto > * + * { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
-  .biglietto .oros-scad { margin-top: 18px; padding-top: 18px; }
+  .biglietto .oros-scad { margin-top: 16px; padding-top: 0; border-top: 0; }
+  /* CSP e CC: una tabella, ogni parola una volta sola. Il verde e' solo del
+     premio netto: e' il numero che si incassa. */
+  .conto { position: relative; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .conto td, .conto th { padding: 12px 0; border-top: 1px solid var(--border); text-align: right; vertical-align: baseline; }
+  .conto td { padding-left: 12px; white-space: nowrap; }
+  .conto td:last-child { padding-left: 20px; }   /* posto per l'asterisco */
+  .conto tbody th { width: 32%; text-align: left; font-size: 13px; font-weight: 500; color: var(--tv-text); }
+  .conto thead > tr > * { width: 34%; padding: 0 0 10px; border-top: 0; font-size: 10px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--tv-muted); }
+  .conto thead .n { color: var(--tv-text); }
+  .conto tbody tr:last-child > * { padding-bottom: 4px; }
+  .conto .tip-box { font-weight: 400; text-align: left; }
+  #pageCSP .conto .out-value, #pageCC .conto .out-value {
+    font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--tv-text); }
+  #pageCSP .conto .medio, #pageCC .conto .medio { font-size: 22px; }
+  #pageCSP .conto .grande, #pageCC .conto .grande { font-size: 32px; letter-spacing: -.5px; color: var(--tv-green); }
+  .conto .cella { position: relative; }
+  .conto .ast { position: absolute; left: 100%; margin-left: 2px; font-size: 16px; color: var(--tv-muted); }
+  .conto-nota { margin-top: 10px; font-size: 10px; line-height: 1.45; color: var(--tv-muted); }
+  .dati { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; font-size: 11px; color: var(--tv-muted); }
+  .dati > :nth-child(2) { text-align: center; }
+  .dati > :last-child:not(:first-child) { text-align: right; }
+  .dati b { display: block; margin-top: 4px; font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--tv-text); white-space: nowrap; }
+  /* BOT: voci a sinistra, numeri in colonna a destra */
+  .scontrino > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    font-size: 13px; color: var(--tv-muted); }
+  .scontrino > div + div { margin-top: 10px; }
+  .scontrino b { font-size: 17px; font-weight: 700; color: var(--tv-text); white-space: nowrap; }
+  .biglietto > .scontrino.netto { border-top-width: 2px; }
+  .scontrino.netto > div { font-size: 14px; color: var(--tv-text); }
+  .scontrino.netto > div + div { margin-top: 6px; }
+  .scontrino.netto b { font-size: 22px; color: var(--tv-green); }
+  .scontrino.netto > :first-child b { font-size: 34px; line-height: 1.15; letter-spacing: -1px; }
+  .biglietto .scontrino.netto > .periodo { display: block; margin-top: 4px; font-size: 11px; text-align: right; color: var(--tv-muted); }
+  /* Etichette un filo piu' leggibili, solo dentro questi tre biglietti */
+  #pageCSP .biglietto, #pageCC .biglietto, #pageBOT .biglietto { --tv-muted: #9a9fac; --text-dim: #9a9fac; }
+  [data-theme="light"] #pageCSP .biglietto, [data-theme="light"] #pageCC .biglietto,
+  [data-theme="light"] #pageBOT .biglietto { --tv-muted: #646874; --text-dim: #646874; }
+  /* Legenda della sbarra */
+  .vrp-leg { display: flex; flex-wrap: wrap; gap: 3px 16px; margin-top: 9px; font-size: 10px; color: var(--tv-muted); line-height: 1.5; }
+  .vrp-leg > :last-child { display: inline-flex; gap: 16px; }
+  /* Nel biglietto ogni voce sta sotto il suo pezzo di sbarra */
+  .biglietto .vrp-leg { justify-content: space-between; gap: 6px 12px; margin-top: 10px; font-size: 12px; }
+  .biglietto .vrp-leg > :last-child { flex: 1 0 100%; }
+  /* Titolo della sbarra: solo qui, le card del confronto non hanno spazio */
+  .vrp-tit { display: none; }
+  .biglietto .vrp-tit { display: block; margin: -12px 0 12px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--tv-text); }
+  .biglietto .vrp-txt { margin-top: 8px !important; font-size: 11px !important; }
+  @media (min-width: 1200px) {
+    .biglietto .vrp-leg > :nth-child(2) { order: 1; }
+    .biglietto .vrp-leg > :last-child { flex: none; }
+  }
+  @media (max-width: 1100px) {
+    #pageCSP .conto .out-value, #pageCC .conto .out-value, .dati b { font-size: 16px; }
+    #pageCSP .conto .medio, #pageCC .conto .medio { font-size: 20px; }
+    #pageCSP .conto .grande, #pageCC .conto .grande { font-size: 24px; }
+  }
   /* Ultima cella a destra: il riquadro "i" si apre verso sinistra */
   .foglio .output-mini .tip-box { left: auto; right: -8px; width: 200px; transform: none; }
   .foglio .output-mini .tip-box::after { left: auto; right: 9px; transform: none; }
@@ -7414,7 +7472,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '103';
+var OROS_BUILD = '105';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -8131,7 +8189,7 @@ function orosDistLabel(tipo, spot, strike) {
 }
 
 // Rosso quando il rendimento annuo netto non batte il BOT netto, altrimenti
-// lascia il verde della pagina.
+// lascia il colore della tabella.
 function orosRfColor(rendAnnuoNetto) {
   var rf = orosRfNetto();
   if (!isFinite(rf) || !isFinite(rendAnnuoNetto)) return '';
@@ -8275,8 +8333,13 @@ function cspCashMsg(d) {
 }
 
 // Stesso triangolo e stessa logica di tutti gli altri campi.
-function cspCashWarnApply(c, d) {
+// Chiamata a ogni battitura e a ogni ridisegno della scheda.
+function cspWarnApply(c, d, res) {
+  orosWarnApply(c, res ? orosDiag('put', parseNum(d.spot), parseNum(d.strike), parseNum(d.premio), parseNum(d.hv), res.vrp) : null);
   orosWarnSet(c ? c.querySelector('[data-warn="cash"]') : null, cspCashMsg(d));
+}
+function ccWarnApply(c, d, res) {
+  orosWarnApply(c, res ? orosDiag('call', ccParseNum(d.spot), ccParseNum(d.strike), ccParseNum(d.premio), ccParseNum(d.hv), res.vrp) : null);
 }
 
 
@@ -9003,21 +9066,22 @@ function vrpBarHtml(res, fallbackKey, fallbackWidth) {
 
   return '' +
   '<div style="margin-top:12px;">' +
+    '<div class="vrp-tit">Qualit\u00e0 del premio</div>' +
     '<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--tv-bord);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);">' +
       '<div style="width:' + fairW.toFixed(2) + '%;background:' + fillEquo + ';transition:width .45s cubic-bezier(.4,0,.2,1);"></div>' +
       (extra > 0
         ? '<div style="width:' + extraW.toFixed(2) + '%;background:' + fillExtra + ';box-shadow:-2px 0 0 rgba(0,0,0,.35);transition:width .45s cubic-bezier(.4,0,.2,1);"></div>'
         : '') +
     '</div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:3px 16px;margin-top:9px;font-size:10px;color:var(--tv-muted);line-height:1.5;">' +
+    '<div class="vrp-leg">' +
       '<span><i style="' + sw + 'background:' + swEquo + ';"></i>Valore equo <b style="color:var(--tv-text);font-weight:700;">' + fmt(fair) + '</b></span>' +
       '<span><i style="' + sw + 'background:' + swExtra + ';"></i>Extra premio <b style="color:' + extraCol + ';font-weight:700;">' + fmt(extra) + '</b></span>' +
-      '<span style="display:inline-flex;gap:16px;">' +
+      '<span>' +
         '<span>IV/HV <b style="color:' + extraCol + ';font-weight:700;">' + fmtDec(v.ratio, 2) + '</b></span>' +
         '<span>IV <b style="color:var(--tv-text);font-weight:700;">' + fmtDec(v.iv * 100, 1) + '%</b></span>' +
       '</span>' +
     '</div>' +
-    '<div style="margin-top:6px;font-size:10px;color:var(--tv-muted);line-height:1.45;">' + testo + '</div>' +
+    '<div class="vrp-txt" style="margin-top:6px;font-size:10px;color:var(--tv-muted);line-height:1.45;">' + testo + '</div>' +
   '</div>';
 }
 
@@ -9174,6 +9238,14 @@ function orosStrikeLega(input) {
 // Sottotesto della card Premio Lordo. La distanza dallo strike si aggiunge
 // solo se il Prezzo e' stato inserito: e' il margine di sicurezza
 // dell'operazione e sta dove non aggiunge peso alla pagina.
+// "Voce: valore  ·  Voce: valore" diventa una colonna per voce.
+function orosDatiHtml(t) {
+  return t.split('  \u00b7  ').map(function (v) {
+    var i = v.indexOf(': ');
+    return i < 0 ? '<span>' + v + '</span>' : '<span>' + v.slice(0, i) + '<b>' + v.slice(i + 2) + '</b></span>';
+  }).join('');
+}
+
 function cspSubLordo(res, d) {
   var t = 'Quantit\u00e0 contratti: ' + res.quantita +
           '  \u00b7  Controvalore totale: ' + fmt(res.controvaloreTot);
@@ -9202,18 +9274,17 @@ function updateOutputs(tab) {
   const setW = (sel, w) => { const el = c.querySelector('[data-bar="'+sel+'"]'); if (el) el.style.width = w; };
   orosDivSync(c, tab.data.div);
   set('premioLordo', res ? fmt(res.premioLordo) : '—');
-  set('premioLordoSub', res ? cspSubLordo(res, tab.data) : 'Inserisci i dati per calcolare');
+  c.querySelector('[data-out="premioLordoSub"]').innerHTML = orosDatiHtml(res ? cspSubLordo(res, tab.data) : 'Inserisci i dati per calcolare');
   set('premioNetto', res ? fmt(res.premioNetto) : '—');
-  set('premioNettoSub', res ? 'Dopo commissioni (' + COMMISSIONI_UNIT + '/contratto) e capital gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : '');
+  set('premioNettoAst', res ? '*' : '');
+  set('premioNettoSub', res ? '* Dopo commissioni (' + COMMISSIONI_UNIT + '/contratto) e capital gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : '');
   set('rendScadNetto', res ? fmtPct(res.rendScadNetto) : '—');
   set('rendAnnuoNetto', res ? fmtPct(res.rendAnnuoNetto) : '—');
   const ranEl = c.querySelector('[data-out="rendAnnuoNetto"]');
-  if (ranEl) ranEl.style.color = res ? (orosRfColor(res.rendAnnuoNetto) || 'var(--tv-green)') : '';
+  if (ranEl) ranEl.style.color = res ? orosRfColor(res.rendAnnuoNetto) : '';
   const rfEl = c.querySelector('[data-rfchip="csp"]');
   if (rfEl) rfEl.innerHTML = res ? orosRfChipHtml() : '';
-  orosWarnApply(c, (res && tab) ? orosDiag('put', parseNum(tab.data.spot), parseNum(tab.data.strike),
-                                            parseNum(tab.data.premio), parseNum(tab.data.hv), res.vrp) : null);
-  cspCashWarnApply(c, tab.data);
+  cspWarnApply(c, tab.data, res);
   set('rendScadLordo', res ? fmtPct(res.rendScadLordo) : '—');
   set('rendAnnuoLordo', res ? fmtPct(res.rendAnnuoLordo) : '—');
   const vb = c.querySelector('[data-vrpbar="csp"]');
@@ -9390,40 +9461,33 @@ function renderPanels() {
           </div>
 
           <div class="biglietto">
-          <div class="output-card">
-            <div class="out-label">Premio Lordo</div>
-            <div class="out-value" data-out="premioLordo">${res ? fmt(res.premioLordo) : '—'}</div>
-            <div class="out-sub" data-out="premioLordoSub">
-              ${res ? cspSubLordo(res, d) : 'Inserisci i dati per calcolare'}
-            </div>
+          <div>
+            <table class="conto">
+              <thead><tr><td></td><th scope="col" class="n">Netto</th><th scope="col">Lordo</th></tr></thead>
+              <tbody>
+              <tr>
+                <th scope="row">Premio<span class="tip" onclick="vrpInfoOpen()" style="cursor:pointer;"><span class="tip-i">i</span><span class="tip-box">Tocca per la spiegazione completa della barra: com’è calcolata, cosa sono IV e HV, come si legge.</span></span></th>
+                <td><span class="cella"><span class="out-value grande" data-out="premioNetto">${res ? fmt(res.premioNetto) : '—'}</span><span class="ast" data-out="premioNettoAst">${res ? '*' : ''}</span></span></td>
+                <td><span class="out-value" data-out="premioLordo">${res ? fmt(res.premioLordo) : '—'}</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Rend. Annuo</th>
+                <td><span class="out-value medio" data-out="rendAnnuoNetto" style="${res ? ('color:' + orosRfColor(res.rendAnnuoNetto)) : ''}">${res ? fmtPct(res.rendAnnuoNetto) : '—'}</span></td>
+                <td><span class="out-value" data-out="rendAnnuoLordo">${res ? fmtPct(res.rendAnnuoLordo) : '—'}</span><div data-rfchip="csp">${res ? orosRfChipHtml() : ''}</div></td>
+              </tr>
+              <tr>
+                <th scope="row">Rend. Scadenza</th>
+                <td><span class="out-value" data-out="rendScadNetto">${res ? fmtPct(res.rendScadNetto) : '—'}</span></td>
+                <td><span class="out-value" data-out="rendScadLordo">${res ? fmtPct(res.rendScadLordo) : '—'}</span></td>
+              </tr>
+              </tbody>
+            </table>
+            <div class="conto-nota" data-out="premioNettoSub">${res ? '* Dopo commissioni (' + COMMISSIONI_UNIT + '/contratto) e capital gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : ''}</div>
           </div>
-
-          <div class="output-card">
-            <div class="out-label">Premio Netto<span class="tip" onclick="vrpInfoOpen()" style="cursor:pointer;"><span class="tip-i">i</span><span class="tip-box">Tocca per la spiegazione completa della barra: com’è calcolata, cosa sono IV e HV, come si legge.</span></span></div>
-            <div class="out-value" data-out="premioNetto">${res ? fmt(res.premioNetto) : '—'}</div>
-            <div class="out-sub"><span data-out="premioNettoSub">${res ? 'Dopo commissioni (' + COMMISSIONI_UNIT + '/contratto) e capital gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : ''}</span></div>
-            <div data-vrpbar="csp">${vrpBarHtml(res, 'netto', annuoNettoBar)}</div>
+          <div data-vrpbar="csp">${vrpBarHtml(res, 'netto', annuoNettoBar)}</div>
+          <div>
+            <div class="dati" data-out="premioLordoSub">${orosDatiHtml(res ? cspSubLordo(res, d) : 'Inserisci i dati per calcolare')}</div>
             <div data-vrpscad="csp">${orosScadenzaHtml()}</div>
-          </div>
-
-          <div class="output-row">
-            <div class="output-mini">
-              <div class="out-label">Rend. Scadenza Netto</div>
-              <div class="out-value" data-out="rendScadNetto">${res ? fmtPct(res.rendScadNetto) : '—'}</div>
-            </div>
-            <div class="output-mini">
-              <div class="out-label">Rend. Annuo Netto</div>
-              <div class="out-value" data-out="rendAnnuoNetto" style="${res ? ('color:' + (orosRfColor(res.rendAnnuoNetto) || 'var(--tv-green)')) : ''}">${res ? fmtPct(res.rendAnnuoNetto) : '—'}</div>
-            </div>
-            <div class="output-mini">
-              <div class="out-label">Rend. Scadenza Lordo</div>
-              <div class="out-value" data-out="rendScadLordo">${res ? fmtPct(res.rendScadLordo) : '—'}</div>
-            </div>
-            <div class="output-mini">
-              <div class="out-label">Rend. Annuo Lordo</div>
-              <div class="out-value" data-out="rendAnnuoLordo">${res ? fmtPct(res.rendAnnuoLordo) : '—'}</div>
-              <div data-rfchip="csp">${res ? orosRfChipHtml() : ''}</div>
-            </div>
           </div>
           </div>
 
@@ -9432,7 +9496,7 @@ function renderPanels() {
     </div>
   `;
 
-  cspCashWarnApply(container, d);
+  cspWarnApply(container, d, res);
 
   // Bind inputs — update only outputs, never re-render the inputs themselves
   container.querySelectorAll('input[data-field]').forEach(input => {
@@ -10007,9 +10071,10 @@ function ccUpdateOutputs(tab) {
   const ann = (res && isFinite(res.rendAnnuoNetto)) ? Math.min(res.rendAnnuoNetto * 100 / 0.8, 100) : 0;
   orosDivSync(c, tab.data.div);
   set('ccPL',  res ? fmt(res.premioLordo)  : '—');
-  set('ccPS',  res ? ccSubLordo(res, tab.data) : 'Inserisci i dati per calcolare');
+  c.querySelector('[data-out="ccPS"]').innerHTML = orosDatiHtml(res ? ccSubLordo(res, tab.data) : 'Inserisci i dati per calcolare');
   set('ccPN',  res ? fmt(res.premioNetto)  : '—');
-  set('ccPT',  res ? 'Dopo comm. (€' + fmtDec(res.commissioni, 2) + ') e cap. gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : '');
+  set('ccPA',  res ? '*' : '');
+  set('ccPT',  res ? '* Dopo comm. (€' + fmtDec(res.commissioni, 2) + ') e cap. gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : '');
   set('ccRSN', res ? fmtPct(res.rendScadNetto)   : '—');
   set('ccRAN', res ? fmtPct(res.rendAnnuoNetto)  : '—');
   set('ccRSL', res ? fmtPct(res.rendScadLordo)   : '—');
@@ -10018,8 +10083,7 @@ function ccUpdateOutputs(tab) {
   if (vb) vb.innerHTML = vrpBarHtml(res, 'ccBN', ann);
   const vs = c.querySelector('[data-vrpscad="cc"]');
   if (vs) vs.innerHTML = orosScadenzaHtml();
-  orosWarnApply(c, (res && tab) ? orosDiag('call', ccParseNum(tab.data.spot), ccParseNum(tab.data.strike),
-                                            ccParseNum(tab.data.premio), ccParseNum(tab.data.hv), res.vrp) : null);
+  ccWarnApply(c, tab.data, res);
   setW('ccBN', ann + '%');
   orosSelSync(c);
   if (ccCompareVisible) ccRenderCompare();
@@ -10084,31 +10148,41 @@ function ccRenderPanel() {
           <div class="section-title">Risultati</div>
 
           <div class="biglietto">
-          <div class="output-card">
-            <div class="out-label">Premio Lordo</div>
-            <div class="out-value" data-out="ccPL">${res ? fmt(res.premioLordo) : '—'}</div>
-            <div class="out-sub" data-out="ccPS">${res ? ccSubLordo(res, d) : 'Inserisci i dati per calcolare'}</div>
+          <div>
+            <table class="conto">
+              <thead><tr><td></td><th scope="col" class="n">Netto</th><th scope="col">Lordo</th></tr></thead>
+              <tbody>
+              <tr>
+                <th scope="row">Premio<span class="tip" onclick="vrpInfoOpen()" style="cursor:pointer;"><span class="tip-i">i</span><span class="tip-box">Tocca per la spiegazione completa della barra: com’è calcolata, cosa sono IV e HV, come si legge.</span></span></th>
+                <td><span class="cella"><span class="out-value grande" data-out="ccPN">${res ? fmt(res.premioNetto) : '—'}</span><span class="ast" data-out="ccPA">${res ? '*' : ''}</span></span></td>
+                <td><span class="out-value" data-out="ccPL">${res ? fmt(res.premioLordo) : '—'}</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Rend. Annuo</th>
+                <td><span class="out-value medio" data-out="ccRAN">${res ? fmtPct(res.rendAnnuoNetto) : '—'}</span></td>
+                <td><span class="out-value" data-out="ccRAL">${res ? fmtPct(res.rendAnnuoLordo) : '—'}</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Rend. Scadenza</th>
+                <td><span class="out-value" data-out="ccRSN">${res ? fmtPct(res.rendScadNetto) : '—'}</span></td>
+                <td><span class="out-value" data-out="ccRSL">${res ? fmtPct(res.rendScadLordo) : '—'}</span></td>
+              </tr>
+              </tbody>
+            </table>
+            <div class="conto-nota" data-out="ccPT">${res ? '* Dopo comm. (€' + fmtDec(res.commissioni, 2) + ') e cap. gain ' + Math.round(CAPITAL_GAIN*100) + '%' : ''}</div>
           </div>
-
-          <div class="output-card">
-            <div class="out-label">Premio Netto<span class="tip" onclick="vrpInfoOpen()" style="cursor:pointer;"><span class="tip-i">i</span><span class="tip-box">Tocca per la spiegazione completa della barra: com’è calcolata, cosa sono IV e HV, come si legge.</span></span></div>
-            <div class="out-value" data-out="ccPN">${res ? fmt(res.premioNetto) : '—'}</div>
-            <div class="out-sub"><span data-out="ccPT">${res ? 'Dopo comm. (€' + fmtDec(res.commissioni, 2) + ') e cap. gain ' + Math.round(CAPITAL_GAIN*100) + '%' : ''}</span></div>
-            <div data-vrpbar="cc">${vrpBarHtml(res, 'ccBN', ann)}</div>
+          <div data-vrpbar="cc">${vrpBarHtml(res, 'ccBN', ann)}</div>
+          <div>
+            <div class="dati" data-out="ccPS">${orosDatiHtml(res ? ccSubLordo(res, d) : 'Inserisci i dati per calcolare')}</div>
             <div data-vrpscad="cc">${orosScadenzaHtml()}</div>
-          </div>
-
-          <div class="output-row">
-            <div class="output-mini"><div class="out-label">Rend. Scadenza Netto</div> <div class="out-value" data-out="ccRSN">${res ? fmtPct(res.rendScadNetto)  : '—'}</div></div>
-            <div class="output-mini"><div class="out-label">Rend. Annuo Netto</div>    <div class="out-value" data-out="ccRAN">${res ? fmtPct(res.rendAnnuoNetto) : '—'}</div></div>
-            <div class="output-mini"><div class="out-label">Rend. Scadenza Lordo</div> <div class="out-value" data-out="ccRSL">${res ? fmtPct(res.rendScadLordo)  : '—'}</div></div>
-            <div class="output-mini"><div class="out-label">Rend. Annuo Lordo</div>    <div class="out-value" data-out="ccRAL">${res ? fmtPct(res.rendAnnuoLordo) : '—'}</div></div>
           </div>
           </div>
         </div>
       </div>
     </div>
   `;
+
+  ccWarnApply(container, d, res);
 
   // Render dividendi into separate container so pendant stays above them
   var divCont = document.getElementById('ccDivContainer');
@@ -15058,6 +15132,9 @@ function botFmtPct(n) {
 }
 // Periodo coperto dal calcolo. Con la vendita anticipata anche il prezzo
 // stimato, sulla scala del book: e' quello da confrontare il giorno della vendita.
+// Commissioni gia' tolte dall'utile: una a scadenza, due con la vendita anticipata.
+function botCommissioni(res) { return BOT_COMM * (res.ggVendita > 0 ? 2 : 1); }
+
 function botPeriodoTxt(res) {
   if (res && res.ggVendita > 0) {
     return 'Fino alla vendita: ' + botFmtPct(res.roe) +
@@ -15219,28 +15296,18 @@ function botRenderPanel() {
         '<div class="output-section">' +
           '<div class="section-title">Risultati</div>' +
           '<div class="biglietto">' +
-          '<div class="output-row">' +
-            '<div>' +
-              '<div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:5px;">Investimento</div>' +
-              '<div data-bot-out="investimento" style="font-size:20px;font-weight:800;color:var(--tv-green);font-family:\'Inter\',sans-serif;">' + (res ? botFmtEur(res.investimento) : '—') + '</div>' +
-            '</div>' +
-            '<div>' +
-              '<div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:5px;">Gain lordo</div>' +
-              '<div data-bot-out="gain" style="font-size:20px;font-weight:800;color:var(--tv-green);font-family:\'Inter\',sans-serif;">' + (res ? botFmtEur(res.gain) : '—') + '</div>' +
-            '</div>' +
-            '<div>' +
-              '<div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:5px;">Capital Gain (12,5%)</div>' +
-              '<div data-bot-out="capGain" style="font-size:20px;font-weight:800;color:var(--tv-green);font-family:\'Inter\',sans-serif;">' + (res ? botFmtEur(res.capGain) : '—') + '</div>' +
-            '</div>' +
-            '<div>' +
-              '<div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:5px;">Utile Netto</div>' +
-              '<div data-bot-out="utile" style="font-size:24px;font-weight:800;color:var(--tv-green);font-family:\'Inter\',sans-serif;">' + (res ? botFmtEur(res.utile) : '—') + '</div>' +
-            '</div>' +
+          '<div class="scontrino">' +
+            '<div>Investimento<b data-bot-out="investimento">' + (res ? botFmtEur(res.investimento) : '—') + '</b></div>' +
           '</div>' +
-          '<div>' +
-            '<div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:5px;">Rendimento Netto Annuo</div>' +
-            '<div data-bot-out="roe" style="font-size:22px;font-weight:800;color:var(--tv-green);font-family:\'Inter\',sans-serif;">' + (res ? botFmtPct(res.roeAnnuo) : '—') + '</div>' +
-            '<div data-bot-out="roePeriodo" style="font-size:11px;color:var(--tv-muted);margin-top:4px;">' + (res ? botPeriodoTxt(res) : '') + '</div>' +
+          '<div class="scontrino">' +
+            '<div>Gain lordo<b data-bot-out="gain">' + (res ? botFmtEur(res.gain) : '—') + '</b></div>' +
+            '<div>Capital Gain (12,5%)<b data-bot-out="capGain">' + (res ? botFmtEur(res.capGain) : '—') + '</b></div>' +
+            '<div>Commissioni<b data-bot-out="comm">' + (res ? botFmtEur(botCommissioni(res)) : '—') + '</b></div>' +
+          '</div>' +
+          '<div class="scontrino netto">' +
+            '<div>Utile Netto<b data-bot-out="utile">' + (res ? botFmtEur(res.utile) : '—') + '</b></div>' +
+            '<div>Rendimento Netto Annuo<b data-bot-out="roe">' + (res ? botFmtPct(res.roeAnnuo) : '—') + '</b></div>' +
+            '<div class="periodo" data-bot-out="roePeriodo">' + (res ? botPeriodoTxt(res) : '') + '</div>' +
           '</div>' +
           '</div>' +
         '</div>' +
@@ -15263,6 +15330,7 @@ function botUpdateField(tabId, field, value) {
   set('investimento', res ? botFmtEur(res.investimento) : '—');
   set('gain',         res ? botFmtEur(res.gain)         : '—');
   set('capGain',      res ? botFmtEur(res.capGain)      : '—');
+  set('comm',         res ? botFmtEur(botCommissioni(res)) : '—');
   set('utile',        res ? botFmtEur(res.utile)        : '—');
   set('roe',          res ? botFmtPct(res.roeAnnuo)     : '—');
   set('roePeriodo',   res ? botPeriodoTxt(res) : '');
