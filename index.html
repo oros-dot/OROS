@@ -894,36 +894,36 @@ document.addEventListener('focusin', function(e) {
   /* CSP e CC: una tabella, ogni parola una volta sola. Il verde e' solo del
      premio netto: e' il numero che si incassa. */
   .conto { position: relative; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .conto td, .conto th { padding: 12px 0; border-top: 1px solid var(--border); text-align: right; vertical-align: baseline; }
+  .conto td, .conto th { padding: 11px 0; border-top: 1px solid var(--border); text-align: right; vertical-align: baseline; }
   .conto td { padding-left: 12px; white-space: nowrap; }
   .conto td:last-child { padding-left: 20px; }   /* posto per l'asterisco */
-  .conto tbody th { width: 32%; text-align: left; font-size: 13px; font-weight: 500; color: var(--tv-text); }
-  .conto thead > tr > * { width: 34%; padding: 0 0 10px; border-top: 0; font-size: 10px; font-weight: 700;
+  .conto tbody th { width: 40%; text-align: left; white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--tv-text); }
+  .conto thead > tr > * { width: 30%; padding: 0 0 10px; border-top: 0; font-size: 10px; font-weight: 700;
     letter-spacing: 1.5px; text-transform: uppercase; color: var(--tv-muted); }
   .conto thead .n { color: var(--tv-text); }
   .conto tbody tr:last-child > * { padding-bottom: 4px; }
   .conto .tip-box { font-weight: 400; text-align: left; }
+  /* Numeri tutti grandi come le etichette: l'attenzione la porta il colore. */
   #pageCSP .conto .out-value, #pageCC .conto .out-value {
-    font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--tv-text); }
-  #pageCSP .conto .medio, #pageCC .conto .medio { font-size: 22px; }
-  #pageCSP .conto .grande, #pageCC .conto .grande { font-size: 32px; letter-spacing: -.5px; color: var(--tv-green); }
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; color: var(--tv-text); }
+  #pageCSP .conto td:last-child .out-value, #pageCC .conto td:last-child .out-value { color: var(--tv-muted); }
+  #pageCSP .conto .incasso, #pageCC .conto .incasso { color: var(--tv-green); }
   .conto .cella { position: relative; }
-  .conto .ast { position: absolute; left: 100%; margin-left: 2px; font-size: 16px; color: var(--tv-muted); }
+  .conto .ast { position: absolute; left: 100%; margin-left: 2px; font-size: 13px; color: var(--tv-muted); }
   .conto-nota { margin-top: 10px; font-size: 10px; line-height: 1.45; color: var(--tv-muted); }
   .dati { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; font-size: 11px; color: var(--tv-muted); }
   .dati > :nth-child(2) { text-align: center; }
   .dati > :last-child:not(:first-child) { text-align: right; }
-  .dati b { display: block; margin-top: 4px; font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--tv-text); white-space: nowrap; }
+  .dati b { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--tv-text); white-space: nowrap; }
   /* BOT: voci a sinistra, numeri in colonna a destra */
   .scontrino > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
     font-size: 13px; color: var(--tv-muted); }
   .scontrino > div + div { margin-top: 10px; }
-  .scontrino b { font-size: 17px; font-weight: 700; color: var(--tv-text); white-space: nowrap; }
+  .scontrino .tip-box { font-weight: 400; }
+  .scontrino b { font-weight: 700; color: var(--tv-text); white-space: nowrap; }
   .biglietto > .scontrino.netto { border-top-width: 2px; }
-  .scontrino.netto > div { font-size: 14px; color: var(--tv-text); }
-  .scontrino.netto > div + div { margin-top: 6px; }
-  .scontrino.netto b { font-size: 22px; color: var(--tv-green); }
-  .scontrino.netto > :first-child b { font-size: 34px; line-height: 1.15; letter-spacing: -1px; }
+  .scontrino.netto > div { color: var(--tv-text); }
+  .scontrino.netto b { color: var(--tv-green); }
   .biglietto .scontrino.netto > .periodo { display: block; margin-top: 4px; font-size: 11px; text-align: right; color: var(--tv-muted); }
   /* Etichette un filo piu' leggibili, solo dentro questi tre biglietti */
   #pageCSP .biglietto, #pageCC .biglietto, #pageBOT .biglietto { --tv-muted: #9a9fac; --text-dim: #9a9fac; }
@@ -933,25 +933,16 @@ document.addEventListener('focusin', function(e) {
   .vrp-leg { display: flex; flex-wrap: wrap; gap: 3px 16px; margin-top: 9px; font-size: 10px; color: var(--tv-muted); line-height: 1.5; }
   .vrp-leg > :last-child { display: inline-flex; gap: 16px; }
   /* Nel biglietto ogni voce sta sotto il suo pezzo di sbarra */
-  .biglietto .vrp-leg { justify-content: space-between; gap: 6px 12px; margin-top: 10px; font-size: 12px; }
+  .biglietto .vrp-leg { justify-content: space-between; gap: 6px 12px; margin-top: 10px; font-size: 13px; }
   .biglietto .vrp-leg > :last-child { flex: 1 0 100%; }
   /* Titolo della sbarra: solo qui, le card del confronto non hanno spazio */
   .vrp-tit { display: none; }
-  .biglietto .vrp-tit { display: block; margin: -12px 0 12px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
-    text-transform: uppercase; color: var(--tv-text); }
+  .biglietto .vrp-tit { display: block; margin: -12px 0 10px; font-size: 11px; color: var(--tv-muted); }
   .biglietto .vrp-txt { margin-top: 8px !important; font-size: 11px !important; }
   @media (min-width: 1200px) {
     .biglietto .vrp-leg > :nth-child(2) { order: 1; }
     .biglietto .vrp-leg > :last-child { flex: none; }
   }
-  @media (max-width: 1100px) {
-    #pageCSP .conto .out-value, #pageCC .conto .out-value, .dati b { font-size: 16px; }
-    #pageCSP .conto .medio, #pageCC .conto .medio { font-size: 20px; }
-    #pageCSP .conto .grande, #pageCC .conto .grande { font-size: 24px; }
-  }
-  /* Ultima cella a destra: il riquadro "i" si apre verso sinistra */
-  .foglio .output-mini .tip-box { left: auto; right: -8px; width: 200px; transform: none; }
-  .foglio .output-mini .tip-box::after { left: auto; right: 9px; transform: none; }
   .biglietto, .cmp-card, #centroHistoryBox,
   #pageCSP .panel, #pageCC .panel, #pageBOT .panel {
     background: var(--tv-surf);
@@ -1127,22 +1118,6 @@ document.addEventListener('focusin', function(e) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 18px 12px;
-  }
-
-  .output-mini .out-label {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin-bottom: 4px;
-  }
-
-  .output-mini .out-value {
-    font-family: 'Inter', sans-serif;
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--accent);
   }
 
   /* COMPARE — griglia di card */
@@ -1340,6 +1315,7 @@ document.addEventListener('focusin', function(e) {
   /* Riquadri "i": larghi quanto la riga e ancorati a lei, mai fuori schermo */
   .foglio .field, .foglio .oros-div-box, .foglio .out-label { position: relative; }
   .foglio .tip, .foglio .trio-row .field { position: static; }
+  .scontrino > div { position: relative; }
   .foglio .tip-box { left: 0; right: 0; width: auto; transform: none; }
   .foglio .tip-box::after { display: none; }
 
@@ -6326,6 +6302,7 @@ appCarica();
           <button type="button" class="sto-flt-opt" data-f="csp" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('csp')"><span class="sto-flt-chk"></span><svg width="10" height="13" viewBox="0 0 11 14" fill="none" style="color:#26a69a;"><path d="M6.5 0.5L0.5 7.5H5.5L4.5 13.5L10.5 6.5H5.5L6.5 0.5Z" fill="currentColor" opacity="0.8"/></svg>CSP</button>
           <button type="button" class="sto-flt-opt" data-f="cc" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('cc')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 13" fill="none" style="color:#f0b429;"><rect x="0.5" y="6.5" width="3" height="6" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="5.5" y="3.5" width="3" height="9" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="10.5" y="0.5" width="3" height="12" rx="0.6" fill="currentColor" opacity="0.9"/></svg>CC</button>
           <button type="button" class="sto-flt-opt" data-f="centro" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('centro')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="color:#c084fc;"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3" opacity="0.85"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/></svg>Sup-Res MM</button>
+          <button type="button" class="sto-flt-opt" data-f="div" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('div')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="color:#f472b6;"><circle cx="7" cy="7" r="5.8" stroke="currentColor" stroke-width="1.3"/><path d="M9.2 4.9A2.7 2.7 0 1 0 9.2 9.1M3.9 6.3h3.6M3.9 7.7h3.6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>Dividendi</button>
           <button type="button" class="sto-flt-opt" data-f="bot" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('bot')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="color:#7aa3ff;"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><line x1="4" y1="10" x2="7.5" y2="10" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>BOT</button>
           <button type="button" class="sto-flt-opt" data-f="meteo" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('meteo')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="color:#38bdf8;"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2" opacity="0.85"/><line x1="7" y1="1.5" x2="7" y2="12.5" stroke="currentColor" stroke-width="1" opacity="0.5"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1" opacity="0.5"/><circle cx="4.1" cy="4.1" r="1.8" fill="currentColor" opacity="0.9"/></svg>Outlook</button>
           <button type="button" class="sto-flt-opt" data-f="pf" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('pf')"><span class="sto-flt-chk"></span><svg width="11" height="11" viewBox="0 0 14 14" fill="none" style="color:#a78bfa;"><rect x="1" y="8.5" width="3.4" height="4.5" rx="0.7" fill="currentColor" opacity="0.75"/><rect x="5.3" y="5" width="3.4" height="8" rx="0.7" fill="currentColor" opacity="0.85"/><rect x="9.6" y="1" width="3.4" height="12" rx="0.7" fill="currentColor" opacity="0.95"/><circle cx="2.7" cy="5.4" r="1.35" stroke="currentColor" stroke-width="1.1" opacity="0.7"/></svg>Allocazione</button>
@@ -6413,26 +6390,26 @@ appCarica();
         <div class="biglietto">
         <div class="output-card">
           <div class="out-label" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;">Settlement</div>
-          <div class="out-value" id="fut_out_settlement" style="font-size:26px;font-weight:800;color:var(--tv-green);font-family:'Inter',sans-serif;">—</div>
+          <div class="out-value" id="fut_out_settlement" style="font-size:13px;font-weight:700;color:var(--tv-green);font-family:'Inter',sans-serif;">—</div>
           
         </div>
 
         <div class="output-row">
           <div class="output-card">
             <div class="out-label" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;">Supporto</div>
-            <div class="out-value supporto-val" id="fut_out_supporto" style="font-size:22px;font-weight:800;font-family:'Inter',sans-serif;">—</div>
+            <div class="out-value supporto-val" id="fut_out_supporto" style="font-size:13px;font-weight:700;font-family:'Inter',sans-serif;">—</div>
             
           </div>
           <div class="output-card">
             <div class="out-label" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;">Resistenza</div>
-            <div class="out-value resistenza-val" id="fut_out_resistenza" style="font-size:22px;font-weight:800;font-family:'Inter',sans-serif;">—</div>
+            <div class="out-value resistenza-val" id="fut_out_resistenza" style="font-size:13px;font-weight:700;font-family:'Inter',sans-serif;">—</div>
             
           </div>
         </div>
 
         <div class="output-card">
           <div class="out-label" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;">Movimento Atteso %</div>
-          <div class="out-value" id="fut_out_movPct" style="font-size:20px;font-weight:700;color:var(--tv-green);font-family:'Inter',sans-serif;">—</div>
+          <div class="out-value" id="fut_out_movPct" style="font-size:13px;font-weight:700;color:var(--tv-green);font-family:'Inter',sans-serif;">—</div>
           
         </div>
         </div>
@@ -7472,7 +7449,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '105';
+var OROS_BUILD = '106';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -9238,9 +9215,12 @@ function orosStrikeLega(input) {
 // Sottotesto della card Premio Lordo. La distanza dallo strike si aggiunge
 // solo se il Prezzo e' stato inserito: e' il margine di sicurezza
 // dell'operazione e sta dove non aggiunge peso alla pagina.
+// Nel box dei risultati gli importi vanno senza simbolo: sono tutti in euro.
+function orosNoEuro(t) { return String(t).replace(/\u20ac/g, ''); }
+
 // "Voce: valore  ·  Voce: valore" diventa una colonna per voce.
 function orosDatiHtml(t) {
-  return t.split('  \u00b7  ').map(function (v) {
+  return orosNoEuro(t).split('  \u00b7  ').map(function (v) {
     var i = v.indexOf(': ');
     return i < 0 ? '<span>' + v + '</span>' : '<span>' + v.slice(0, i) + '<b>' + v.slice(i + 2) + '</b></span>';
   }).join('');
@@ -9273,9 +9253,9 @@ function updateOutputs(tab) {
   const set = (sel, val) => { const el = c.querySelector('[data-out="'+sel+'"]'); if (el) el.textContent = val; };
   const setW = (sel, w) => { const el = c.querySelector('[data-bar="'+sel+'"]'); if (el) el.style.width = w; };
   orosDivSync(c, tab.data.div);
-  set('premioLordo', res ? fmt(res.premioLordo) : '—');
+  set('premioLordo', res ? orosNoEuro(fmt(res.premioLordo)) : '—');
   c.querySelector('[data-out="premioLordoSub"]').innerHTML = orosDatiHtml(res ? cspSubLordo(res, tab.data) : 'Inserisci i dati per calcolare');
-  set('premioNetto', res ? fmt(res.premioNetto) : '—');
+  set('premioNetto', res ? orosNoEuro(fmt(res.premioNetto)) : '—');
   set('premioNettoAst', res ? '*' : '');
   set('premioNettoSub', res ? '* Dopo commissioni (' + COMMISSIONI_UNIT + '/contratto) e capital gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : '');
   set('rendScadNetto', res ? fmtPct(res.rendScadNetto) : '—');
@@ -9288,7 +9268,7 @@ function updateOutputs(tab) {
   set('rendScadLordo', res ? fmtPct(res.rendScadLordo) : '—');
   set('rendAnnuoLordo', res ? fmtPct(res.rendAnnuoLordo) : '—');
   const vb = c.querySelector('[data-vrpbar="csp"]');
-  if (vb) vb.innerHTML = vrpBarHtml(res, 'netto', annuoNettoBar);
+  if (vb) vb.innerHTML = orosNoEuro(vrpBarHtml(res, 'netto', annuoNettoBar));
   const vs = c.querySelector('[data-vrpscad="csp"]');
   if (vs) vs.innerHTML = orosScadenzaHtml();
   setW('netto', annuoNettoBar + '%');
@@ -9467,12 +9447,12 @@ function renderPanels() {
               <tbody>
               <tr>
                 <th scope="row">Premio<span class="tip" onclick="vrpInfoOpen()" style="cursor:pointer;"><span class="tip-i">i</span><span class="tip-box">Tocca per la spiegazione completa della barra: com’è calcolata, cosa sono IV e HV, come si legge.</span></span></th>
-                <td><span class="cella"><span class="out-value grande" data-out="premioNetto">${res ? fmt(res.premioNetto) : '—'}</span><span class="ast" data-out="premioNettoAst">${res ? '*' : ''}</span></span></td>
-                <td><span class="out-value" data-out="premioLordo">${res ? fmt(res.premioLordo) : '—'}</span></td>
+                <td><span class="cella"><span class="out-value incasso" data-out="premioNetto">${res ? orosNoEuro(fmt(res.premioNetto)) : '—'}</span><span class="ast" data-out="premioNettoAst">${res ? '*' : ''}</span></span></td>
+                <td><span class="out-value" data-out="premioLordo">${res ? orosNoEuro(fmt(res.premioLordo)) : '—'}</span></td>
               </tr>
               <tr>
                 <th scope="row">Rend. Annuo</th>
-                <td><span class="out-value medio" data-out="rendAnnuoNetto" style="${res ? ('color:' + orosRfColor(res.rendAnnuoNetto)) : ''}">${res ? fmtPct(res.rendAnnuoNetto) : '—'}</span></td>
+                <td><span class="out-value" data-out="rendAnnuoNetto" style="${res ? ('color:' + orosRfColor(res.rendAnnuoNetto)) : ''}">${res ? fmtPct(res.rendAnnuoNetto) : '—'}</span></td>
                 <td><span class="out-value" data-out="rendAnnuoLordo">${res ? fmtPct(res.rendAnnuoLordo) : '—'}</span><div data-rfchip="csp">${res ? orosRfChipHtml() : ''}</div></td>
               </tr>
               <tr>
@@ -9484,7 +9464,7 @@ function renderPanels() {
             </table>
             <div class="conto-nota" data-out="premioNettoSub">${res ? '* Dopo commissioni (' + COMMISSIONI_UNIT + '/contratto) e capital gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : ''}</div>
           </div>
-          <div data-vrpbar="csp">${vrpBarHtml(res, 'netto', annuoNettoBar)}</div>
+          <div data-vrpbar="csp">${orosNoEuro(vrpBarHtml(res, 'netto', annuoNettoBar))}</div>
           <div>
             <div class="dati" data-out="premioLordoSub">${orosDatiHtml(res ? cspSubLordo(res, d) : 'Inserisci i dati per calcolare')}</div>
             <div data-vrpscad="csp">${orosScadenzaHtml()}</div>
@@ -10070,17 +10050,17 @@ function ccUpdateOutputs(tab) {
   const setW = (k, v) => { const el = c.querySelector(`[data-bar="${k}"]`); if (el) el.style.width = v; };
   const ann = (res && isFinite(res.rendAnnuoNetto)) ? Math.min(res.rendAnnuoNetto * 100 / 0.8, 100) : 0;
   orosDivSync(c, tab.data.div);
-  set('ccPL',  res ? fmt(res.premioLordo)  : '—');
+  set('ccPL',  res ? orosNoEuro(fmt(res.premioLordo))  : '—');
   c.querySelector('[data-out="ccPS"]').innerHTML = orosDatiHtml(res ? ccSubLordo(res, tab.data) : 'Inserisci i dati per calcolare');
-  set('ccPN',  res ? fmt(res.premioNetto)  : '—');
+  set('ccPN',  res ? orosNoEuro(fmt(res.premioNetto))  : '—');
   set('ccPA',  res ? '*' : '');
-  set('ccPT',  res ? '* Dopo comm. (€' + fmtDec(res.commissioni, 2) + ') e cap. gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : '');
+  set('ccPT',  res ? '* Dopo comm. (' + fmtDec(res.commissioni, 2) + ') e cap. gain ' + Math.round(CAPITAL_GAIN * 100) + '%' : '');
   set('ccRSN', res ? fmtPct(res.rendScadNetto)   : '—');
   set('ccRAN', res ? fmtPct(res.rendAnnuoNetto)  : '—');
   set('ccRSL', res ? fmtPct(res.rendScadLordo)   : '—');
   set('ccRAL', res ? fmtPct(res.rendAnnuoLordo)  : '—');
   const vb = c.querySelector('[data-vrpbar="cc"]');
-  if (vb) vb.innerHTML = vrpBarHtml(res, 'ccBN', ann);
+  if (vb) vb.innerHTML = orosNoEuro(vrpBarHtml(res, 'ccBN', ann));
   const vs = c.querySelector('[data-vrpscad="cc"]');
   if (vs) vs.innerHTML = orosScadenzaHtml();
   ccWarnApply(c, tab.data, res);
@@ -10154,12 +10134,12 @@ function ccRenderPanel() {
               <tbody>
               <tr>
                 <th scope="row">Premio<span class="tip" onclick="vrpInfoOpen()" style="cursor:pointer;"><span class="tip-i">i</span><span class="tip-box">Tocca per la spiegazione completa della barra: com’è calcolata, cosa sono IV e HV, come si legge.</span></span></th>
-                <td><span class="cella"><span class="out-value grande" data-out="ccPN">${res ? fmt(res.premioNetto) : '—'}</span><span class="ast" data-out="ccPA">${res ? '*' : ''}</span></span></td>
-                <td><span class="out-value" data-out="ccPL">${res ? fmt(res.premioLordo) : '—'}</span></td>
+                <td><span class="cella"><span class="out-value incasso" data-out="ccPN">${res ? orosNoEuro(fmt(res.premioNetto)) : '—'}</span><span class="ast" data-out="ccPA">${res ? '*' : ''}</span></span></td>
+                <td><span class="out-value" data-out="ccPL">${res ? orosNoEuro(fmt(res.premioLordo)) : '—'}</span></td>
               </tr>
               <tr>
                 <th scope="row">Rend. Annuo</th>
-                <td><span class="out-value medio" data-out="ccRAN">${res ? fmtPct(res.rendAnnuoNetto) : '—'}</span></td>
+                <td><span class="out-value" data-out="ccRAN">${res ? fmtPct(res.rendAnnuoNetto) : '—'}</span></td>
                 <td><span class="out-value" data-out="ccRAL">${res ? fmtPct(res.rendAnnuoLordo) : '—'}</span></td>
               </tr>
               <tr>
@@ -10169,9 +10149,9 @@ function ccRenderPanel() {
               </tr>
               </tbody>
             </table>
-            <div class="conto-nota" data-out="ccPT">${res ? '* Dopo comm. (€' + fmtDec(res.commissioni, 2) + ') e cap. gain ' + Math.round(CAPITAL_GAIN*100) + '%' : ''}</div>
+            <div class="conto-nota" data-out="ccPT">${res ? '* Dopo comm. (' + fmtDec(res.commissioni, 2) + ') e cap. gain ' + Math.round(CAPITAL_GAIN*100) + '%' : ''}</div>
           </div>
-          <div data-vrpbar="cc">${vrpBarHtml(res, 'ccBN', ann)}</div>
+          <div data-vrpbar="cc">${orosNoEuro(vrpBarHtml(res, 'ccBN', ann))}</div>
           <div>
             <div class="dati" data-out="ccPS">${orosDatiHtml(res ? ccSubLordo(res, d) : 'Inserisci i dati per calcolare')}</div>
             <div data-vrpscad="cc">${orosScadenzaHtml()}</div>
@@ -10206,26 +10186,17 @@ function ccRenderPanel() {
                   style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;font-weight:400;outline:none;width:100%;transition:border-color 0.2s;"
                   oninput="ccCalcDividendi()">
               </div>
+              <div class="field full oros-az-riga">${orosAzBtn('pf', 'aggiungiDivAPortafoglio()', 'ccDivBtnPf')}</div>
             </div>
           </div>
           <div class="biglietto">
-            <div class="output-row">
-              <div class="output-mini">
-                <div class="out-label">Quantità Azioni</div>
-                <div class="out-value" id="ccDivQuantita" style="color:var(--accent);">—</div>
-              </div>
-              <div class="output-mini">
-                <div class="out-label">Utile Lordo</div>
-                <div class="out-value" id="ccDivLordo" style="color:var(--accent);">—</div>
-              </div>
-              <div class="output-mini">
-                <div class="out-label">Utile Netto (−${Math.round(CAPITAL_GAIN * 100)}%)</div>
-                <div class="out-value" id="ccDivNetto" style="color:var(--accent);">—</div>
-              </div>
-              <div class="output-mini">
-                <div class="out-label">Rend. % Lordo su Investimento<span class="tip"><span class="tip-i">i</span><span class="tip-box">Rendimento lordo: Utile Lordo ÷ (Contratti × Quantità × Strike). Non include il capital gain del ${Math.round(CAPITAL_GAIN * 100)}%.</span></span></div>
-                <div class="out-value" id="ccDivRend">—</div>
-              </div>
+            <div class="scontrino">
+              <div>Quantità Azioni<b id="ccDivQuantita">—</b></div>
+              <div>Utile Lordo<b id="ccDivLordo">—</b></div>
+              <div><span>Rend. % Lordo su Investimento<span class="tip"><span class="tip-i">i</span><span class="tip-box">Rendimento lordo: Utile Lordo ÷ valore delle azioni al prezzo di mercato (allo strike se il prezzo manca). Non include il capital gain del ${Math.round(CAPITAL_GAIN * 100)}%.</span></span></span><b id="ccDivRend">—</b></div>
+            </div>
+            <div class="scontrino netto">
+              <div>Utile Netto (−${Math.round(CAPITAL_GAIN * 100)}%)<b id="ccDivNetto">—</b></div>
             </div>
           </div>
         </div>
@@ -10375,8 +10346,8 @@ function ccCalcDividendi() {
   }
 
   qEl.textContent     = fmtInt(quantita);
-  lordoEl.textContent = fmt(utileLordo);
-  nettoEl.textContent = fmt(utileNetto);
+  lordoEl.textContent = orosNoEuro(fmt(utileLordo));
+  nettoEl.textContent = orosNoEuro(fmt(utileNetto));
   if (rendEl) rendEl.textContent = rendStr;
 }
 
@@ -10401,7 +10372,8 @@ function ccDividendiCorrenti(tab) {
   var spotDiv = ccParseNum(tab.data.spot);
   var baseDiv = (spotDiv > 0) ? spotDiv : strike;
   var rend = (!isNaN(baseDiv) && baseDiv > 0) ? (utileLordo / (contratti * quantitaOpz * baseDiv)) * 100 : null;
-  return { importo: importo, quantita: quantita, utileLordo: utileLordo, utileNetto: utileNetto, rendPct: rend };
+  return { importo: importo, quantita: quantita, utileLordo: utileLordo, utileNetto: utileNetto, rendPct: rend,
+           investimento: baseDiv > 0 ? quantita * baseDiv : null };
 }
 
 </script>
@@ -14717,6 +14689,26 @@ function storiaOpenModal(id) {
     return;
   }
 
+  // ── Dividendo
+  if (entry.tipo === 'div') {
+    var righe = divRigheHtml(entry.data || {}, entry.results || {});
+    var tab = function(titolo, corpo) {
+      return '<div><div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:8px;">' + titolo + '</div>' +
+        '<table style="width:100%;border-collapse:collapse;background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:8px;overflow:hidden;">' + corpo + '</table></div>';
+    };
+    document.getElementById('storiaModalTitle').textContent = 'Dividendo — ' + ((entry.data && entry.data.ticker) || '').toUpperCase();
+    document.getElementById('storiaModalMeta').textContent = 'Salvata il ' + fmtDate(entry.savedAt);
+    document.getElementById('storiaModalBody').innerHTML =
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:4px;">' + tab('Parametri', righe.parametri) + tab('Risultati', righe.risultati) + '</div>';
+    loadBtn.textContent = '↩ Ricarica simulazione';
+    loadBtn.style.background = 'var(--tv-blue)';
+    loadBtn.style.color = '#fff';
+    loadBtn.onclick = function() { storiaRicarica(id); };
+    storiaModalResetBottoni();
+    document.getElementById('storiaModal').style.display = 'block';
+    return;
+  }
+
   // ── BOT modal
   if (isBot) {
     var d = entry.data || {};
@@ -15011,16 +15003,23 @@ function storiaRicarica(id) {
       createTab(Object.assign(base, JSON.parse(JSON.stringify(entry.data))));
     }
   } else {
+    var dd = entry.data || {}, dati = entry.tipo !== 'div' ? dd
+      : { ticker: dd.ticker || '', strike: dd.strike || '', contratti: dd.contratti || '', quantitaOpz: dd.quantitaOpz || '', spot: dd.spot || '' };
     goPage('cc');
     var ccTab = ccTabs.find(function(t){ return t.id === ccActiveTab; });
     if (ccTab && orosSchedaVuota(ccTab.data, 'cc')) {
-      Object.assign(ccTab.data, entry.data);
+      Object.assign(ccTab.data, dati);
       ccRenderAll();
     } else if (ccTabs.length >= OROS_MAX_SCHEDE) {
       orosAlert('Massimo ' + OROS_MAX_SCHEDE + ' titoli contemporaneamente: chiudi una scheda prima di ricaricare.');
     } else {
       var ccBase = { ticker: '', strike: '', premio: '', quantitaOpz: '', contratti: '', spot: '', hv: '', div: '', _qc: false };
-      ccCreateTab(Object.assign(ccBase, JSON.parse(JSON.stringify(entry.data))));
+      ccCreateTab(Object.assign(ccBase, JSON.parse(JSON.stringify(dati))));
+    }
+    if (entry.tipo === 'div') {
+      ccToggleDividendi(document.getElementById('ccDivBtn'));
+      document.getElementById('ccDivImporto').value = divImporto(dd.importo);
+      ccCalcDividendi();
     }
   }
 }
@@ -15297,15 +15296,15 @@ function botRenderPanel() {
           '<div class="section-title">Risultati</div>' +
           '<div class="biglietto">' +
           '<div class="scontrino">' +
-            '<div>Investimento<b data-bot-out="investimento">' + (res ? botFmtEur(res.investimento) : '—') + '</b></div>' +
+            '<div>Investimento<b data-bot-out="investimento">' + (res ? orosNoEuro(botFmtEur(res.investimento)) : '—') + '</b></div>' +
           '</div>' +
           '<div class="scontrino">' +
-            '<div>Gain lordo<b data-bot-out="gain">' + (res ? botFmtEur(res.gain) : '—') + '</b></div>' +
-            '<div>Capital Gain (12,5%)<b data-bot-out="capGain">' + (res ? botFmtEur(res.capGain) : '—') + '</b></div>' +
-            '<div>Commissioni<b data-bot-out="comm">' + (res ? botFmtEur(botCommissioni(res)) : '—') + '</b></div>' +
+            '<div>Gain lordo<b data-bot-out="gain">' + (res ? orosNoEuro(botFmtEur(res.gain)) : '—') + '</b></div>' +
+            '<div>Capital Gain (12,5%)<b data-bot-out="capGain">' + (res ? orosNoEuro(botFmtEur(res.capGain)) : '—') + '</b></div>' +
+            '<div>Commissioni<b data-bot-out="comm">' + (res ? orosNoEuro(botFmtEur(botCommissioni(res))) : '—') + '</b></div>' +
           '</div>' +
           '<div class="scontrino netto">' +
-            '<div>Utile Netto<b data-bot-out="utile">' + (res ? botFmtEur(res.utile) : '—') + '</b></div>' +
+            '<div>Utile Netto<b data-bot-out="utile">' + (res ? orosNoEuro(botFmtEur(res.utile)) : '—') + '</b></div>' +
             '<div>Rendimento Netto Annuo<b data-bot-out="roe">' + (res ? botFmtPct(res.roeAnnuo) : '—') + '</b></div>' +
             '<div class="periodo" data-bot-out="roePeriodo">' + (res ? botPeriodoTxt(res) : '') + '</div>' +
           '</div>' +
@@ -15327,11 +15326,11 @@ function botUpdateField(tabId, field, value) {
     var el = container.querySelector('[data-bot-out="' + attr + '"]');
     if (el) el.textContent = val;
   };
-  set('investimento', res ? botFmtEur(res.investimento) : '—');
-  set('gain',         res ? botFmtEur(res.gain)         : '—');
-  set('capGain',      res ? botFmtEur(res.capGain)      : '—');
-  set('comm',         res ? botFmtEur(botCommissioni(res)) : '—');
-  set('utile',        res ? botFmtEur(res.utile)        : '—');
+  set('investimento', res ? orosNoEuro(botFmtEur(res.investimento)) : '—');
+  set('gain',         res ? orosNoEuro(botFmtEur(res.gain))         : '—');
+  set('capGain',      res ? orosNoEuro(botFmtEur(res.capGain))      : '—');
+  set('comm',         res ? orosNoEuro(botFmtEur(botCommissioni(res))) : '—');
+  set('utile',        res ? orosNoEuro(botFmtEur(res.utile))        : '—');
   set('roe',          res ? botFmtPct(res.roeAnnuo)     : '—');
   set('roePeriodo',   res ? botPeriodoTxt(res) : '');
   var trgScad = document.getElementById('bot_scadenza');
@@ -15713,10 +15712,11 @@ function renderStoria() {
     var isCentro = entry.tipo === 'centro';
     var isBot    = entry.tipo === 'bot';
     var isMeteo  = entry.tipo === 'meteo';
-    var accentColor = isCsp ? '#26a69a' : (isCentro ? '#c084fc' : (isBot ? '#7aa3ff' : '#f0b429'));
-    var accentBg    = isCsp ? 'rgba(38,166,154,0.1)' : (isCentro ? 'rgba(192,132,252,0.1)' : (isBot ? 'rgba(122,163,255,0.1)' : 'rgba(240,180,41,0.1)'));
-    var accentBord  = isCsp ? 'rgba(38,166,154,0.3)' : (isCentro ? 'rgba(192,132,252,0.3)' : (isBot ? 'rgba(122,163,255,0.3)' : 'rgba(240,180,41,0.3)'));
-    var typeLabel   = isCsp ? 'CSP' : (isCentro ? 'Sup-Res MM' : (isBot ? 'BOT' : 'CC'));
+    var isDiv    = entry.tipo === 'div';
+    var accentColor = isDiv ? DIV_COL : isCsp ? '#26a69a' : (isCentro ? '#c084fc' : (isBot ? '#7aa3ff' : '#f0b429'));
+    var accentBg    = isDiv ? 'rgba(244,114,182,0.1)' : isCsp ? 'rgba(38,166,154,0.1)' : (isCentro ? 'rgba(192,132,252,0.1)' : (isBot ? 'rgba(122,163,255,0.1)' : 'rgba(240,180,41,0.1)'));
+    var accentBord  = isDiv ? 'rgba(244,114,182,0.3)' : isCsp ? 'rgba(38,166,154,0.3)' : (isCentro ? 'rgba(192,132,252,0.3)' : (isBot ? 'rgba(122,163,255,0.3)' : 'rgba(240,180,41,0.3)'));
+    var typeLabel   = isDiv ? 'DIV' : isCsp ? 'CSP' : (isCentro ? 'Sup-Res MM' : (isBot ? 'BOT' : 'CC'));
 
     if (isMeteo) {
       var STCOL = { 1: '#26a69a', 2: '#f0b429', 3: '#ef5350' };
@@ -15812,6 +15812,29 @@ function renderStoria() {
           '<div style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:7px;padding:10px;">' +
             '<div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:3px;">ROE</div>' +
             '<div style="font-family:\'Inter\',sans-serif;font-size:15px;font-weight:700;color:var(--tv-gold);">' + botRoe + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    } else if (isDiv) {
+      d = entry.data || {};
+      r = entry.results || {};
+      var divTick = escapeHtml((d.ticker || 'Dividendo').toUpperCase());
+      html += '<div onclick="storiaOpenModal(\'' + entry.id + '\')" style="cursor:pointer;background:var(--tv-surf);border:1px solid ' + accentBord + ';border-radius:10px;padding:18px;transition:transform 0.15s,box-shadow 0.15s;" ' +
+        'onmouseover="this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'0 8px 24px rgba(0,0,0,0.25)\'" ' +
+        'onmouseout="this.style.transform=\'none\';this.style.boxShadow=\'none\'">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
+          '<span style="background:' + accentBg + ';color:' + accentColor + ';border:1px solid ' + accentBord + ';padding:3px 9px;border-radius:5px;font-family:\'Inter\',sans-serif;font-size:11px;font-weight:700;">' + typeLabel + '</span>' +
+          '<span style="font-family:\'Inter\',sans-serif;font-size:11px;color:var(--tv-muted);">' + fmtDate(entry.savedAt) + '</span>' +
+        '</div>' +
+        '<div style="font-size:20px;font-weight:800;color:var(--tv-text);font-family:\'Inter\',sans-serif;letter-spacing:1px;margin-bottom:10px;">' + divTick + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+          '<div style="background:rgba(244,114,182,0.06);border:1px solid rgba(244,114,182,0.2);border-radius:7px;padding:10px;">' +
+            '<div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:3px;">Utile Netto</div>' +
+            '<div style="font-family:\'Inter\',sans-serif;font-size:15px;font-weight:700;color:' + DIV_COL + ';">' + (r.utileNetto != null ? fmt(r.utileNetto) : '—') + '</div>' +
+          '</div>' +
+          '<div style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:7px;padding:10px;">' +
+            '<div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:3px;">Rend. % Lordo</div>' +
+            '<div style="font-family:\'Inter\',sans-serif;font-size:15px;font-weight:700;color:var(--tv-text);">' + (r.rendPct != null ? fmtDec(r.rendPct, 2) + '%' : '—') + '</div>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -18544,10 +18567,11 @@ function pfAnnoDi(entry) {
   return k ? +k.slice(0, 4) : null;
 }
 // Lordo salvato all'apertura: premio lordo (CSP/CC), gain (BOT), lordo
-// (manuali). Senza il dato si usa il netto.
+// (manuali e dividendi). Senza il dato si usa il netto.
 function pfEntryLordo(entry) {
   var r = entry.results || {};
-  var v = entry.tipo === 'bot' ? r.gain : (entry.tipo === 'manual' ? r.gross : r.premioLordo);
+  var v = { bot: r.gain, manual: r.gross, div: r.utileLordo }[entry.tipo];
+  if (v === undefined) v = r.premioLordo;
   return (typeof v === 'number' && isFinite(v)) ? v : pfEntryNetProfit(entry);
 }
 // Operazioni del P&L Tot.: quelle dell'anno in corso, col filtro Aperte/Chiuse.
@@ -18573,6 +18597,7 @@ function pfEntryNetProfit(entry) {
   var r = entry.results || {};
   if (entry.tipo === 'bot' && r.utile != null) return r.utile;
   if (entry.tipo === 'manual' && r.net != null) return r.net;
+  if (entry.tipo === 'div' && r.utileNetto != null) return r.utileNetto;
   if (r.premioNetto != null) return r.premioNetto;
   return 0;
 }
@@ -18651,9 +18676,7 @@ function pfModalConfirm() {
   _pfPendingEntry = null;
   document.getElementById('pfAddModal').style.display = 'none';
   // Flash feedback sul bottone chiamante
-  var btn = document.querySelector('#panelsContainer button[onclick="aggiungiCspAPortafoglio()"]') ||
-            document.querySelector('#ccPanelsContainer button[onclick="aggiungiCcAPortafoglio()"]') ||
-            document.getElementById('botBtnPortafoglio');
+  var btn = document.querySelector({ csp: '#panelsContainer .oros-az-pf', cc: '#ccPanelsContainer .oros-az-pf', bot: '#botBtnPortafoglio', div: '#ccDivBtnPf' }[entry.tipo]);
   orosAzFlash(btn, 1600);
 }
 
@@ -18686,23 +18709,6 @@ function aggiungiCcAPortafoglio() {
   if (!res) { orosAlert('Inserisci i dati prima di aggiungere al portafoglio.'); return; }
   var ticker = escapeHtml((tab.data.ticker || 'CC').toUpperCase());
 
-  // Dividendi compilati nella sezione (se aperta): stessa funzione dello storico
-  var divData = ccDividendiCorrenti(tab);
-
-  // Totale netto = premio netto + utile netto dividendi
-  var totaleNetto = res.premioNetto + (divData ? divData.utileNetto : 0);
-
-  // Salva _dividendi nel data per la card
-  var inputData = Object.assign({}, tab.data, divData ? { _dividendi: divData } : {});
-
-  // Risultati arricchiti con totaleNetto
-  var resArricchiti = Object.assign({}, res, { totaleNetto: totaleNetto });
-
-  var divRow = divData
-    ? '<div><span style="color:var(--tv-muted);font-size:10px;">Div. Netto</span><br><span style="color:#f0b429;font-size:12px;font-weight:700;">' + fmt(divData.utileNetto) + '</span></div>' +
-      '<div><span style="color:var(--tv-muted);font-size:10px;">Totale Netto</span><br><span style="color:#26a69a;font-size:12px;font-weight:700;">' + fmt(totaleNetto) + '</span></div>'
-    : '';
-
   var preview =
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
       '<span style="background:rgba(240,180,41,0.12);color:#f0b429;border:1px solid rgba(240,180,41,0.3);padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;font-family:\'Inter\',sans-serif;">CC</span>' +
@@ -18713,10 +18719,54 @@ function aggiungiCcAPortafoglio() {
       '<div><span style="color:var(--tv-muted);font-size:10px;">Premio Netto</span><br><span style="color:#f0b429;font-size:12px;font-weight:700;">' + fmt(res.premioNetto) + '</span></div>' +
       '<div><span style="color:var(--tv-muted);font-size:10px;">Contratti</span><br><span style="color:var(--tv-text);font-size:12px;font-weight:600;">' + escapeHtml(tab.data.contratti || '—') + '</span></div>' +
       '<div><span style="color:var(--tv-muted);font-size:10px;">Rend. Annuo Netto</span><br><span style="color:#f0b429;font-size:12px;font-weight:700;">' + fmtPct(res.rendAnnuoNetto) + '</span></div>' +
-      divRow +
     '</div>';
 
-  pfOpenAddModal('cc', inputData, resArricchiti, preview);
+  pfOpenAddModal('cc', tab.data, res, preview);
+}
+
+// ── Chiama dalla sezione Dividendi della CC: il dividendo e' un'operazione a
+// se' (tipo 'div'), aperta quando si registra e chiusa quando viene pagato.
+// Per questo la CC qui sopra non lo somma piu': si conterebbe due volte.
+var DIV_COL = '#f472b6';
+// 0,40 oppure 0,235: almeno due decimali, gli altri solo se ci sono
+function divImporto(v) { return fmtDec(v, 4).replace(/0{1,2}$/, ''); }
+function aggiungiDivAPortafoglio() {
+  var tab = ccTabs.find(function(t){ return t.id === ccActiveTab; });
+  var v = tab && ccDividendiCorrenti(tab);
+  if (!v) { orosAlert('Inserisci importo del dividendo, contratti e quantità per opzione prima di aggiungere al portafoglio.'); return; }
+  var d = tab.data;
+  var dati = { ticker: d.ticker, importo: v.importo, quantita: v.quantita, contratti: d.contratti, quantitaOpz: d.quantitaOpz, strike: d.strike, spot: d.spot };
+  var res  = { utileLordo: v.utileLordo, utileNetto: v.utileNetto, rendPct: v.rendPct, investimento: v.investimento };
+  var cella = function(n, val, col) {
+    return '<div><span style="color:var(--tv-muted);font-size:10px;">' + n + '</span><br><span style="color:' + (col || 'var(--tv-text)') + ';font-size:12px;font-weight:' + (col ? 700 : 600) + ';">' + val + '</span></div>';
+  };
+  pfOpenAddModal('div', dati, res,
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
+      '<span style="background:rgba(244,114,182,0.12);color:' + DIV_COL + ';border:1px solid rgba(244,114,182,0.3);padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;font-family:\'Inter\',sans-serif;">DIV</span>' +
+      '<span style="font-size:14px;font-weight:800;color:var(--tv-text);font-family:\'Inter\',sans-serif;">' + escapeHtml((d.ticker || 'Dividendo').toUpperCase()) + '</span>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+      cella('Dividendo per azione', '€' + divImporto(v.importo)) + cella('Utile Netto', fmt(v.utileNetto), DIV_COL) +
+      cella('Quantità azioni', fmtInt(v.quantita)) + cella('Utile Lordo', fmt(v.utileLordo)) +
+    '</div>');
+}
+// Righe del dettaglio, uguali in Portafoglio e in Storico
+function divRigheHtml(d, r) {
+  var tr = function(col, peso) { return function(x) {
+    return '<tr><td style="padding:8px 12px;color:var(--tv-muted);font-size:12px;">' + escapeHtml(x[0]) + '</td><td style="padding:8px 12px;color:' + col + ';font-family:\'Inter\',sans-serif;font-size:12px;font-weight:' + peso + ';">' + escapeHtml(x[1]) + '</td></tr>';
+  }; };
+  return {
+    parametri: [
+      ['Dividendo per azione', d.importo > 0 ? '€' + divImporto(d.importo) : '—'],
+      ['Quantità azioni',      d.quantita > 0 ? fmtInt(d.quantita) : '—'],
+      ['Valore azioni',        r.investimento > 0 ? fmt(r.investimento, 0) : '—']
+    ].map(tr('var(--tv-text)', 400)).join(''),
+    risultati: [
+      ['Utile Lordo',   r.utileLordo != null ? fmt(r.utileLordo) : '—'],
+      ['Rend. % Lordo', r.rendPct != null ? fmtDec(r.rendPct, 2) + '%' : '—'],
+      ['Utile Netto',   r.utileNetto != null ? fmt(r.utileNetto) : '—']
+    ].map(tr(DIV_COL, 700)).join('')
+  };
 }
 
 // ── Chiama da BOT
@@ -18764,7 +18814,8 @@ function pfOpenCloseModal(id) {
     var r = entry.results;
     var val = null;
     if (entry.tipo === 'bot' && r.utile != null)         val = r.utile;
-    else if (r.totaleNetto != null)                      val = r.totaleNetto;  // CC con dividendi
+    else if (entry.tipo === 'div' && r.utileNetto != null) val = r.utileNetto;
+    else if (r.totaleNetto != null)                      val = r.totaleNetto;  // CC salvate col dividendo fino alla build 105
     else if (r.premioNetto != null)                      val = r.premioNetto;
     if (val !== null) defaultProfit = val.toFixed(2).replace('.', ',');
   }
@@ -18885,6 +18936,27 @@ function pfRenderChartFiltered() {
   pfRenderChart(allClosed);
 }
 
+// La linea si disegna da sinistra a destra, con lo stesso passo delle scenette
+// di Statistiche: il grafico e' gia' al suo posto e viene scoperto un po' alla volta.
+function pfPenna() {
+  var t0 = null, dur = stDur(1900);
+  return {
+    id: 'pfPenna',
+    beforeDatasetsDraw: function(c) {
+      var ora = performance.now(), a = c.chartArea;
+      if (t0 === null) t0 = ora;
+      var k = ST.rm ? 1 : Math.min(1, (ora - t0) / dur);
+      c.ctx.save();
+      if (k === 1) return;
+      c.ctx.beginPath();
+      c.ctx.rect(0, 0, a.left + a.width * (1 - Math.cos(Math.PI * k)) / 2, c.height);
+      c.ctx.clip();
+      requestAnimationFrame(function() { if (_pfChart === c) c.draw(); });
+    },
+    afterDatasetsDraw: function(c) { c.ctx.restore(); }
+  };
+}
+
 function pfRenderChart(closedList) {
   var canvas = document.getElementById('pfProfitChart');
   var wrap   = document.getElementById('pfChartWrap');
@@ -18949,6 +19021,7 @@ function pfRenderChart(closedList) {
 
   _pfChart = new Chart(canvas, {
     type: 'line',
+    plugins: [pfPenna()],
     data: {
       labels: labels,
       datasets: [{
@@ -18972,6 +19045,7 @@ function pfRenderChart(closedList) {
       maintainAspectRatio: true,
       // iPhone: il rapporto 300x90 del canvas lo schiacciava a ~100px di altezza
       aspectRatio: window.innerWidth <= 768 ? 1.8 : undefined,
+      animation: { duration: 0 },   // la linea la disegna pfPenna, qui sotto
       interaction: { mode: 'index', intersect: false },
       onClick: function(evt, elements) {
         if (!elements || elements.length === 0) return;
@@ -19156,7 +19230,7 @@ function portafoglioRender(opts) {
       '<div style="text-align:center;padding:60px 20px;color:var(--tv-muted);font-family:\'Inter\',sans-serif;font-size:13px;">' +
         '<div style="font-size:40px;margin-bottom:16px;">📭</div>' +
         '<div style="font-weight:600;margin-bottom:6px;">Nessuna operazione in portafoglio</div>' +
-        '<div style="font-size:12px;">Vai su CSP, CC o BOT e premi ' + orosAzIco('pf') + ' per aggiungere un\'operazione</div>' +
+        '<div style="font-size:12px;">Vai su CSP, CC, Dividendi o BOT e premi ' + orosAzIco('pf') + ' per aggiungere un\'operazione</div>' +
       '</div>';
     return;
   }
@@ -19217,12 +19291,13 @@ function portafoglioRender(opts) {
       var isCc     = entry.tipo === 'cc';
       var isBot    = entry.tipo === 'bot';
       var isManual = entry.tipo === 'manual';
+      var isDiv    = entry.tipo === 'div';
       var isOpen   = entry.status === 'open';
 
-      var accentColor = isCsp ? '#26a69a' : (isCc ? '#f0b429' : (isBot ? '#7aa3ff' : '#00e5a0'));
-      var accentBg    = isCsp ? 'rgba(38,166,154,0.1)' : (isCc ? 'rgba(240,180,41,0.1)' : (isBot ? 'rgba(122,163,255,0.1)' : 'rgba(0,229,160,0.1)'));
-      var accentBord  = isCsp ? 'rgba(38,166,154,0.3)' : (isCc ? 'rgba(240,180,41,0.3)' : (isBot ? 'rgba(122,163,255,0.3)' : 'rgba(0,229,160,0.3)'));
-      var typeLabel   = isCsp ? 'CSP' : (isCc ? 'CC' : (isBot ? 'BOT' : '●'));
+      var accentColor = isDiv ? DIV_COL : isCsp ? '#26a69a' : (isCc ? '#f0b429' : (isBot ? '#7aa3ff' : '#00e5a0'));
+      var accentBg    = isDiv ? 'rgba(244,114,182,0.1)' : isCsp ? 'rgba(38,166,154,0.1)' : (isCc ? 'rgba(240,180,41,0.1)' : (isBot ? 'rgba(122,163,255,0.1)' : 'rgba(0,229,160,0.1)'));
+      var accentBord  = isDiv ? 'rgba(244,114,182,0.3)' : isCsp ? 'rgba(38,166,154,0.3)' : (isCc ? 'rgba(240,180,41,0.3)' : (isBot ? 'rgba(122,163,255,0.3)' : 'rgba(0,229,160,0.3)'));
+      var typeLabel   = isDiv ? 'DIV' : isCsp ? 'CSP' : (isCc ? 'CC' : (isBot ? 'BOT' : '●'));
       var ticker = escapeHtml((entry.data && entry.data.ticker) ? entry.data.ticker.toUpperCase() : typeLabel);
 
       var metricValue;
@@ -19230,6 +19305,8 @@ function portafoglioRender(opts) {
         metricValue = (entry.results && entry.results.utile != null) ? botFmtEur(entry.results.utile) : '—';
       } else if (isManual) {
         metricValue = (entry.results && entry.results.net != null) ? pfManFmtEur(entry.results.net) : '—';
+      } else if (isDiv) {
+        metricValue = (entry.results && entry.results.utileNetto != null) ? fmt(entry.results.utileNetto) : '—';
       } else {
         metricValue = (entry.results && entry.results.premioNetto != null) ? fmt(entry.results.premioNetto) : '—';
       }
@@ -19324,11 +19401,12 @@ function pfOpenDetailModal(id) {
   var isCc     = entry.tipo === 'cc';
   var isBot    = entry.tipo === 'bot';
   var isManual = entry.tipo === 'manual';
+  var isDiv    = entry.tipo === 'div';
   var d        = entry.data || {};
   var r        = entry.results || {};
 
   // Titolo e meta
-  var typeLabel = isCsp ? 'Cash Secured Put' : (isCc ? 'Covered Call' : (isBot ? 'BOT' : 'Operazione'));
+  var typeLabel = isDiv ? 'Dividendo' : isCsp ? 'Cash Secured Put' : (isCc ? 'Covered Call' : (isBot ? 'BOT' : 'Operazione'));
   var ticker    = (d.ticker || entry.tipo.toUpperCase()).toUpperCase();
   document.getElementById('storiaModalTitle').textContent = typeLabel + ' — ' + ticker;
   document.getElementById('storiaModalMeta').textContent  =
@@ -19395,6 +19473,9 @@ function pfOpenDetailModal(id) {
         ['Rend. Annuo Lordo', fmtPct(r.rendAnnuoLordo)],
       ].map(function(row){ return '<tr><td style="padding:8px 12px;color:var(--tv-muted);font-size:12px;">' + escapeHtml(row[0]) + '</td><td style="padding:8px 12px;color:#26a69a;font-family:\'Inter\',sans-serif;font-size:12px;font-weight:700;">' + escapeHtml(row[1]) + '</td></tr>'; }).join('');
     }
+  } else if (isDiv) {
+    var righe = divRigheHtml(d, r);
+    inputRows = righe.parametri; resultRows = righe.risultati;
   } else { // CC
     inputRows = [
       ['Strike',       d.strike      ? '€' + d.strike : '—'],
@@ -20004,9 +20085,10 @@ var ST_TIPI = {
   csp:    { nome: 'CSP',     col: '#26a69a' },
   cc:     { nome: 'CC',      col: '#f0b429' },
   bot:    { nome: 'BOT',     col: '#7aa3ff' },
+  div:    { nome: 'Dividendi', col: '#f472b6' },
   manual: { nome: 'Manuali', col: '#00e5a0' }
 };
-var ST_ORD_TIPI = ['csp', 'cc', 'bot', 'manual'];
+var ST_ORD_TIPI = ['csp', 'cc', 'div', 'bot', 'manual'];
 // Un colore per mese, per stagione: inverno blu, primavera verde,
 // estate dal giallo all'arancio, autunno viola.
 var ST_COL_MESI = ['#60a5fa', '#818cf8', '#34d399', '#4ade80', '#a3e635', '#facc15', '#fbbf24', '#fb923c', '#e879f9', '#c084fc', '#a78bfa', '#38bdf8'];
@@ -20028,7 +20110,7 @@ var ST = {
   dal: null, al: null, // filtro per date (mezzanotte locale), alternativo all'anno
   calAperto: false,
   paeseSel: null,      // paese di cui si vedono le operazioni
-  tipi: { csp: true, cc: true, bot: true, manual: true },
+  tipi: { csp: true, cc: true, div: true, bot: true, manual: true },
   tutte: [],           // tutte le chiuse
   ops: [],             // chiuse dopo i filtri
   d: null,             // statistiche correnti
@@ -20152,7 +20234,7 @@ function stCls(v) { return (v == null || !isFinite(v) || v === 0) ? '' : (v > 0 
 
 // ── Operazioni chiuse ──────────────────────────────────────────
 // Capitale impegnato dalla singola operazione, dove il dato c'e':
-// CSP controvalore, CC azioni al prezzo di mercato, BOT investimento.
+// CSP controvalore, CC e dividendi azioni al prezzo di mercato, BOT investimento.
 function stCapOp(tipo, d, r) {
   var v = NaN;
   if (tipo === 'csp') {
@@ -20160,7 +20242,7 @@ function stCapOp(tipo, d, r) {
     if (!(v > 0)) v = parseNum(d.strike) * parseNum(d.quantitaOpz) * stNum(r.quantita);
   } else if (tipo === 'cc') {
     v = stNum(r.cash);
-  } else if (tipo === 'bot') {
+  } else if (tipo === 'bot' || tipo === 'div') {
     v = stNum(r.investimento);
   } else if (d.pnlGross == null && (d.dir === 'long' || d.dir === 'short')) {
     v = stNum(d.openPrice) * stNum(d.openQty);
@@ -21159,7 +21241,7 @@ function stCapRetro(d) {
       ? 'Versamenti meno prelievi fino alla fine del periodo: la somma dei Movimenti di capitale.'
       : 'Il capitale scritto nella casella. Con i Movimenti di capitale diventa la loro somma.') +
     v('P&amp;L netto', 'Somma dei risultati delle operazioni chiuse nel periodo, già tolte tasse e commissioni: è l’importo registrato alla chiusura in Portafoglio.') +
-    v('P&amp;L lordo', 'Le stesse operazioni prima di tasse e commissioni: premio incassato per CSP e CC, guadagno sul prezzo per i BOT, risultato lordo per le manuali. Per CSP, CC e BOT è quello salvato all’apertura: se il risultato cambia alla chiusura, cambia solo il netto.') +
+    v('P&amp;L lordo', 'Le stesse operazioni prima di tasse e commissioni: premio incassato per CSP e CC, guadagno sul prezzo per i BOT, risultato lordo per dividendi e manuali. Per CSP, CC, dividendi e BOT è quello salvato all’apertura: se il risultato cambia alla chiusura, cambia solo il netto.') +
     v('Valore quota', 'Patrimonio ÷ numero di quote. Parte da 100 alla prima apertura del periodo e si muove solo con il P&amp;L netto; versamenti e prelievi cambiano il numero di quote, non il loro valore.') +
     v('Rend. netto', 'Quanto hai guadagnato dopo tasse e commissioni in tutto il periodo' + (c ? ' (' + gg + '): valore quota ' + fmtDec(d.quota, 2) + ' ÷ 100 − 1 = ' + stPct(d.rendCap, true) : ': valore quota ÷ 100 − 1') + '. ' +
       (d.conMov ? 'Non è il P&amp;L diviso il capitale di oggi: ogni guadagno pesa sul capitale che c’era in quel momento.' : 'Senza movimenti è il P&amp;L netto ÷ il capitale investito.')) +
