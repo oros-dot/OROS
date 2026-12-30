@@ -3511,9 +3511,18 @@ input[type="date"]::-webkit-date-and-time-value {
   .oros-az:hover::after, .pf-hdr-btn[data-tip]:hover::after { opacity: 1; visibility: visible; transition-delay: .45s; }
 }
 @media (pointer: coarse) { .oros-az { width: 48px; height: 36px; } }
-/* Dividendo di CSP e CC: accanto ai pulsanti, il campo si apre sotto la riga */
+/* Dividendo di CSP e CC. iPhone: accanto ai pulsanti, il campo si apre sotto la
+   riga. Schermi larghi: accanto a "Quantita' per Opzione", si apre li' sotto. */
 .oros-az-riga > .oros-div-tgl { margin-left: 4px; text-transform: uppercase; }
 .oros-az-riga > .oros-div-box { flex: 1 0 100%; }
+@media (max-width: 768px) {
+  .foglio .oros-lbl-riga > .oros-div-tgl { display: none; }
+  .foglio .field label.oros-lbl-riga { align-items: flex-start; }
+}
+@media (min-width: 769px) {
+  .oros-az-riga > .oros-div-tgl { display: none; }
+  .oros-az-riga > .oros-div-box { order: -1; margin: -6px 0 12px; }
+}
 .oros-az-ico { display: inline-flex; vertical-align: -3px; color: rgb(var(--az)); }
 .oros-az-ico svg { width: 14px; height: 14px; }
 
@@ -6541,7 +6550,7 @@ appCarica();
   <!-- ── Mini Storico ─────────────────────────── -->
   <div style="margin-top:16px;">
     <button class="div-toggle-btn" id="centroHistoryToggle" onclick="centroToggleHistory()">
-      📋 Storico volatilità ATM
+      Storico volatilità ATM
       <svg class="div-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div id="centroHistoryBox" style="display:none;margin-top:20px;overflow:hidden;">
@@ -7569,7 +7578,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '110';
+var OROS_BUILD = '111';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -8247,10 +8256,19 @@ function orosDivChipHtml(v) {
     : '\uFF0B dividendo';
 }
 
+// Pillola di CSP e CC: e' in pagina due volte, il CSS mostra quella accanto a
+// "Quantita' per Opzione" sugli schermi larghi e quella fra i pulsanti su iPhone.
+function orosDivTglHtml(v) {
+  var on = orosDivAttivo(v);
+  return '<span class="oros-div-tgl' + (on ? ' on' : '') + '" data-div-tgl role="button" tabindex="0" aria-expanded="' + on + '"' +
+    ' title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)"' +
+    ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();orosDivTgl(this);}">' + orosDivChipHtml(v) + '</span>';
+}
+
 function orosDivTgl(el) {
-  // .field nelle pagine CSP/CC, .racc-row nella Raccolta rapida: ogni riga ha
+  // .input-grid nelle pagine CSP/CC, .racc-row nella Raccolta rapida: ognuno ha
   // il suo box, quindi si risale al contenitore piu' vicino di uno dei due tipi.
-  var f = el && el.closest ? el.closest('.field, .racc-row') : null;
+  var f = el && el.closest ? el.closest('.input-grid, .racc-row') : null;
   if (!f) return;
   var box = f.querySelector('[data-div-box]');
   if (!box) return;
@@ -8266,10 +8284,10 @@ function orosDivTgl(el) {
 // Aggiornamento mirato: nessun re-render, il cursore resta dov'e'.
 function orosDivSync(container, v) {
   if (!container) return;
-  var chip = container.querySelector('[data-div-tgl]');
-  if (!chip) return;
-  chip.innerHTML = orosDivChipHtml(v);
-  chip.classList.toggle('on', orosDivAttivo(v));
+  container.querySelectorAll('[data-div-tgl]').forEach(function (chip) {
+    chip.innerHTML = orosDivChipHtml(v);
+    chip.classList.toggle('on', orosDivAttivo(v));
+  });
 }
 
 // Distanza percentuale fra prezzo di mercato e strike.
@@ -9552,11 +9570,11 @@ function renderPanels() {
               </div>
             </div>
             <div class="field full campo-dx">
-              <label>Quantità per Opzione<span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. In Italia solitamente 100, 500 o 1000.</span></span></label>
+              <label class="oros-lbl-riga"><span>Quantità per Opzione<span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. In Italia solitamente 100, 500 o 1000.</span></span></span>${orosDivTglHtml(d.div)}</label>
               ${orosSelHtml(d.quantitaOpz, d._qtaCustom, d.quantitaOpz)}
             </div>
             <div class="field full oros-az-riga">${orosAzBtn('cc', 'goToCC()')}${orosAzBtn('storia', 'salvaCspCorrente()')}${orosAzBtn('pf', 'aggiungiCspAPortafoglio()')}
-              <span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span>
+              ${orosDivTglHtml(d.div)}
               <div class="oros-div-box${orosDivAttivo(d.div) ? ' ap' : ''}" data-div-box>
                 <label style="margin-bottom:5px;display:block;">Dividendo<span data-warn="div"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Dividendo lordo per azione che stacca prima della scadenza. Lascia vuoto se non ne stacca nessuno. Va messo l&#39;importo lordo, non il netto: il giorno dello stacco il titolo scende del lordo. Senza, su ogni titolo che paga dividendi il rapporto IV/HV e l&#39;extra premio escono sbagliati.</span></span></label>
                 <input type="text" inputmode="decimal" placeholder="lordo per azione, es. 0,40" value="${escapeAttr(d.div)}" data-field="div">
@@ -10246,11 +10264,11 @@ function ccRenderPanel() {
               </div>
             </div>
             <div class="field full campo-dx">
-              <label>Quantità per Opzione<span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. Deve corrispondere al lotto minimo del titolo.</span></span></label>
+              <label class="oros-lbl-riga"><span>Quantità per Opzione<span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. Deve corrispondere al lotto minimo del titolo.</span></span></span>${orosDivTglHtml(d.div)}</label>
               ${orosSelHtml(d.quantitaOpz, d._qc, d.quantitaOpz)}
             </div>
             <div class="field full oros-az-riga">${orosAzBtn('storia', 'salvaCcCorrente()')}${orosAzBtn('pf', 'aggiungiCcAPortafoglio()')}
-              <span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span>
+              ${orosDivTglHtml(d.div)}
               <div class="oros-div-box${orosDivAttivo(d.div) ? ' ap' : ''}" data-div-box>
                 <label style="margin-bottom:5px;display:block;">Dividendo<span data-warn="div"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Dividendo lordo per azione che stacca prima della scadenza. Lascia vuoto se non ne stacca nessuno. Va messo l&#39;importo lordo, non il netto: il giorno dello stacco il titolo scende del lordo. Senza, su ogni titolo che paga dividendi il rapporto IV/HV e l&#39;extra premio escono sbagliati.</span></span></label>
                 <input type="text" inputmode="decimal" placeholder="lordo per azione, es. 0,40" value="${escapeAttr(d.div)}" data-field="div">
@@ -10304,7 +10322,7 @@ function ccRenderPanel() {
   if (divCont) {
     divCont.innerHTML = `
     <button class="div-toggle-btn" id="ccDivBtn" onclick="ccToggleDividendi(this)">
-      💰 Dividendi <svg class="div-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Rendimento da dividendo <svg class="div-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 
     <div class="div-section" id="ccDivSection" style="display:none;">
