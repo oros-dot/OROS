@@ -4,7 +4,7 @@
 // dispositivo continua a servire la copia salvata in precedenza.
 // ─────────────────────────────────────────────────────────────────────
 var CACHE_PREFIX  = 'oros-';
-var CACHE_VERSION = CACHE_PREFIX + 'v125';
+var CACHE_VERSION = CACHE_PREFIX + 'v126';
 
 var CORE_ASSETS = [
   './',
@@ -103,9 +103,8 @@ self.addEventListener('fetch', function (e) {
           return r || fromCache('./index.html');
         }).then(function (r) {
           if (r) return r;
-          // Prima qui si restituiva undefined: il browser mostrava il proprio
-          // errore di rete generico. Se preferisci quel comportamento, togli
-          // questo blocco e lascia solo "return r;".
+          // Nessuna copia salvata: una pagina che lo dice, al posto
+          // dell'errore di rete generico del browser.
           return new Response(
             '<!doctype html><meta charset="utf-8"><title>OROS</title>' +
             '<body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;' +
