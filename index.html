@@ -676,8 +676,11 @@ document.addEventListener('focusin', function(e) {
 // ── Tastiera di iPhone e iPad ─────────────────────────────────────
 // Il campo toccato si mette in vista sopra la tastiera, in ogni pagina e
 // finestra, una volta sola: da li' in poi la pagina si muove liberamente, fino
-// al prossimo campo. La tastiera copre la pagina senza accorciarla: finche' e'
-// aperta si aggiunge in fondo lo spazio che copre, altrimenti gli ultimi campi
+// al prossimo campo. Su iPhone scorre la finestra e a portare il campo al centro
+// ci pensa iOS: qui si controlla soltanto, a movimento finito, che si veda.
+// Su iPad e nelle finestre sopra la pagina si fa tutto qui.
+// La tastiera copre la pagina senza accorciarla: finche' e' aperta si aggiunge
+// in fondo lo spazio che copre, altrimenti gli ultimi campi
 // non avrebbero dove scorrere. Senza tastiera a schermo (Mac) non fa nulla.
 // Gli Appunti hanno la loro gestione (appVv).
 (function() {
@@ -707,8 +710,26 @@ document.addEventListener('focusin', function(e) {
     return el && el.matches('input, textarea, [contenteditable="true"]') && !el.closest('#appOverlay') ? el : null;
   }
 
+  // Il riquadro fisso che contiene il campo; null se a scorrere e' la finestra (iPhone)
+  function fissoDi(el) {
+    for (var p = el; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return p;
+    return null;
+  }
+  // Di quanto la barra del segno (Outlook) accorcia lo spazio sopra la tastiera
+  function segnoAlto() {
+    var segno = document.querySelector('#meteoSegnoBar.on');
+    return segno ? segno.offsetHeight : 0;
+  }
+  // iPhone, a movimento finito: se il campo si vede non si tocca niente. I 76px
+  // in basso sono la barra con le frecce e la spunta, che iOS non sottrae.
+  function controlla(el) {
+    var r = el.getBoundingClientRect(), su = vv.offsetTop + 60, giu = vv.offsetTop + vv.height - 76 - segnoAlto();
+    if (r.top >= su && r.bottom <= giu) return;
+    window.scrollBy({ top: r.height > giu - su ? r.top - su : (r.top + r.bottom - su - giu) / 2, behavior: 'smooth' });
+  }
+
   function posiziona(prevista) {
-    var vera = altezza(), k = vera || prevista, el = campo(), p, fisso = null;
+    var vera = altezza(), k = vera || prevista, el = campo(), p, fisso;
     if (!k) {
       // Da un campo all'altro iOS puo' chiuderla e riaprirla: si aspetta, perche'
       // togliere subito lo spazio in fondo farebbe saltare la pagina verso l'alto
@@ -719,7 +740,7 @@ document.addEventListener('focusin', function(e) {
     if (vera) ultima = { w: window.innerWidth, k: vera };
     if (!el || !daMostrare) return;
     var libero = schermo() - k;
-    for (p = el; p && p !== document.body && !fisso; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') fisso = p;
+    fisso = fissoDi(el);
     var scatola = null;
     if (fisso) for (p = el; p !== fisso; p = p.parentElement) if (p.parentElement === fisso && getComputedStyle(p).position === 'absolute') scatola = p;
     if (scatola) {
@@ -733,11 +754,11 @@ document.addEventListener('focusin', function(e) {
       var fondo = Math.max(base + k, gia ? parseFloat(radice.style.paddingBottom) : 0);
       stile(radice, 'paddingBottom', fondo + 'px');
       if (!gia) toccati[toccati.length - 1].base = base;
+      if (!fisso) return;                     // iPhone: lo spazio serve, lo scorrimento lo fa iOS
     }
     // Di quanto manca perche' il campo sia tutto in vista
     function manca() {
-      var r = el.getBoundingClientRect(), segno = document.querySelector('#meteoSegnoBar.on');
-      var su = vv.offsetTop + 60, giu = vv.offsetTop + libero - 16 - (segno ? segno.offsetHeight : 0);
+      var r = el.getBoundingClientRect(), su = vv.offsetTop + 60, giu = vv.offsetTop + libero - 16 - segnoAlto();
       if (r.top < su || r.height > giu - su) return r.top - su;
       return r.bottom > giu ? r.bottom - giu : 0;
     }
@@ -748,14 +769,18 @@ document.addEventListener('focusin', function(e) {
       }
       if (p === fisso) return;
     }
-    window.scrollBy({ top: manca(), behavior: dolce ? 'smooth' : 'auto' });
   }
 
   // iOS avvisa di un ridimensionamento anche mentre si scorre a mano: li' non
   // si riposiziona piu' niente, altrimenti la pagina resterebbe bloccata.
   function traPoco(ms) {
     clearTimeout(attesa);
-    attesa = setTimeout(function() { posiziona(0); daMostrare = false; }, ms);
+    attesa = setTimeout(function() {
+      var el = campo();
+      posiziona(0);
+      if (daMostrare && el && altezza() && !fissoDi(el)) controlla(el);
+      daMostrare = false;
+    }, ms);
   }
   vv.addEventListener('resize', function() {
     posiziona(0);
@@ -766,12 +791,14 @@ document.addEventListener('focusin', function(e) {
     if (!el) return;
     daMostrare = true;
     dolce = altezza() > 0;
+    if (dolce && !fissoDi(el)) { traPoco(450); return; }
     if (dolce) {
       // Si passa da un campo all'altro. Safari sposterebbe la pagina per conto
       // suo prima di noi: per il solo istante del fuoco il campo gli risulta in
       // cima, quindi non si muove. Torna al suo posto prima di essere disegnato.
+      // Solo se la finestra e' gia' in cima: altrimenti Safari ci tornerebbe.
       var com = el.style.transform;
-      el.style.transform = 'translateY(-2000px)';
+      if (!window.pageYOffset) el.style.transform = 'translateY(-2000px)';
       requestAnimationFrame(function() { el.style.transform = com; posiziona(0); traPoco(450); });
       return;
     }
@@ -3359,6 +3386,8 @@ input[type="date"]::-webkit-date-and-time-value {
    portare il campo al centro. iOS spostava allora l'intero schermo, e la pagina
    saltava all'apertura e alla chiusura della tastiera. */
 @media (pointer: coarse) { #pageRaccolta .container { padding-bottom:60vh; } }
+/* Mentre si scrive la barra delle pagine resterebbe sopra la tastiera, sui campi */
+body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
 
 /* Tendina e campi devono avere la stessa altezza. .oros-sel-btn e' un <button>:
    non rientra nella regola iOS che porta gli input a 16px e restava piu' basso
@@ -7717,7 +7746,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '116';
+var OROS_BUILD = '117';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
