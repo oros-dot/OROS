@@ -7578,7 +7578,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '111';
+var OROS_BUILD = '112';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -10327,10 +10327,7 @@ function ccRenderPanel() {
 
     <div class="div-section" id="ccDivSection" style="display:none;">
       <div class="foglio">
-        <div style="padding:20px 0 16px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);">
-          Calcolo Dividendi
-        </div>
-        <div class="panel-grid">
+        <div class="panel-grid" style="padding-top:20px;">
           <div>
             <div class="input-grid">
               <div class="field full">
