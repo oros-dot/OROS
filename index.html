@@ -672,6 +672,84 @@ document.addEventListener('focusin', function(e) {
   if (!OROS_SELECTABLE[(el.type || '').toLowerCase()]) return;
   try { el.select(); } catch (err) {}
 });
+
+// ── Tastiera di iPhone e iPad ─────────────────────────────────────
+// Il campo che si compila resta sempre in vista sopra la tastiera, in ogni
+// pagina e finestra. La tastiera copre la pagina senza accorciarla: finche' e'
+// aperta si aggiunge in fondo lo spazio che copre, altrimenti gli ultimi campi
+// non avrebbero dove scorrere. Senza tastiera a schermo (Mac) non fa nulla.
+// Gli Appunti hanno la loro gestione (appVv).
+(function() {
+  var vv = window.visualViewport;
+  if (!vv) return;
+  var toccati = [];                 // stili cambiati, da rimettere com'erano alla chiusura
+  var ultima = { w: 0, k: 0 }, controllo;   // altezza vista l'ultima volta: ci si posiziona mentre la tastiera sale
+
+  function stile(el, nome, val) {
+    if (!toccati.some(function(t) { return t.el === el && t.nome === nome; })) toccati.push({ el: el, nome: nome, prima: el.style[nome] });
+    el.style[nome] = val;
+  }
+  function ripristina() {
+    toccati.forEach(function(t) { t.el.style[t.nome] = t.prima; });
+    toccati = [];
+  }
+  function schermo() { return Math.max(window.innerHeight, document.documentElement.clientHeight); }
+  function altezza() {
+    if (vv.scale > 1.01) return 0;
+    var h = schermo() - vv.height;
+    return h > 120 ? Math.round(h) : 0;   // sotto i 120px e' solo la barra della tastiera fisica
+  }
+  function campo() {
+    var el = document.activeElement;
+    return el && el.matches('input, textarea, [contenteditable="true"]') && !el.closest('#appOverlay') ? el : null;
+  }
+
+  function posiziona(prevista) {
+    var vera = altezza(), k = vera || prevista, el = campo(), p, fisso = null;
+    if (!k) { ripristina(); return; }
+    if (vera) ultima = { w: window.innerWidth, k: vera };
+    if (!el) return;
+    var libero = schermo() - k;
+    for (p = el; p && p !== document.body && !fisso; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') fisso = p;
+    var scatola = null;
+    if (fisso) for (p = el; p !== fisso; p = p.parentElement) if (p.parentElement === fisso && getComputedStyle(p).position === 'absolute') scatola = p;
+    if (scatola) {
+      // Finestra al centro dello schermo: al centro dello spazio rimasto
+      stile(scatola, 'top', Math.round(vv.offsetTop + libero / 2) + 'px');
+      if (scatola.scrollHeight > libero - 24) { stile(scatola, 'maxHeight', Math.round(libero - 24) + 'px'); stile(scatola, 'overflowY', 'auto'); }
+    } else {
+      var radice = fisso || document.body;
+      var gia = toccati.filter(function(t) { return t.el === radice; })[0];
+      var base = gia ? gia.base : parseFloat(getComputedStyle(radice).paddingBottom) || 0;
+      stile(radice, 'paddingBottom', (base + k) + 'px');
+      if (!gia) toccati[toccati.length - 1].base = base;
+    }
+    // Di quanto manca perche' il campo sia tutto in vista
+    function manca() {
+      var r = el.getBoundingClientRect(), segno = document.querySelector('#meteoSegnoBar.on');
+      var su = vv.offsetTop + 60, giu = vv.offsetTop + libero - 16 - (segno ? segno.offsetHeight : 0);
+      if (r.top < su || r.height > giu - su) return r.top - su;
+      return r.bottom > giu ? r.bottom - giu : 0;
+    }
+    for (p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(p).overflowY)) p.scrollTop += manca();
+      if (p === fisso) return;
+    }
+    window.scrollBy(0, manca());
+  }
+
+  // Tastiera che si apre, o cambia altezza; e passaggio da un campo all'altro
+  // a tastiera gia' aperta, dove nessun ridimensionamento avvisa.
+  vv.addEventListener('resize', function() { posiziona(0); setTimeout(posiziona, 250, 0); });
+  document.addEventListener('focusin', function() {
+    clearTimeout(controllo);
+    if (altezza()) setTimeout(posiziona, 60, 0);
+    else if (ultima.w === window.innerWidth && campo()) {
+      posiziona(ultima.k);
+      controllo = setTimeout(posiziona, 1000, 0);   // tastiera non arrivata: tutto torna com'era
+    }
+  });
+})();
 </script>
 <style>
   /* Variabili tema: definite una sola volta nel remap su body (sezione THEME VARIABLES) */
@@ -1374,6 +1452,7 @@ document.addEventListener('focusin', function(e) {
   body.has-sidebar #pageCentro,
   body.has-sidebar #pageCostruz,
   body.has-sidebar #pageAppunti,
+  body.has-sidebar #pageRaccolta,
   body.has-sidebar #pageMeteo { position: static !important; height: auto !important; overflow: visible !important; }
   }
 
@@ -1968,6 +2047,7 @@ body.has-sidebar #pageCestino,
 body.has-sidebar #pageCentro,
 body.has-sidebar #pageCostruz,
 body.has-sidebar #pageAppunti,
+body.has-sidebar #pageRaccolta,
 body.has-sidebar #pageMeteo {
   position: fixed;
   top: 0;
@@ -3511,17 +3591,16 @@ input[type="date"]::-webkit-date-and-time-value {
   .oros-az:hover::after, .pf-hdr-btn[data-tip]:hover::after { opacity: 1; visibility: visible; transition-delay: .45s; }
 }
 @media (pointer: coarse) { .oros-az { width: 48px; height: 36px; } }
-/* Dividendo di CSP e CC. iPhone: accanto ai pulsanti, il campo si apre sotto la
-   riga. Schermi larghi: accanto a "Quantita' per Opzione", si apre li' sotto. */
+/* Dividendo di CSP e CC: la pillola sta fra i pulsanti su iPhone, accanto a
+   "Quantita' per Opzione" sugli schermi larghi. Il campo si apre sopra i pulsanti. */
 .oros-az-riga > .oros-div-tgl { margin-left: 4px; text-transform: uppercase; }
-.oros-az-riga > .oros-div-box { flex: 1 0 100%; }
+.oros-az-riga > .oros-div-box { order: -1; flex: 1 0 100%; margin: -6px 0 12px; }
 @media (max-width: 768px) {
   .foglio .oros-lbl-riga > .oros-div-tgl { display: none; }
   .foglio .field label.oros-lbl-riga { align-items: flex-start; }
 }
 @media (min-width: 769px) {
   .oros-az-riga > .oros-div-tgl { display: none; }
-  .oros-az-riga > .oros-div-box { order: -1; margin: -6px 0 12px; }
 }
 .oros-az-ico { display: inline-flex; vertical-align: -3px; color: rgb(var(--az)); }
 .oros-az-ico svg { width: 14px; height: 14px; }
@@ -7578,7 +7657,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '112';
+var OROS_BUILD = '113';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
