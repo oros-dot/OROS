@@ -2233,13 +2233,15 @@ body.has-sidebar #pageMeteo {
 #pageMeteo .met-tgl.t-si b { color: var(--tv-green); }
 #pageMeteo .met-tgl.t-no b { color: var(--tv-red); }
 #pageMeteo .met-dati .met-hint { margin-top: 16px; }
-#pageMeteo .met-salva {
-  display: block; height: 44px; margin: 18px 0 0 auto; padding: 0 0 0 24px; border: 0; background: none;
-  font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #7aa3ff; cursor: pointer;
-  transition: color .2s; -webkit-tap-highlight-color: transparent;
-}
-#pageMeteo .met-salva:hover { color: #a9c4ff; }
-#pageMeteo .met-salva.ok { color: var(--tv-green); }
+#pageMeteo .met-fine { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 18px; }
+#pageMeteo .met-esito { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+#pageMeteo .met-esito.s1 { color: var(--tv-green); }
+#pageMeteo .met-esito.s2 { color: var(--tv-gold); }
+#pageMeteo .met-esito.s3 { color: var(--tv-red); }
+#pageMeteo .met-salva::after { top: auto; bottom: calc(100% + 7px); }
+#pageMeteo .met-salva.ok { color: var(--tv-green); border-color: var(--tv-green); }
+#pageMeteo .met-salva.ok::after { content: 'Salvato'; }
+#pageMeteo .met-salva:active::after, #pageMeteo .met-salva.ok::after { opacity: 1; visibility: visible; transition-delay: 0s; }
 #pageMeteo #meteoSalvaHint { margin-top: 10px; font-size: 12px; text-align: right; color: var(--tv-red); }
 /* Riquadri "i": larghi quanto serve, ancorati alla riga. Gli ultimi si aprono verso l'alto */
 #pageMeteo .met-dati .tip { position: static; margin-left: 7px; }
@@ -2260,13 +2262,22 @@ body.has-sidebar #pageMeteo {
 .met-per.on { color: #7aa3ff; opacity: 1; }
 .met-per::after { right: 0; bottom: calc(100% + 4px); }
 #pageMeteo #metPerBox { top: calc(100% + 4px); right: 0; }
-#pageMeteo .met-stat { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-/* Card che girano: davanti i numeri, dietro la spiegazione. L'altezza segue la faccia che si legge */
-#pageMeteo .met-gira { grid-column: span var(--sp); display: grid; min-width: 0; perspective: 1600px; cursor: pointer; outline: none; transition: min-height .6s cubic-bezier(.22,1,.36,1); -webkit-tap-highlight-color: transparent; }
-#pageMeteo .met-gi { position: relative; display: grid; min-width: 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.22,1,.36,1); }
-#pageMeteo .met-gira.flip .met-gi { transform: rotateY(180deg); }
+#pageMeteo .met-stat { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; padding-bottom: 44px; }
+/* Card che girano come in Statistiche (stHeroFlip): la misura non cambia mai, dietro scorre solo il testo */
+#pageMeteo .met-gira { grid-column: span var(--sp); display: grid; min-width: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+#pageMeteo .met-gi { position: relative; display: grid; min-width: 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
 #pageMeteo .met-gi > div { min-width: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: none; }
-#pageMeteo .met-gi > .met-retro { position: absolute; inset: 0; box-sizing: border-box; transform: rotateY(180deg); font-family: 'Inter', sans-serif; }
+#pageMeteo .met-gi > .met-retro {
+  position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none; transform: rotateY(180deg); font-family: 'Inter', sans-serif;
+}
+#pageMeteo .met-retro > .st-h { flex-shrink: 0; }
+#pageMeteo .met-gi.flip > .met-retro { pointer-events: auto; }
+#pageMeteo .met-gi.st-piatto { transform: none !important; transition: none !important; }
+#pageMeteo .met-gi.st-piatto > div:first-child { visibility: hidden; }
+#pageMeteo .met-gi.st-piatto > .met-retro { transform: none; }
+#pageMeteo .met-gi.st-piatto .st-tile-bt { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#pageMeteo .met-retro .st-tile-bt.st-piu { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); }
 #pageMeteo .met-gira:focus-visible .met-gi > div { border-color: #7aa3ff; }
 @media (hover: hover) { #pageMeteo .met-gira:hover .met-gi > div { box-shadow: 0 10px 28px var(--tv-shadow); } }
 #pageMeteo .met-gira .st-tile-q { margin-left: 8px; }
@@ -2275,14 +2286,14 @@ body.has-sidebar #pageMeteo {
   flex-shrink: 0; width: 13px; height: 13px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--tv-bord); color: var(--tv-muted); font: italic 800 8px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0; text-transform: none; opacity: .7;
 }
-#pageMeteo .met-retro dl { margin: 12px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--tv-text); }
+#pageMeteo .met-retro dl { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--tv-text); }
+#pageMeteo .met-retro.st-pa dl { font-size: 11.5px; line-height: 1.5; }
 #pageMeteo .met-retro dt { margin-top: 10px; font-size: 11px; font-weight: 700; color: #7aa3ff; }
 #pageMeteo .met-retro dt:first-child { margin-top: 0; }
 #pageMeteo .met-retro dd { margin: 2px 0 0; text-wrap: pretty; }
 #pageMeteo .met-cinque { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 22px 26px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--tv-bord); }
 #pageMeteo .met-cinque h5 { margin: 0; font-size: 13px; font-weight: 700; color: var(--tv-text); }
 #pageMeteo .met-cinque dl { margin-top: 8px; font-size: 12px; }
-@media (prefers-reduced-motion: reduce) { #pageMeteo .met-gira, #pageMeteo .met-gi { transition: none; } }
 #pageMeteo .met-stat .s1 { --st-acc: var(--tv-green); --st-acc-d: rgba(38,166,154,.12); }
 #pageMeteo .met-stat .s2 { --st-acc: var(--tv-gold);  --st-acc-d: rgba(240,180,41,.12); }
 #pageMeteo .met-stat .s3 { --st-acc: var(--tv-red);   --st-acc-d: rgba(239,83,80,.12); }
@@ -6834,21 +6845,21 @@ appCarica();
       <div class="met-riga">
         <div class="met-name"><span class="met-chip" id="metChip_mare"></span>VOLATILITÀ<span class="tip"><span class="tip-i">i</span><span class="tip-box">Ticker VIX: copia il valore di oggi.</span></span></div>
         <div class="met-campi">
-          <label class="met-box"><span>VIX oggi</span><input class="met-inp" id="metIn_vix" inputmode="decimal" placeholder="18,4" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_vix')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+          <label class="met-box"><span>VIX oggi</span><input class="met-inp" id="metIn_vix" inputmode="decimal" placeholder="18,4" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_vix')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
         </div>
       </div>
       <div class="met-riga">
         <div class="met-name"><span class="met-chip" id="metChip_barometro"></span>TASSI<span class="tip"><span class="tip-i">i</span><span class="tip-box">Ticker US10Y: rendimento di oggi e di 5 sedute fa.</span></span></div>
         <div class="met-campi">
-          <label class="met-box"><span>10Y oggi %</span><input class="met-inp" id="metIn_y10a" inputmode="decimal" placeholder="4,42" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_y10a')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
-          <label class="met-box"><span>5 sedute fa %</span><input class="met-inp" id="metIn_y10b" inputmode="decimal" placeholder="4,25" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_y10b')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+          <label class="met-box"><span>10Y oggi %</span><input class="met-inp" id="metIn_y10a" inputmode="decimal" placeholder="4,42" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_y10a')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+          <label class="met-box"><span>5 sedute fa %</span><input class="met-inp" id="metIn_y10b" inputmode="decimal" placeholder="4,25" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_y10b')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
         </div>
       </div>
       <div class="met-riga">
         <div class="met-name"><span class="met-chip" id="metChip_corrente"></span>INDICE DEL DOLLARO<span class="tip"><span class="tip-i">i</span><span class="tip-box">Ticker DXY: valore di oggi e di 5 sedute fa.</span></span></div>
         <div class="met-campi">
-          <label class="met-box"><span>DXY oggi</span><input class="met-inp" id="metIn_dxya" inputmode="decimal" placeholder="104,2" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_dxya')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
-          <label class="met-box"><span>5 sedute fa</span><input class="met-inp" id="metIn_dxyb" inputmode="decimal" placeholder="103,1" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_dxyb')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+          <label class="met-box"><span>DXY oggi</span><input class="met-inp" id="metIn_dxya" inputmode="decimal" placeholder="104,2" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_dxya')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+          <label class="met-box"><span>5 sedute fa</span><input class="met-inp" id="metIn_dxyb" inputmode="decimal" placeholder="103,1" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_dxyb')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
         </div>
       </div>
       <div class="met-riga">
@@ -6862,28 +6873,31 @@ appCarica();
         <div class="section-title">I dati del mese</div>
       <div class="met-riga mese">
         <div class="met-name">CPI YoY ultimo %<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>Inflazione USA su base annua, dato complessivo</b><br><b>Italiano:</b> IPC annuale, inflazione tendenziale, inflazione headline<br><b>Inglese:</b> CPI YoY, CPI y/y, Inflation Rate YoY, headline CPI<br><b>Investing:</b> «IPC (Indice dei Prezzi al Consumo) (Annuale)» o «CPI (YoY)», bandiera USA, colonna Attuale (Actual)<br><b>TradingView:</b> ECONOMICS:USIRYY<br><b>Non confondere:</b> Core CPI, che su Investing in italiano si chiama «Indice principali prezzi al consumo»; CPI mensile (MoM); PCE</span></span></div>
-        <label class="met-box"><input class="met-inp" id="metIn_cpiu" inputmode="decimal" placeholder="3,2" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_cpiu')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+        <label class="met-box"><input class="met-inp" id="metIn_cpiu" inputmode="decimal" placeholder="3,2" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_cpiu')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
       </div>
       <div class="met-riga mese">
         <div class="met-name">CPI YoY precedente %<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>Lo stesso CPI annuale USA, un mese prima</b><br><b>Italiano:</b> precedente, lettura precedente, dato del mese scorso<br><b>Inglese:</b> Previous, Prior, Prev.<br><b>Investing:</b> stessa riga del CPI annuale USA, colonna Precedente (Previous)</span></span></div>
-        <label class="met-box"><input class="met-inp" id="metIn_cpip" inputmode="decimal" placeholder="2,9" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_cpip')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+        <label class="met-box"><input class="met-inp" id="metIn_cpip" inputmode="decimal" placeholder="2,9" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_cpip')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
       </div>
       <div class="met-riga mese">
         <div class="met-name">PMI manifatt. USA<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>PMI manifatturiero dell'ISM, Stati Uniti</b><br><b>Italiano:</b> PMI manifatturiero ISM, ISM manifatturiero, indice dei direttori acquisti<br><b>Inglese:</b> ISM Manufacturing PMI, ISM Manufacturing Index, Manufacturing ISM Report On Business<br><b>Investing:</b> la riga deve contenere «ISM»<br><b>TradingView:</b> ECONOMICS:USBCOI<br><b>Non confondere:</b> il PMI manifatturiero S&amp;P Global (ex Markit), flash o finale: la finale esce 15 minuti prima dell'ISM; i sottoindici ISM (prezzi, nuovi ordini, occupazione); l'ISM dei servizi</span></span></div>
-        <label class="met-box"><input class="met-inp" id="metIn_pmi" inputmode="decimal" placeholder="52,8" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_pmi')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+        <label class="met-box"><input class="met-inp" id="metIn_pmi" inputmode="decimal" placeholder="52,8" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_pmi')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
       </div>
       <div class="met-riga mese">
         <div class="met-name">NFP uscito (K)<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>Nuovi posti di lavoro USA fuori dall'agricoltura, in migliaia</b><br><b>Italiano:</b> buste paga del settore non agricolo, occupati non agricoli, rapporto sull'occupazione, dato sul lavoro USA<br><b>Inglese:</b> Nonfarm Payrolls, NFP, Non-Farm Employment Change, payrolls, jobs report, Employment Situation<br><b>Investing:</b> «Buste paga del settore non agricolo» o «Nonfarm Payrolls», colonna Attuale (Actual)<br><b>TradingView:</b> ECONOMICS:USNFP<br><b>Non confondere:</b> ADP, stesso nome con «ADP» davanti, esce di solito due giorni prima; Private Nonfarm Payrolls, solo settore privato; tasso di disoccupazione</span></span></div>
-        <label class="met-box"><input class="met-inp" id="metIn_nfpa" inputmode="decimal" placeholder="227" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_nfpa')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+        <label class="met-box"><input class="met-inp" id="metIn_nfpa" inputmode="decimal" placeholder="227" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_nfpa')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
       </div>
       <div class="met-riga mese">
         <div class="met-name">NFP previsto (K)<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>La stima del mercato prima dell'uscita, in migliaia</b><br><b>Italiano:</b> previsto, previsione, stime, attese, consenso<br><b>Inglese:</b> Forecast, Consensus, Expected, Estimate, Survey (Bloomberg)<br><b>Investing:</b> stessa riga del NFP, colonna Previsto o Previsione (Forecast)<br><b>Non confondere:</b> TEForecast di Trading Economics, che è la loro stima e non il consenso; whisper number</span></span></div>
-        <label class="met-box"><input class="met-inp" id="metIn_nfpf" inputmode="decimal" placeholder="200" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_nfpf')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+        <label class="met-box"><input class="met-inp" id="metIn_nfpf" inputmode="decimal" placeholder="200" oninput="meteoTocca()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_nfpf')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
       </div>
         <div class="met-hint">Aggiorni questi numeri solo quando esce il dato nuovo: restano salvati.</div>
       </div>
     </div>
-    <button type="button" class="met-salva" id="meteoBtnSalva" onclick="meteoSalva()">Salva</button>
+    <div class="met-fine">
+      <span class="met-esito" id="meteoEsito"></span>
+      <button type="button" class="pf-hdr-btn pb-az met-salva" id="meteoBtnSalva" data-tip="Salva" aria-label="Salva" onclick="meteoSalva()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button>
+    </div>
     <div id="meteoSalvaHint" style="display:none;">Mancano dei dati: completa i 5 semafori e il quadrante prima di salvare.</div>
   </div>
 
@@ -7794,7 +7808,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '122';
+var OROS_BUILD = '123';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -16895,6 +16909,7 @@ function meteoTab(k) {
     document.getElementById('metTab_' + x).classList.toggle('active', x === k);
   });
   meteoCal.open = k === 'sto';
+  if (k === 'sto') meteoAutoSubito();   // lo Storico si apre gia' aggiornato
   meteoRender();
   meteoScenarioClose();
   if (k === 'out') meteoTerStart();     // da nascosto il quadrante non ha misure
@@ -16923,6 +16938,8 @@ function meteoCopia() {
   else vecchia();
 }
 
+// Un numero scritto a mano e' una modifica come le altre: va segnata, o non si salva da sola
+function meteoTocca() { meteoTouched = true; meteoRecalc(); }
 function meteoRecalc() {
   var c = meteoCalc();
   var ball = meteoBallCalc();
@@ -16936,6 +16953,8 @@ function meteoRecalc() {
   var o = meteoCommento(c, ball, st);
   var pill = document.getElementById('meteoPill');
   if (pill) { pill.className = 'met-pill' + (st ? ' s' + st : ''); pill.textContent = st ? METEO_STATI[st] : '—'; }
+  var es = document.getElementById('meteoEsito');
+  if (es) { es.className = 'met-esito s' + st; es.textContent = st ? METEO_STATI[st] : ''; }
   var parla = document.getElementById('meteoParla');
   if (parla) parla.innerHTML = o ? meteoFormatOut(o) : '<p class="met-hint">Inserisci i dati: l\u2019outlook compare qui.</p>';
   var copia = document.getElementById('meteoCopiaBtn');
@@ -17003,11 +17022,11 @@ function meteoIncollaEsito(ok, mancano) {
   }, 2500);
 }
 
-// ── Salvataggio automatico: un minuto dopo l'ultima modifica, se i dati sono completi ──
+// ── Salvataggio automatico: dieci secondi dopo l'ultima modifica, se i dati sono completi ──
 var meteoAutoT = null;
 function meteoAutoArm() {
   clearTimeout(meteoAutoT);
-  meteoAutoT = setTimeout(meteoAutoSalva, 60000);
+  meteoAutoT = setTimeout(meteoAutoSalva, 10000);
 }
 function meteoAutoSalva() {
   meteoAutoT = null;
@@ -17015,7 +17034,7 @@ function meteoAutoSalva() {
   if (!meteoStato(meteoCalc()) || !meteoBallCalc()) return;
   meteoSalva();
 }
-// Se chiudi la pagina o cambi app prima del minuto, salva subito
+// Se chiudi la pagina o cambi app prima, salva subito
 function meteoAutoSubito() {
   if (meteoAutoT) { clearTimeout(meteoAutoT); meteoAutoSalva(); }
 }
@@ -17092,12 +17111,7 @@ function meteoSalva() {
   meteoStoriaSync(entry);
   meteoTouched = false;
   meteoRender();
-  var btn = document.getElementById('meteoBtnSalva');
-  if (btn) {
-    btn.textContent = 'Salvato';
-    btn.classList.add('ok');
-    setTimeout(function() { btn.textContent = 'Salva'; btn.classList.remove('ok'); }, 1600);
-  }
+  orosAzFlash(document.getElementById('meteoBtnSalva'));
 }
 
 // ── Storico ──
@@ -17178,17 +17192,7 @@ document.addEventListener('click', function(e) {
   if (b && b.style.display === 'block' && t && t.closest && !t.closest('#metPerBox, #metPer_per, #stDp')) b.style.display = 'none';
 }, true);
 
-// ── Card che girano ──
-function meteoGira(el) {
-  el.classList.toggle('flip');
-  meteoGiraAlta(el);
-}
-function meteoGiraAlta(el) {
-  // altezza del testo, non della faccia: la faccia e' gia' allungata e non tornerebbe piu' corta
-  var r = el.querySelector('.met-retro'), u = r.lastElementChild;
-  el.style.minHeight = el.classList.contains('flip') ? Math.ceil(u.offsetTop + u.offsetHeight + parseFloat(getComputedStyle(r).paddingBottom)) + 2 + 'px' : '';
-}
-window.addEventListener('resize', function() { document.querySelectorAll('.met-gira.flip').forEach(meteoGiraAlta); });
+// ── Card che girano: stHeroFlip, la stessa della pagina Statistiche ──
 // Il retro: cosa e', come si legge, come usarlo
 var METEO_RETRO = {
   s1: ['I giorni con outlook verde: nessun segnale rosso e al massimo due gialli.',
@@ -17263,8 +17267,8 @@ function meteoStat() {
   var i_ = '<span class="st-tile-q" aria-hidden="true">i</span>';
   // sp = colonne su 6, cl = aspetto delle due facce, k = spiegazione sul retro
   var gira = function(sp, cl, fronte, t, k, extra) {
-    return '<div class="met-gira" style="--sp:' + sp + '" role="button" tabindex="0" aria-label="' + t + ': gira la card" onclick="meteoGira(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();meteoGira(this);}"><div class="met-gi">' +
-      '<div class="' + cl + '">' + fronte + '</div><div class="met-retro ' + cl + '"><div class="st-h">' + t + '</div>' + meteoSpiega(METEO_RETRO[k]) + (extra || '') + '</div></div></div>';
+    return '<div class="met-gira" style="--sp:' + sp + '" role="button" tabindex="0" aria-label="' + t + ': gira la card" onclick="stHeroFlip(this.firstChild)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();stHeroFlip(this.firstChild);}"><div class="met-gi">' +
+      '<div class="' + cl + '">' + fronte + '</div><div class="met-retro ' + cl + '"><div class="st-h">' + t + '</div><div class="st-tile-bt" data-st-hero-b>' + meteoSpiega(METEO_RETRO[k]) + (extra || '') + '</div></div></div></div>';
   };
   var card = function(t, c, k) { return gira(3, 'st-card', '<div class="st-h">' + t + i_ + '</div>' + c, t, k); };
   // barra divisa in parti: [classe, quanti]
