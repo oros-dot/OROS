@@ -1293,6 +1293,9 @@ document.addEventListener('focusin', function(e) {
     background: rgba(122,163,255,.08);
   }
 
+  .ico-ing { width: .67em; height: .67em; }
+  .solo-stretto { display: none; }
+
   @media (max-width: 768px) {
   .sc-inp { width: 100%; flex: 1; min-width: 120px; }
   .sc-btn { width: 100%; flex-shrink: 0; }
@@ -1310,8 +1313,28 @@ document.addEventListener('focusin', function(e) {
   .sc-btn { white-space: nowrap; flex-shrink: 0; }
 
     .panel-grid { grid-template-columns: 1fr; }
-    .input-grid { grid-template-columns: 1fr; }
-    .field.full { grid-column: span 1; }
+    /* Due campi per riga; .full la occupa intera, salvo campo-sx e campo-dx */
+    .input-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    .field.full { grid-column: 1 / -1; }
+    .field.campo-sx, .field.campo-dx { grid-column: span 1; }
+    .campo-trio { order: 1; }
+    .field.oros-az-riga { order: 2; }
+    #pageCentro .input-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #pageCentro .field:not(.campo-3) { grid-column: 1 / -1; }
+    .foglio .solo-largo, .pf-hdr-btn .solo-largo { display: none; }
+    .solo-stretto { display: block; }
+    .foglio .oros-lbl-riga { justify-content: space-between; gap: 4px; white-space: nowrap; }
+    .foglio .oros-lbl-riga .oros-div-tgl { padding: 0 7px; letter-spacing: .4px; }
+    /* Box della stessa riga alti uguali, anche col triangolo di avviso acceso */
+    .campo-sx > label, .campo-cx > label, .campo-dx > label { min-height: 17px; }
+    .campo-dx .oros-sel-btn { height: 42px; }
+    /* Dividendo e vendita anticipata si aprono larghi quanto la riga */
+    .campo-dx > .oros-div-box { width: calc(200% + 12px); margin-left: calc(-100% - 12px); }
+    /* BOT: i numeri alti non allargano la pagina, vanno sotto la loro voce */
+    #pageBOT .panel-grid { grid-template-columns: minmax(0, 1fr); }
+    #pageBOT .scontrino > div { flex-wrap: wrap; gap: 2px 12px; }
+    #pageBOT .scontrino b { margin-left: auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: right; }
+    #pageBOT .oros-cal-trigger { height: 42px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ── TABS MOBILE ── */
   .tabs-row { flex-wrap: wrap; gap: 4px; }
@@ -1325,6 +1348,11 @@ document.addEventListener('focusin', function(e) {
   .foglio .tip, .foglio .trio-row .field { position: static; }
   .scontrino > div { position: relative; }
   .foglio .tip-box { left: 0; right: 0; width: auto; transform: none; }
+  .campo-sx > label .tip-box { right: calc(-100% - 12px); }
+  .campo-dx > label .tip-box { left: calc(-100% - 12px); }
+  #pageCentro .campo-sx > label .tip-box { right: calc(-200% - 24px); }
+  #pageCentro .campo-cx > label .tip-box { left: calc(-100% - 12px); right: calc(-100% - 12px); }
+  #pageCentro .campo-dx > label .tip-box { left: calc(-200% - 24px); }
   .foglio .tip-box::after { display: none; }
 
   /* Mobile: hide desktop sidebar, show mobile top bar */
@@ -3228,6 +3256,7 @@ input[type="date"]::-webkit-date-and-time-value {
    ingranaggi. !important serve a vincere sugli stili scritti nel tag.
    Solo dove c'e' un mouse: su iPhone l'hover resterebbe acceso dopo il tocco. */
 .pf-hdr-btn, .app-add { transition: border-color .2s, color .2s, background .2s; }
+#cestSvuotaBtn:active { border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
 @media (hover: hover) {
   .pf-hdr-btn:hover, .app-add:hover {
     border-color: #7aa3ff !important;
@@ -3386,7 +3415,16 @@ input[type="date"]::-webkit-date-and-time-value {
 
 /* iPhone, e telefoni in orizzontale: la card aperta occupa lo schermo */
 @media (max-width: 768px), (max-height: 520px) {
-  .app-ovl { padding: 0; background: var(--tv-surf); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* L'ombra copre anche fuori dalla card: la pagina sotto non si vede mai,
+     nemmeno mentre iOS sposta l'area visibile sopra la tastiera. */
+  .app-ovl { padding: 0; background: var(--tv-surf); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 100vmax var(--tv-surf); }
+  /* Il dito scorre solo il testo, le emoji e la barra: altrove trascinava la
+     pagina sotto. Il testo eccede sempre di poco il suo spazio, perche' iOS
+     applica overscroll-behavior solo a cio' che puo' davvero scorrere. */
+  .app-ovl, .app-ed { touch-action: none; }
+  .app-tb { touch-action: pan-x; }
+  .app-testo, .app-emo-g { touch-action: pan-y; }
+  .app-testo::before { content: ''; float: left; width: 1px; height: calc(100% + 19px); margin-right: -1px; }
   .app-ed { width: 100%; height: 100%; max-height: none; border: none; border-radius: 0; }
   .app-ed-head {
     padding-top: calc(10px + env(safe-area-inset-top));
@@ -4283,6 +4321,9 @@ input[type="date"]::-webkit-date-and-time-value {
 </head>
 <body>
 
+<!-- Ingranaggio, un solo disegno: il carattere su iPhone diventava un'emoji -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="icoIng" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.24 2.93L10.66 0.58A11.5 11.5 0 0 1 13.34 0.58L13.76 2.93A9.24 9.24 0 0 1 15.90 3.63L17.63 1.97A11.5 11.5 0 0 1 19.80 3.55L18.76 5.70A9.24 9.24 0 0 1 20.08 7.52L22.45 7.19A11.5 11.5 0 0 1 23.28 9.75L21.17 10.87A9.24 9.24 0 0 1 21.17 13.13L23.28 14.25A11.5 11.5 0 0 1 22.45 16.81L20.08 16.48A9.24 9.24 0 0 1 18.76 18.30L19.80 20.45A11.5 11.5 0 0 1 17.63 22.03L15.90 20.37A9.24 9.24 0 0 1 13.76 21.07L13.34 23.42A11.5 11.5 0 0 1 10.66 23.42L10.24 21.07A9.24 9.24 0 0 1 8.10 20.37L6.37 22.03A11.5 11.5 0 0 1 4.20 20.45L5.24 18.30A9.24 9.24 0 0 1 3.92 16.48L1.55 16.81A11.5 11.5 0 0 1 0.72 14.25L2.83 13.13A9.24 9.24 0 0 1 2.83 10.87L0.72 9.75A11.5 11.5 0 0 1 1.55 7.19L3.92 7.52A9.24 9.24 0 0 1 5.24 5.70L4.20 3.55A11.5 11.5 0 0 1 6.37 1.97L8.10 3.63A9.24 9.24 0 0 1 10.24 2.93ZM12 5.34a6.66 6.66 0 1 0 0 13.32a6.66 6.66 0 1 0 0-13.32ZM12 9.53a2.47 2.47 0 1 1 0 4.94a2.47 2.47 0 1 1 0-4.94Z"/></symbol></svg>
+
 <!-- Mobile Bottom Bar (liquid glass, visible only on small screens when logged in) -->
 <div id="mobileOrosLogo" onclick="goHome()">OROS</div>
 
@@ -4527,7 +4568,7 @@ input[type="date"]::-webkit-date-and-time-value {
     </div>
     <div class="hdr-btns">
       <button class="gear-btn" id="raccBtn" title="Raccolta rapida" onclick="raccModalApri('csp')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="1" width="8" height="14" rx="1.8" stroke="currentColor" stroke-width="1.3"/><line x1="6.7" y1="12.7" x2="9.3" y2="12.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
-      <button class="gear-btn" id="gearBtn" title="Impostazioni">⚙</button>
+      <button class="gear-btn" id="gearBtn" title="Impostazioni"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg></button>
     </div>
   </header>
 
@@ -4586,7 +4627,7 @@ input[type="date"]::-webkit-date-and-time-value {
     <div class="logo-area">
       <h1>Covered Call</h1>
     </div>
-    <button class="gear-btn" id="ccGearBtn" title="Impostazioni">⚙</button>
+    <button class="gear-btn" id="ccGearBtn" title="Impostazioni"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg></button>
   </header>
   <div id="ccBotAlert"></div>
 
@@ -4608,7 +4649,7 @@ input[type="date"]::-webkit-date-and-time-value {
     <div class="logo-area">
       <h1>Rendimento BOT</h1>
     </div>
-    <button class="gear-btn" id="botGearBtn" title="Impostazioni">⚙</button>
+    <button class="gear-btn" id="botGearBtn" title="Impostazioni"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg></button>
   </header>
 
   <div class="tabs-row schede" id="botTabsRow">
@@ -4627,7 +4668,7 @@ input[type="date"]::-webkit-date-and-time-value {
   <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,95vw);max-height:90vh;overflow-y:auto;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:12px;padding:32px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
       <div>
-        <div style="font-size:17px;font-weight:700;color:var(--tv-text);">⚙ Impostazioni</div>
+        <div style="font-size:17px;font-weight:700;color:var(--tv-text);"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg> Impostazioni</div>
         <div style="font-size:11px;color:var(--tv-muted);margin-top:3px;">Parametri modificabili e formule</div>
       </div>
       <button onclick="document.getElementById('botGearOverlay').style.display='none'" style="background:rgba(239,83,80,.12);border:1px solid rgba(239,83,80,.3);color:var(--tv-red);border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">✕ Chiudi</button>
@@ -4678,8 +4719,8 @@ input[type="date"]::-webkit-date-and-time-value {
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button class="pf-hdr-btn" onclick="pfManualOpen()" style="padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;line-height:1;" title="Aggiungi operazione manuale">+</button>
       <button class="pf-hdr-btn" id="pfPrivBtn" onclick="pfPrivToggle()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;line-height:1;" title="Nascondi i valori" aria-label="Nascondi i valori" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17.7 17.7 0 0 1-3.2 4.3"/><path d="M6.6 6.6C3.6 8.6 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button>
-      <button class="pf-hdr-btn" onclick="dataExport('portafoglio')" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Esporta backup JSON">↓ Export</button>
-      <button class="pf-hdr-btn" onclick="document.getElementById('pfImportFile').click()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Importa backup JSON">↑ Import</button>
+      <button class="pf-hdr-btn" onclick="dataExport('portafoglio')" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Esporta backup JSON" aria-label="Esporta"><svg class="solo-stretto" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="solo-largo">↓ Export</span></button>
+      <button class="pf-hdr-btn" onclick="document.getElementById('pfImportFile').click()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Importa backup JSON" aria-label="Importa"><svg class="solo-stretto" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg><span class="solo-largo">↑ Import</span></button>
       <input type="file" id="pfImportFile" accept="application/json,.json" style="display:none;" onchange="dataImport('portafoglio', this)">
     </div>
   </div>
@@ -4779,7 +4820,7 @@ input[type="date"]::-webkit-date-and-time-value {
         <div style="font-size:11px;color:var(--tv-muted);margin-top:2px;font-family:'Inter',sans-serif;">Inserimento manuale — calcolo automatico P&amp;L</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;margin-left:12px;">
-        <button onclick="pfGearOpen()" style="padding:7px 10px;border-radius:6px;border:1px solid var(--tv-bord);background:var(--tv-bg);color:var(--tv-text);font-size:15px;cursor:pointer;line-height:1;" title="Impostazioni">⚙</button>
+        <button onclick="pfGearOpen()" style="padding:7px 10px;border-radius:6px;border:1px solid var(--tv-bord);background:var(--tv-bg);color:var(--tv-text);font-size:15px;cursor:pointer;line-height:1;" title="Impostazioni"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg></button>
         <button onclick="document.getElementById('pfManualModal').style.display='none'" style="padding:7px 12px;border-radius:6px;background:rgba(239,83,80,.12);border:1px solid rgba(239,83,80,.3);color:var(--tv-red);font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;line-height:1;">✕</button>
       </div>
     </div>
@@ -4879,7 +4920,7 @@ input[type="date"]::-webkit-date-and-time-value {
 <div id="pfGearModal" style="display:none;position:fixed;inset:0;background:rgba(9,11,17,.92);z-index:9999;backdrop-filter:blur(8px);">
   <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(420px,95vw);background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:12px;padding:28px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-      <div style="font-size:16px;font-weight:700;color:var(--tv-text);font-family:'Inter',sans-serif;">⚙ Impostazioni</div>
+      <div style="font-size:16px;font-weight:700;color:var(--tv-text);font-family:'Inter',sans-serif;"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg> Impostazioni</div>
       <button onclick="document.getElementById('pfGearModal').style.display='none'" style="background:rgba(239,83,80,.12);border:1px solid rgba(239,83,80,.3);color:var(--tv-red);border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">✕</button>
     </div>
     <div style="margin-bottom:16px;">
@@ -6189,7 +6230,7 @@ function appPdfScarica() {
 // ── Tastiera di iPhone ───────────────────────────────────────────
 // La card aperta segue l'area visibile: con la tastiera aperta si accorcia
 // invece di finirci sotto, e barra e testo restano sempre a portata.
-function appVv() {
+function appVv(e) {
   var o = appEl('appOverlay');
   if (!o || !o.classList.contains('ap')) return;
   appTbFine();
@@ -6201,7 +6242,9 @@ function appVv() {
   o.style.height = Math.round(vv.height) + 'px';
   o.classList.toggle('tastiera', (window.innerHeight - vv.height) > 120);
   appPopAltezza();
-  appCaretInVista();
+  // Solo quando cambia lo spazio (tastiera). Durante lo scorrimento riportava
+  // il testo al cursore, cioe' al contrario del dito.
+  if (!e || e.type !== 'scroll') appCaretInVista();
 }
 
 function appVvOn() {
@@ -6347,8 +6390,8 @@ appCarica();
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;background:#7aa3ff;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Inter',sans-serif;">Storico Simulazioni</h2>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;">
-      <button class="pf-hdr-btn" onclick="dataExport('storia')" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Esporta backup JSON">↓ Export</button>
-      <button class="pf-hdr-btn" onclick="document.getElementById('storiaImportFile').click()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Importa backup JSON">↑ Import</button>
+      <button class="pf-hdr-btn" onclick="dataExport('storia')" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Esporta backup JSON" aria-label="Esporta"><svg class="solo-stretto" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="solo-largo">↓ Export</span></button>
+      <button class="pf-hdr-btn" onclick="document.getElementById('storiaImportFile').click()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Importa backup JSON" aria-label="Importa"><svg class="solo-stretto" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg><span class="solo-largo">↑ Import</span></button>
       <input type="file" id="storiaImportFile" accept="application/json,.json" style="display:none;" onchange="dataImport('storia', this)">
       <div class="sto-flt" id="storiaFlt">
         <button type="button" id="storiaFltBtn" class="pf-hdr-btn sto-flt-btn" onclick="storiaFltApri()" aria-haspopup="true" aria-expanded="false" title="Filtra" aria-label="Filtra"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1.5 2.2h11l-4.3 5.1v4.1l-2.4 1.3V7.3z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><span class="sto-flt-sel" id="storiaFltSel"></span></button>
@@ -6378,7 +6421,7 @@ appCarica();
 <div class="sc-wrap" style="max-width:1200px;padding:32px 24px;">
   <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
     <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;color:#7aa3ff;font-family:'Inter',sans-serif;">Cestino</h2>
-    <button type="button" id="cestSvuotaBtn" class="cest-rosso" onclick="cestSvuota()"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 3.6h10M5 3.6V2.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.1M3.2 3.6l.55 7.9a1 1 0 0 0 1 .95h4.5a1 1 0 0 0 1-.95l.55-7.9M5.8 6.2v3.8M8.2 6.2v3.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg>Svuota cestino</button>
+    <button type="button" id="cestSvuotaBtn" class="pf-hdr-btn sto-flt-btn" style="font-family:'Inter',sans-serif;font-size:12px;font-weight:600;" onclick="cestSvuota()"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 3.6h10M5 3.6V2.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.1M3.2 3.6l.55 7.9a1 1 0 0 0 1 .95h4.5a1 1 0 0 0 1-.95l.55-7.9M5.8 6.2v3.8M8.2 6.2v3.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg>Svuota cestino</button>
   </div>
   <div id="cestContainer"></div>
 </div>
@@ -6398,7 +6441,7 @@ appCarica();
     </div>
     <div class="hdr-btns">
       <button class="gear-btn" id="cenRaccBtn" title="Raccolta rapida" onclick="raccModalApri('centro')"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="1" width="8" height="14" rx="1.8" stroke="currentColor" stroke-width="1.3"/><line x1="6.7" y1="12.7" x2="9.3" y2="12.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
-      <button class="gear-btn" id="centroGearBtn" title="Impostazioni">⚙</button>
+      <button class="gear-btn" id="centroGearBtn" title="Impostazioni"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg></button>
     </div>
   </header>
 
@@ -6412,21 +6455,21 @@ appCarica();
         <div class="section-title">Parametri</div>
         <div class="input-grid">
 
-          <div class="field">
+          <div class="field campo-3 campo-sx">
             <label>Call ATM
               <span class="tip"><span class="tip-i">i</span><span class="tip-box">Premio della Call ATM al settlement.</span></span>
             </label>
             <input type="text" inputmode="decimal" placeholder="es. 20.25" id="fut_callSettle" class="" oninput="centroCalc()">
           </div>
 
-          <div class="field">
+          <div class="field campo-3 campo-cx">
             <label>Put ATM
               <span class="tip"><span class="tip-i">i</span><span class="tip-box">Premio della Put ATM al settlement.</span></span>
             </label>
             <input type="text" inputmode="decimal" placeholder="19.70" id="fut_putSettle" class="" oninput="centroCalc()">
           </div>
 
-          <div class="field full">
+          <div class="field full campo-3 campo-dx">
             <label>Strike
               <span class="tip"><span class="tip-i">i</span><span class="tip-box">Strike price del future.</span></span>
             </label>
@@ -6517,7 +6560,7 @@ appCarica();
     </div>
     <div style="display:flex;gap:8px;">
       <button class="gear-btn" id="meteoPasteBtn" title="Incolla i dati da Claude" onclick="meteoIncolla()"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.6" stroke="currentColor" stroke-width="1.3"/><path d="M11 5V3.6c0-.9-.7-1.6-1.6-1.6H3.6C2.7 2 2 2.7 2 3.6v5.8c0 .9.7 1.6 1.6 1.6H5" stroke="currentColor" stroke-width="1.3"/></svg></button>
-      <button class="gear-btn" id="meteoGearBtn" title="Impostazioni" onclick="document.getElementById('meteoGearOverlay').style.display='block'">⚙</button>
+      <button class="gear-btn" id="meteoGearBtn" title="Impostazioni" onclick="document.getElementById('meteoGearOverlay').style.display='block'"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg></button>
     </div>
   </div>
 
@@ -6858,7 +6901,7 @@ appCarica();
   <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,95vw);max-height:90vh;overflow-y:auto;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:12px;padding:32px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
       <div>
-        <div style="font-size:17px;font-weight:700;color:var(--tv-text);">⚙ Impostazioni</div>
+        <div style="font-size:17px;font-weight:700;color:var(--tv-text);"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg> Impostazioni</div>
         <div style="font-size:11px;color:var(--tv-muted);margin-top:3px;">Tu metti i numeri, le regole fanno il resto</div>
       </div>
       <button onclick="document.getElementById('meteoGearOverlay').style.display='none'" style="background:rgba(239,83,80,.12);border:1px solid rgba(239,83,80,.3);color:var(--tv-red);border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">✕ Chiudi</button>
@@ -6945,7 +6988,7 @@ appCarica();
   <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,95vw);max-height:90vh;overflow-y:auto;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:12px;padding:32px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
       <div>
-        <div style="font-size:17px;font-weight:700;color:var(--tv-text);">⚙ Impostazioni</div>
+        <div style="font-size:17px;font-weight:700;color:var(--tv-text);"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg> Impostazioni</div>
         <div style="font-size:11px;color:var(--tv-muted);margin-top:3px;">Logica di calcolo supporto e resistenza</div>
       </div>
       <button onclick="document.getElementById('centroGearOverlay').style.display='none'" style="background:rgba(239,83,80,.12);border:1px solid rgba(239,83,80,.3);color:var(--tv-red);border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">✕ Chiudi</button>
@@ -7133,7 +7176,7 @@ appCarica();
   <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,95vw);max-height:90vh;overflow-y:auto;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:12px;padding:32px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
       <div>
-        <div style="font-size:17px;font-weight:700;color:var(--tv-text);">⚙ Impostazioni</div>
+        <div style="font-size:17px;font-weight:700;color:var(--tv-text);"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg> Impostazioni</div>
         <div style="font-size:11px;color:var(--tv-muted);margin-top:3px;">Parametri di calcolo</div>
       </div>
       <button id="closeSettings" style="background:rgba(239,83,80,.12);border:1px solid rgba(239,83,80,.3);color:var(--tv-red);border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">✕ Chiudi</button>
@@ -7519,7 +7562,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '108';
+var OROS_BUILD = '109';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -7738,23 +7781,24 @@ function botGiorniA(tab, campo) {
 }
 
 // Data in chiaro, stringa vuota se non valida. Serve a scadenza e vendita.
-function botDataEtichetta(iso) {
+function botDataEtichetta(iso, breve) {
   var p = String(iso || '').split('-');
   if (p.length !== 3) return '';
   var d = new Date(+p[0], +p[1] - 1, +p[2]);
   if (isNaN(d.getTime())) return '';
-  try { return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  try { return d.toLocaleDateString('it-IT', { day: 'numeric', month: breve ? 'short' : 'long', year: 'numeric' }); }
   catch (e) { return p[2] + '/' + p[1] + '/' + p[0]; }
 }
 
 function botScadenzaEtichetta(tab) {
-  var lab = botDataEtichetta(tab && tab.data && tab.data.scadenza);
+  var breve = window.innerWidth <= 768;   // su iPhone sta in mezza riga
+  var lab = botDataEtichetta(tab && tab.data && tab.data.scadenza, breve);
   if (!lab) return '\u2014';
   var gg = botGiorniA(tab);
   if (!isFinite(gg)) return lab;
   if (gg < 0)  return lab + ' \u00b7 gi\u00e0 passata';
   if (gg === 0) return lab + ' \u00b7 oggi';
-  return lab + ' \u00b7 ' + gg + (gg === 1 ? ' giorno' : ' giorni');
+  return lab + ' \u00b7 ' + gg + (breve ? ' gg' : gg === 1 ? ' giorno' : ' giorni');
 }
 
 function botScadenzaSet(tabId, iso, campo) {
@@ -8192,8 +8236,8 @@ function orosDivAttivo(v) {
 
 function orosDivChipHtml(v) {
   return orosDivAttivo(v)
-    ? ('dividendo ' + escapeHtml(String(v).trim()))
-    : '\uFF0B dividendo';
+    ? ('<span>div<span class="solo-largo">idendo</span> ' + escapeHtml(String(v).trim()) + '</span>')
+    : '<span>\uFF0B div<span class="solo-largo">idendo</span></span>';
 }
 
 function orosDivTgl(el) {
@@ -9472,19 +9516,19 @@ function renderPanels() {
             Parametri
           </div>
           <div class="input-grid">
-            <div class="field full ticker-field">
+            <div class="field full ticker-field campo-sx">
               <label>Ticker / Simbolo<span class="tip"><span class="tip-i">i</span><span class="tip-box">Simbolo del titolo. Es: MIL:SPMI per Borsa Italiana, AAPL per Nasdaq.</span></span></label>
               <input type="text" placeholder="es. SPMI" value="${escapeAttr(d.ticker)}" data-field="ticker" maxlength="40">
             </div>
-            <div class="field">
+            <div class="field campo-dx">
               <label>Strike Price<span data-warn="strike"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Prezzo di esercizio della Put: ti impegni ad acquistare il titolo a questo prezzo se assegnato.</span></span></label>
               <input type="text" inputmode="decimal" placeholder="3.00" value="${escapeAttr(d.strike)}" data-field="strike">
             </div>
-            <div class="field">
+            <div class="field campo-sx">
               <label>Cash Disponibile<span data-warn="cash"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Capitale messo a garanzia. Determina quanti contratti puoi vendere.</span></span></label>
               <input type="text" inputmode="decimal" placeholder="20000" value="${escapeAttr(d.cash)}" data-field="cash">
             </div>
-            <div class="field full">
+            <div class="field full campo-trio">
               <div class="trio-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px;">
                 <div class="field">
                   <label>Premio<span data-warn="premio"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Premio unitario dell'opzione. È il guadagno per azione che incassi vendendo la Put. Usa il prezzo BID: è quello che incassi davvero.</span></span></label>
@@ -9500,8 +9544,8 @@ function renderPanels() {
                 </div>
               </div>
             </div>
-            <div class="field full">
-              <label class="oros-lbl-riga"><span>Quantità per Opzione<span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. In Italia solitamente 100, 500 o 1000.</span></span></span><span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span></label>
+            <div class="field full campo-dx">
+              <label class="oros-lbl-riga"><span>Quantità<span class="solo-largo"> per Opzione</span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. In Italia solitamente 100, 500 o 1000.</span></span></span><span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span></label>
               ${orosSelHtml(d.quantitaOpz, d._qtaCustom, d.quantitaOpz)}
               <div class="oros-div-box${orosDivAttivo(d.div) ? ' ap' : ''}" data-div-box>
                 <label style="margin-bottom:5px;display:block;">Dividendo<span data-warn="div"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Dividendo lordo per azione che stacca prima della scadenza. Lascia vuoto se non ne stacca nessuno. Va messo l&#39;importo lordo, non il netto: il giorno dello stacco il titolo scende del lordo. Senza, su ogni titolo che paga dividendi il rapporto IV/HV e l&#39;extra premio escono sbagliati.</span></span></label>
@@ -10164,19 +10208,19 @@ function ccRenderPanel() {
         <div>
           <div class="section-title">Parametri</div>
           <div class="input-grid">
-            <div class="field full ticker-field">
+            <div class="field full ticker-field campo-sx">
               <label>Ticker / Simbolo<span class="tip"><span class="tip-i">i</span><span class="tip-box">Simbolo del titolo su cui hai le azioni e vuoi vendere la Covered Call.</span></span></label>
               <input type="text" placeholder="es. SPMI" value="${escapeAttr(d.ticker)}" data-field="ticker" maxlength="40">
             </div>
-            <div class="field">
+            <div class="field campo-dx">
               <label>Strike Price<span data-warn="strike"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Prezzo a cui ti impegni a cedere le azioni se il titolo sale oltre questo livello a scadenza.</span></span></label>
               <input type="text" inputmode="decimal" placeholder="3.00" value="${escapeAttr(d.strike)}" data-field="strike">
             </div>
-            <div class="field">
+            <div class="field campo-sx">
               <label>N° Contratti<span class="tip"><span class="tip-i">i</span><span class="tip-box">Quanti contratti vuoi vendere. Devi possedere le azioni sottostanti (lotto × contratti).</span></span></label>
               <input type="text" inputmode="numeric" placeholder="6" value="${escapeAttr(d.contratti)}" data-field="contratti">
             </div>
-            <div class="field full">
+            <div class="field full campo-trio">
               <div class="trio-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px;">
                 <div class="field">
                   <label>Premio<span data-warn="premio"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Premio unitario della Call. È quanto incassi per azione vendendo il diritto d'acquisto. Usa il prezzo BID.</span></span></label>
@@ -10192,8 +10236,8 @@ function ccRenderPanel() {
                 </div>
               </div>
             </div>
-            <div class="field full">
-              <label class="oros-lbl-riga"><span>Quantità per Opzione<span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. Deve corrispondere al lotto minimo del titolo.</span></span></span><span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span></label>
+            <div class="field full campo-dx">
+              <label class="oros-lbl-riga"><span>Quantità<span class="solo-largo"> per Opzione</span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. Deve corrispondere al lotto minimo del titolo.</span></span></span><span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span></label>
               ${orosSelHtml(d.quantitaOpz, d._qc, d.quantitaOpz)}
               <div class="oros-div-box${orosDivAttivo(d.div) ? ' ap' : ''}" data-div-box>
                 <label style="margin-bottom:5px;display:block;">Dividendo<span data-warn="div"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Dividendo lordo per azione che stacca prima della scadenza. Lascia vuoto se non ne stacca nessuno. Va messo l&#39;importo lordo, non il netto: il giorno dello stacco il titolo scende del lordo. Senza, su ogni titolo che paga dividendi il rapporto IV/HV e l&#39;extra premio escono sbagliati.</span></span></label>
@@ -15643,11 +15687,11 @@ function botRenderPanel() {
         '<div>' +
           '<div class="section-title">Parametri</div>' +
           '<div class="input-grid">' +
-            '<div class="field">' +
+            '<div class="field campo-sx">' +
               '<label>Ticker<span class="tip"><span class="tip-i">i</span><span class="tip-box">Codice identificativo del BOT (es. BOT 14MZ26).</span></span></label>' +
               '<input type="text" id="bot_ticker" class="" placeholder="es. BOT 14MZ26" value="' + escapeAttr(d.ticker||'') + '" style="text-transform:uppercase;" oninput="botUpdateField(\'' + tab.id + '\',\'ticker\',this.value.toUpperCase());this.value=this.value.toUpperCase();">' +
             '</div>' +
-            '<div class="field">' +
+            '<div class="field campo-dx">' +
               '<label>Data di scadenza<span class="tip"><span class="tip-i">i</span><span class="tip-box">Giorno del rimborso. I giorni mancanti li calcola da solo e servono per riportare il rendimento su base annua: senza, un BOT a 3 mesi e uno a 12 non sono confrontabili.</span></span></label>' +
               '<button type="button" id="bot_scadenza" class="oros-cal-trigger" style="text-transform:none;" onclick="orosCalApri(this,{tipo:\'bot\',tabId:\'' + tab.id + '\'})">' + botScadenzaEtichetta(tab) + '</button>' +
               botVenditaTglHtml(tab) +
@@ -15656,11 +15700,11 @@ function botRenderPanel() {
                 '<button type="button" id="bot_vendita" class="oros-cal-trigger" style="text-transform:none;" onclick="orosCalApri(this,{tipo:\'bot\',tabId:\'' + tab.id + '\',campo:\'vendita\'})">' + botVenditaEtichetta(tab) + '</button>' +
               '</div>' +
             '</div>' +
-            '<div class="field">' +
+            '<div class="field campo-sx">' +
               '<label>Prezzo acquisto<span class="tip"><span class="tip-i">i</span><span class="tip-box">Scrivilo come lo leggi sul book (97,298) oppure in frazione di nominale (0,97298): il formato viene riconosciuto da solo. Usa la virgola per i decimali.</span></span></label>' +
               '<input type="text" inputmode="decimal" id="bot_price" class="" placeholder="97,298" value="' + escapeAttr(d.price||'') + '" oninput="botUpdateField(\'' + tab.id + '\',\'price\',this.value)">' +
             '</div>' +
-            '<div class="field">' +
+            '<div class="field campo-dx">' +
               '<label>N° titoli<span class="tip"><span class="tip-i">i</span><span class="tip-box">Quantità di titoli. Multiplo di 1.000. Usa il punto come separatore delle migliaia (es. 40.000).</span></span></label>' +
               '<input type="text" inputmode="numeric" id="bot_qty" class="" placeholder="40.000" value="' + escapeAttr(d.qty||'') + '" oninput="botFmtThousands(this);botUpdateField(\'' + tab.id + '\',\'qty\',this.value)">' +
             '</div>' +
