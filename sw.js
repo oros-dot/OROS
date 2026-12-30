@@ -4,7 +4,7 @@
 // dispositivo continua a servire la copia salvata in precedenza.
 // ─────────────────────────────────────────────────────────────────────
 var CACHE_PREFIX  = 'oros-';
-var CACHE_VERSION = CACHE_PREFIX + 'v109';
+var CACHE_VERSION = CACHE_PREFIX + 'v110';
 
 var CORE_ASSETS = [
   './',

@@ -320,6 +320,7 @@ function sessionGet() {
   } catch (e) { return null; }
 }
 function sessionSet(user) {
+  orosPaginaMemo('home');   // accesso nuovo: si parte dalla Home, non dall'ultima pagina
   orosLsSet(SESSION_KEY, JSON.stringify({ user: String(user), expires: Date.now() + SESSION_HOURS * 3600000 }));
 }
 function sessionClear() {
@@ -995,6 +996,11 @@ document.addEventListener('focusin', function(e) {
     gap: 6px;
   }
   .field.full { grid-column: span 2; }
+  /* Sup-Res MM: Call, Put e Strike su una riga, Δ e Σ su quella sotto */
+  #pageCentro .input-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #pageCentro .field { grid-column: span 3; }
+  #pageCentro .field.campo-3 { grid-column: span 2; }
+  #pageCentro .field.oros-az-riga { grid-column: 1 / -1; }
 
   .field label {
     font-size: 10px;
@@ -1004,7 +1010,7 @@ document.addEventListener('focusin', function(e) {
     color: var(--text-dim);
   }
 
-  /* Flag "dividendo" a scomparsa, in coda alla riga di Quantita' per Opzione.
+  /* Flag "dividendo" a scomparsa, in coda alla riga dei pulsanti d'azione.
      Chiuso non lascia nessun campo vuoto in pagina: solo la pillola spenta. */
   /* Barra "annulla chiusura": compare in basso per pochi secondi.
      E' l'unico modo per recuperare una scheda chiusa per sbaglio: i dati delle
@@ -1294,7 +1300,6 @@ document.addEventListener('focusin', function(e) {
   }
 
   .ico-ing { width: .67em; height: .67em; }
-  .solo-stretto { display: none; }
 
   @media (max-width: 768px) {
   .sc-inp { width: 100%; flex: 1; min-width: 120px; }
@@ -1312,26 +1317,24 @@ document.addEventListener('focusin', function(e) {
   .sc-inp { width: 100%; min-width: 0; }
   .sc-btn { white-space: nowrap; flex-shrink: 0; }
 
-    .panel-grid { grid-template-columns: 1fr; }
+    .panel-grid { grid-template-columns: minmax(0, 1fr); }
+    .pb-prog-lab { flex: 1 0 100%; }
     /* Due campi per riga; .full la occupa intera, salvo campo-sx e campo-dx */
     .input-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
     .field.full { grid-column: 1 / -1; }
     .field.campo-sx, .field.campo-dx { grid-column: span 1; }
     .campo-trio { order: 1; }
     .field.oros-az-riga { order: 2; }
-    #pageCentro .input-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #pageCentro .field:not(.campo-3) { grid-column: 1 / -1; }
-    .foglio .solo-largo, .pf-hdr-btn .solo-largo { display: none; }
-    .solo-stretto { display: block; }
-    .foglio .oros-lbl-riga { justify-content: space-between; gap: 4px; white-space: nowrap; }
-    .foglio .oros-lbl-riga .oros-div-tgl { padding: 0 7px; letter-spacing: .4px; }
+    /* "Quantita' per Opzione" deve stare su una riga in mezza larghezza */
+    #pageCSP .input-grid .field label, #pageCC .input-grid .field label { letter-spacing: 1px; }
+    #pageCentro .biglietto .out-label { letter-spacing: 1px !important; }
     /* Box della stessa riga alti uguali, anche col triangolo di avviso acceso */
     .campo-sx > label, .campo-cx > label, .campo-dx > label { min-height: 17px; }
     .campo-dx .oros-sel-btn { height: 42px; }
-    /* Dividendo e vendita anticipata si aprono larghi quanto la riga */
+    /* La vendita anticipata si apre larga quanto la riga */
     .campo-dx > .oros-div-box { width: calc(200% + 12px); margin-left: calc(-100% - 12px); }
     /* BOT: i numeri alti non allargano la pagina, vanno sotto la loro voce */
-    #pageBOT .panel-grid { grid-template-columns: minmax(0, 1fr); }
     #pageBOT .scontrino > div { flex-wrap: wrap; gap: 2px 12px; }
     #pageBOT .scontrino b { margin-left: auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: right; }
     #pageBOT .oros-cal-trigger { height: 42px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1401,6 +1404,8 @@ document.addEventListener('focusin', function(e) {
   }
 
   /* ══════════ ALLOCAZIONE / GESTIONE PORTAFOGLIO ══════════ */
+  #pageCostruz .container > .panel { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
+  #pageCostruz .pb-sel-val { font-size: 11px; font-weight: 500; color: var(--text-dim); }
   #pageCostruz .logo-area h1 {
     background: #7aa3ff;
     -webkit-background-clip: text;
@@ -3473,7 +3478,7 @@ input[type="date"]::-webkit-date-and-time-value {
    Una riga sola di simboli: ognuno e' l'icona della pagina in cui porta o
    salva, nello stesso colore. Il nome compare solo col mouse fermo sopra.
    ══════════════════════════════════════════════ */
-.field.oros-az-riga { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: 4px; }
+.field.oros-az-riga { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .oros-az {
   --az: 120,123,134;
   position: relative; flex: 0 0 auto; width: 44px; height: 32px; padding: 0;
@@ -3489,8 +3494,11 @@ input[type="date"]::-webkit-date-and-time-value {
 .oros-az-cc     { --az: 240,180,41; }
 .oros-az-storia { --az: 120,123,134; }
 .oros-az-pf     { --az: 0,229,160; }
-.oros-az::after {
-  content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 7px); z-index: 30;
+.pf-hdr-btn[data-tip] { position: relative; }
+.pf-hdr-btn[data-tip]::after { right: 0; top: calc(100% + 7px); }
+.oros-az::after { left: 0; bottom: calc(100% + 7px); }
+.oros-az::after, .pf-hdr-btn[data-tip]::after {
+  content: attr(data-tip); position: absolute; z-index: 300;
   padding: 6px 11px; white-space: nowrap; pointer-events: none;
   background: var(--tv-surf); border: 1px solid var(--tv-bord); border-radius: 7px;
   box-shadow: 0 4px 14px var(--tv-shadow);
@@ -3500,9 +3508,12 @@ input[type="date"]::-webkit-date-and-time-value {
 @media (hover: hover) and (pointer: fine) {
   .oros-az:hover { border-color: rgba(var(--az), .45); }
   .oros-az:hover svg { opacity: 1; }
-  .oros-az:hover::after { opacity: 1; visibility: visible; transition-delay: .45s; }
+  .oros-az:hover::after, .pf-hdr-btn[data-tip]:hover::after { opacity: 1; visibility: visible; transition-delay: .45s; }
 }
 @media (pointer: coarse) { .oros-az { width: 48px; height: 36px; } }
+/* Dividendo di CSP e CC: accanto ai pulsanti, il campo si apre sotto la riga */
+.oros-az-riga > .oros-div-tgl { margin-left: 4px; text-transform: uppercase; }
+.oros-az-riga > .oros-div-box { flex: 1 0 100%; }
 .oros-az-ico { display: inline-flex; vertical-align: -3px; color: rgb(var(--az)); }
 .oros-az-ico svg { width: 14px; height: 14px; }
 
@@ -4719,8 +4730,8 @@ input[type="date"]::-webkit-date-and-time-value {
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button class="pf-hdr-btn" onclick="pfManualOpen()" style="padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;line-height:1;" title="Aggiungi operazione manuale">+</button>
       <button class="pf-hdr-btn" id="pfPrivBtn" onclick="pfPrivToggle()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;line-height:1;" title="Nascondi i valori" aria-label="Nascondi i valori" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17.7 17.7 0 0 1-3.2 4.3"/><path d="M6.6 6.6C3.6 8.6 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button>
-      <button class="pf-hdr-btn" onclick="dataExport('portafoglio')" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Esporta backup JSON" aria-label="Esporta"><svg class="solo-stretto" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="solo-largo">↓ Export</span></button>
-      <button class="pf-hdr-btn" onclick="document.getElementById('pfImportFile').click()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Importa backup JSON" aria-label="Importa"><svg class="solo-stretto" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg><span class="solo-largo">↑ Import</span></button>
+      <button class="pf-hdr-btn" data-tip="Esporta portafoglio" onclick="dataExport('portafoglio')" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" aria-label="Esporta portafoglio"><svg style="display:block" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
+      <button class="pf-hdr-btn" data-tip="Importa portafoglio" onclick="document.getElementById('pfImportFile').click()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" aria-label="Importa portafoglio"><svg style="display:block" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg></button>
       <input type="file" id="pfImportFile" accept="application/json,.json" style="display:none;" onchange="dataImport('portafoglio', this)">
     </div>
   </div>
@@ -6390,9 +6401,6 @@ appCarica();
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;background:#7aa3ff;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Inter',sans-serif;">Storico Simulazioni</h2>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;">
-      <button class="pf-hdr-btn" onclick="dataExport('storia')" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Esporta backup JSON" aria-label="Esporta"><svg class="solo-stretto" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="solo-largo">↓ Export</span></button>
-      <button class="pf-hdr-btn" onclick="document.getElementById('storiaImportFile').click()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" title="Importa backup JSON" aria-label="Importa"><svg class="solo-stretto" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg><span class="solo-largo">↑ Import</span></button>
-      <input type="file" id="storiaImportFile" accept="application/json,.json" style="display:none;" onchange="dataImport('storia', this)">
       <div class="sto-flt" id="storiaFlt">
         <button type="button" id="storiaFltBtn" class="pf-hdr-btn sto-flt-btn" onclick="storiaFltApri()" aria-haspopup="true" aria-expanded="false" title="Filtra" aria-label="Filtra"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1.5 2.2h11l-4.3 5.1v4.1l-2.4 1.3V7.3z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><span class="sto-flt-sel" id="storiaFltSel"></span></button>
         <div class="sto-flt-pop" role="menu" aria-label="Filtra lo storico">
@@ -6501,10 +6509,15 @@ appCarica();
         <div class="section-title">Risultati</div>
 
         <div class="biglietto">
-        <div class="output-card">
-          <div class="out-label" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;">Settlement</div>
-          <div class="out-value" id="fut_out_settlement" style="font-size:13px;font-weight:700;color:var(--tv-green);font-family:'Inter',sans-serif;">—</div>
-          
+        <div class="output-row">
+          <div class="output-card">
+            <div class="out-label" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;">Settlement</div>
+            <div class="out-value" id="fut_out_settlement" style="font-size:13px;font-weight:700;color:var(--tv-green);font-family:'Inter',sans-serif;">—</div>
+          </div>
+          <div class="output-card">
+            <div class="out-label" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;">Movimento Atteso %</div>
+            <div class="out-value" id="fut_out_movPct" style="font-size:13px;font-weight:700;color:var(--tv-green);font-family:'Inter',sans-serif;">—</div>
+          </div>
         </div>
 
         <div class="output-row">
@@ -6518,12 +6531,6 @@ appCarica();
             <div class="out-value resistenza-val" id="fut_out_resistenza" style="font-size:13px;font-weight:700;font-family:'Inter',sans-serif;">—</div>
             
           </div>
-        </div>
-
-        <div class="output-card">
-          <div class="out-label" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:6px;">Movimento Atteso %</div>
-          <div class="out-value" id="fut_out_movPct" style="font-size:13px;font-weight:700;color:var(--tv-green);font-family:'Inter',sans-serif;">—</div>
-          
         </div>
         </div>
 
@@ -6695,9 +6702,9 @@ appCarica();
     <button class="pf-hdr-btn" onclick="pbAzzera()" title="Azzera e ricomincia" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;">↺ Azzera</button>
   </header>
 
-  <div class="tabs-row">
-    <button class="tab active" id="pbTabA" onclick="pbTab('A')">Costruzione</button>
-    <button class="tab" id="pbTabB" onclick="pbTab('B')">Gestione</button>
+  <div class="tabs-row schede">
+    <button class="tab active" id="pbTabA" onclick="pbTab('A')"><span class="tab-ticker">Costruzione</span></button>
+    <button class="tab" id="pbTabB" onclick="pbTab('B')"><span class="tab-ticker">Gestione</span></button>
   </div>
 
   <!-- ══════ COSTRUZIONE ══════ -->
@@ -7562,7 +7569,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '109';
+var OROS_BUILD = '110';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -8236,8 +8243,8 @@ function orosDivAttivo(v) {
 
 function orosDivChipHtml(v) {
   return orosDivAttivo(v)
-    ? ('<span>div<span class="solo-largo">idendo</span> ' + escapeHtml(String(v).trim()) + '</span>')
-    : '<span>\uFF0B div<span class="solo-largo">idendo</span></span>';
+    ? ('dividendo ' + escapeHtml(String(v).trim()))
+    : '\uFF0B dividendo';
 }
 
 function orosDivTgl(el) {
@@ -9303,7 +9310,7 @@ function parseNum(v) {
   return parseFloat(s);
 }
 
-// Strike di CSP e CC: il punto delle migliaia compare da solo mentre si
+// Strike e Prezzo di CSP e CC: il punto delle migliaia compare da solo mentre si
 // scrive, come nel Cash disponibile. I punti battuti a mano restano come
 // sono e valgono quello che vale per parseNum: 14.5 resta 14,5 e 34.000
 // resta 34000. Si raggruppa solo cio' che e' stato scritto a cifre.
@@ -9330,7 +9337,7 @@ function orosStrikeFmt(el, e) {
 }
 // Va agganciato prima del listener della pagina, che legge il valore gia' formattato.
 function orosStrikeLega(input) {
-  if (!input || !input.dataset || input.dataset.field !== 'strike') return;
+  if (!input || !input.dataset || !/^(strike|spot)$/.test(input.dataset.field)) return;
   input.addEventListener('input', function (e) { orosStrikeFmt(input, e); });
 }
 
@@ -9350,7 +9357,7 @@ function orosDatiHtml(t) {
 
 function cspSubLordo(res, d) {
   var t = 'Quantit\u00e0 contratti: ' + res.quantita +
-          '  \u00b7  Controvalore totale: ' + fmt(res.controvaloreTot);
+          '  \u00b7  Controvalore totale: ' + fmt(res.controvaloreTot, 0);
   var dist = orosDistLabel('put', parseNum(d.spot), parseNum(d.strike));
   return dist ? (t + '  \u00b7  ' + dist) : t;
 }
@@ -9545,14 +9552,16 @@ function renderPanels() {
               </div>
             </div>
             <div class="field full campo-dx">
-              <label class="oros-lbl-riga"><span>Quantità<span class="solo-largo"> per Opzione</span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. In Italia solitamente 100, 500 o 1000.</span></span></span><span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span></label>
+              <label>Quantità per Opzione<span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. In Italia solitamente 100, 500 o 1000.</span></span></label>
               ${orosSelHtml(d.quantitaOpz, d._qtaCustom, d.quantitaOpz)}
+            </div>
+            <div class="field full oros-az-riga">${orosAzBtn('cc', 'goToCC()')}${orosAzBtn('storia', 'salvaCspCorrente()')}${orosAzBtn('pf', 'aggiungiCspAPortafoglio()')}
+              <span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span>
               <div class="oros-div-box${orosDivAttivo(d.div) ? ' ap' : ''}" data-div-box>
                 <label style="margin-bottom:5px;display:block;">Dividendo<span data-warn="div"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Dividendo lordo per azione che stacca prima della scadenza. Lascia vuoto se non ne stacca nessuno. Va messo l&#39;importo lordo, non il netto: il giorno dello stacco il titolo scende del lordo. Senza, su ogni titolo che paga dividendi il rapporto IV/HV e l&#39;extra premio escono sbagliati.</span></span></label>
                 <input type="text" inputmode="decimal" placeholder="lordo per azione, es. 0,40" value="${escapeAttr(d.div)}" data-field="div">
               </div>
             </div>
-            <div class="field full oros-az-riga">${orosAzBtn('cc', 'goToCC()')}${orosAzBtn('storia', 'salvaCspCorrente()')}${orosAzBtn('pf', 'aggiungiCspAPortafoglio()')}</div>
           </div>
         </div>
 
@@ -10088,7 +10097,7 @@ function ccParseNum(v) { return parseNum(v); }
 // SOPRA il prezzo: il segno della distanza si inverte, ci pensa
 // orosDistStrike.
 function ccSubLordo(res, d) {
-  var t = 'Controvalore: ' + fmt(res.controvalore) + '  \u00b7  Capitale: ' + fmt(res.cash);
+  var t = 'Controvalore: ' + fmt(res.controvalore, 0) + '  \u00b7  Capitale: ' + fmt(res.cash, 0);
   var dist = orosDistLabel('call', ccParseNum(d.spot), ccParseNum(d.strike));
   return dist ? (t + '  \u00b7  ' + dist) : t;
 }
@@ -10237,14 +10246,16 @@ function ccRenderPanel() {
               </div>
             </div>
             <div class="field full campo-dx">
-              <label class="oros-lbl-riga"><span>Quantità<span class="solo-largo"> per Opzione</span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. Deve corrispondere al lotto minimo del titolo.</span></span></span><span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span></label>
+              <label>Quantità per Opzione<span class="tip"><span class="tip-i">i</span><span class="tip-box">Azioni per contratto. Deve corrispondere al lotto minimo del titolo.</span></span></label>
               ${orosSelHtml(d.quantitaOpz, d._qc, d.quantitaOpz)}
+            </div>
+            <div class="field full oros-az-riga">${orosAzBtn('storia', 'salvaCcCorrente()')}${orosAzBtn('pf', 'aggiungiCcAPortafoglio()')}
+              <span class="oros-div-tgl${orosDivAttivo(d.div) ? ' on' : ''}" data-div-tgl role="button" tabindex="0" aria-expanded="${orosDivAttivo(d.div) ? 'true' : 'false'}" title="Dividendo lordo per azione che stacca prima della scadenza" onclick="orosDivTgl(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();orosDivTgl(this);}">${orosDivChipHtml(d.div)}</span>
               <div class="oros-div-box${orosDivAttivo(d.div) ? ' ap' : ''}" data-div-box>
                 <label style="margin-bottom:5px;display:block;">Dividendo<span data-warn="div"></span><span class="tip"><span class="tip-i">i</span><span class="tip-box">Dividendo lordo per azione che stacca prima della scadenza. Lascia vuoto se non ne stacca nessuno. Va messo l&#39;importo lordo, non il netto: il giorno dello stacco il titolo scende del lordo. Senza, su ogni titolo che paga dividendi il rapporto IV/HV e l&#39;extra premio escono sbagliati.</span></span></label>
                 <input type="text" inputmode="decimal" placeholder="lordo per azione, es. 0,40" value="${escapeAttr(d.div)}" data-field="div">
               </div>
             </div>
-            <div class="field full oros-az-riga">${orosAzBtn('storia', 'salvaCcCorrente()')}${orosAzBtn('pf', 'aggiungiCcAPortafoglio()')}</div>
           </div>
         </div>
 
@@ -15214,7 +15225,7 @@ function storiaOpenModal(id) {
       ['Rend. Annuo Lordo', fmtPct(storiaRendAnnuo(entry, 'lordo'))],
     ];
     if (entry.giorni > 0) rows.push(['Giorni a scadenza', String(entry.giorni)]);
-    if (!isCsp && r.cash) rows.unshift(['Controvalore Totale', fmt(r.cash)]);
+    if (!isCsp && r.cash) rows.unshift(['Controvalore Totale', fmt(r.cash, 0)]);
     resultRows = rows.map(function(row){ return '<tr><td style="padding:8px 12px;color:var(--tv-muted);font-size:12px;">' + escapeHtml(row[0]) + '</td><td style="padding:8px 12px;color:' + accentColor + ';font-family:\'Inter\',sans-serif;font-size:12px;font-weight:700;">' + escapeHtml(row[1]) + '</td></tr>'; }).join('');
   }
 
@@ -20286,14 +20297,9 @@ document.getElementById('pfCloseModal').addEventListener('click', function(e) {
   if (e.target === this) this.style.display = 'none';
 });
 
-// ── Export / Import backup JSON (Portafoglio + Storico) ──
+// ── Export / Import backup JSON del Portafoglio ──
 function dataExport(which) {
-  var data, fname;
-  if (which === 'portafoglio') {
-    data = pfLoad(); fname = 'oros_portafoglio';
-  } else {
-    data = storiaLoad(); fname = 'oros_storico';
-  }
+  var data = pfLoad(), fname = 'oros_portafoglio';
   var payload = {
     _oros: which,
     _version: 1,
@@ -20364,7 +20370,7 @@ function dataImportTutto(inputEl) {
     try { parsed = JSON.parse(reader.result); }
     catch (e) { orosAlert('File non valido: non \u00e8 un JSON leggibile.'); return; }
     if (!parsed || parsed._oros !== 'backup' || !parsed.sezioni || typeof parsed.sezioni !== 'object') {
-      orosAlert('Questo non \u00e8 un backup completo di OROS. Per i backup di una sola sezione usa il pulsante Importa di quella pagina.');
+      orosAlert('Questo non \u00e8 un backup completo di OROS. Per un backup del solo Portafoglio usa il pulsante Importa di quella pagina.');
       return;
     }
     var presenti = OROS_BACKUP_SEZIONI.filter(function(s) {
@@ -20473,13 +20479,8 @@ function dataImport(which, inputEl) {
 function _dataImportApply(which, list) {
   // Sanitizza: solo oggetti, con id in charset sicuro
   list = orosSanitizeList(list, true);
-  if (which === 'portafoglio') {
-    pfSave(list);
-    portafoglioRender();
-  } else {
-    storiaSave(list);
-    renderStoria();
-  }
+  pfSave(list);
+  portafoglioRender();
 }
 
 // ── Impostazioni salvate: si rileggono a fine caricamento, quando
@@ -26683,16 +26684,14 @@ function pbRGest(){
 
   w.innerHTML =
    // selettore portafogli, orizzontale
-   '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;">' +
+   '<div class="tabs-row schede">' +
    PB.pf.map(function(x){
      var t = 0; x.slots.forEach(function(s){ var oo = x.pos[s.id] || {}; t += pbNi(oo.qty) * pbNi(oo.px); });
-     var on = x.id === PB.cur;
-     return '<button onclick="pbSelPf(\'' + x.id + '\')" style="flex-shrink:0;padding:9px 15px;border-radius:9px;cursor:pointer;font-family:\'Inter\',sans-serif;text-align:left;' +
-       'border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'var(--accent-dim)' : 'var(--bg)') + ';">' +
-       '<div id="pbCard_' + x.id + '" style="font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;">' + pbEsc(x.nome) + '</div>' +
-       '<div style="font-size:11px;font-weight:700;color:' + (on ? 'var(--accent)' : 'var(--text-dim)') + ';margin-top:2px;">' + pbEur(t > 0 ? t : pbN(x.cap)) + '</div></button>';
+     return '<button class="tab' + (x.id === PB.cur ? ' active' : '') + '" onclick="pbSelPf(\'' + x.id + '\')">' +
+       '<span class="tab-ticker" id="pbCard_' + x.id + '">' + pbEsc(x.nome) + '</span>' +
+       '<span class="pb-sel-val">' + pbEur(t > 0 ? t : pbN(x.cap)) + '</span></button>';
    }).join('') +
-   '<button onclick="pbTab(\'A\')" style="flex-shrink:0;padding:9px 15px;border-radius:9px;border:1px dashed var(--border);background:transparent;color:var(--text-dim);font-family:\'Inter\',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;">＋ Nuovo</button>' +
+   '<button class="add-tab-btn" onclick="pbTab(\'A\')" title="Nuovo portafoglio" aria-label="Nuovo portafoglio">+</button>' +
    '</div>' +
 
    // riga di intestazione: nome + azioni
