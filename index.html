@@ -674,8 +674,9 @@ document.addEventListener('focusin', function(e) {
 });
 
 // ── Tastiera di iPhone e iPad ─────────────────────────────────────
-// Il campo che si compila resta sempre in vista sopra la tastiera, in ogni
-// pagina e finestra. La tastiera copre la pagina senza accorciarla: finche' e'
+// Il campo toccato si mette in vista sopra la tastiera, in ogni pagina e
+// finestra, una volta sola: da li' in poi la pagina si muove liberamente, fino
+// al prossimo campo. La tastiera copre la pagina senza accorciarla: finche' e'
 // aperta si aggiunge in fondo lo spazio che copre, altrimenti gli ultimi campi
 // non avrebbero dove scorrere. Senza tastiera a schermo (Mac) non fa nulla.
 // Gli Appunti hanno la loro gestione (appVv).
@@ -683,7 +684,8 @@ document.addEventListener('focusin', function(e) {
   var vv = window.visualViewport;
   if (!vv) return;
   var toccati = [];                 // stili cambiati, da rimettere com'erano alla chiusura
-  var ultima = { w: 0, k: 0 }, controllo;   // altezza vista l'ultima volta: ci si posiziona mentre la tastiera sale
+  var ultima = { w: 0, k: 0 }, attesa;   // altezza vista l'ultima volta: ci si posiziona mentre la tastiera sale
+  var daMostrare = false;           // vero dal tocco sul campo finche' non e' in vista, o finche' il dito non scorre
 
   function stile(el, nome, val) {
     if (!toccati.some(function(t) { return t.el === el && t.nome === nome; })) toccati.push({ el: el, nome: nome, prima: el.style[nome] });
@@ -708,7 +710,7 @@ document.addEventListener('focusin', function(e) {
     var vera = altezza(), k = vera || prevista, el = campo(), p, fisso = null;
     if (!k) { ripristina(); return; }
     if (vera) ultima = { w: window.innerWidth, k: vera };
-    if (!el) return;
+    if (!el || !daMostrare) return;
     var libero = schermo() - k;
     for (p = el; p && p !== document.body && !fisso; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') fisso = p;
     var scatola = null;
@@ -738,17 +740,24 @@ document.addEventListener('focusin', function(e) {
     window.scrollBy(0, manca());
   }
 
-  // Tastiera che si apre, o cambia altezza; e passaggio da un campo all'altro
-  // a tastiera gia' aperta, dove nessun ridimensionamento avvisa.
-  vv.addEventListener('resize', function() { posiziona(0); setTimeout(posiziona, 250, 0); });
-  document.addEventListener('focusin', function() {
-    clearTimeout(controllo);
-    if (altezza()) setTimeout(posiziona, 60, 0);
-    else if (ultima.w === window.innerWidth && campo()) {
-      posiziona(ultima.k);
-      controllo = setTimeout(posiziona, 1000, 0);   // tastiera non arrivata: tutto torna com'era
-    }
+  // iOS avvisa di un ridimensionamento anche mentre si scorre a mano: li' non
+  // si riposiziona piu' niente, altrimenti la pagina resterebbe bloccata.
+  function traPoco(ms) {
+    clearTimeout(attesa);
+    attesa = setTimeout(function() { posiziona(0); daMostrare = false; }, ms);
+  }
+  vv.addEventListener('resize', function() {
+    posiziona(0);
+    if (daMostrare && altezza()) traPoco(250);
   });
+  document.addEventListener('focusin', function() {
+    if (!campo()) return;
+    daMostrare = true;
+    if (altezza()) { traPoco(60); return; }   // tastiera gia' aperta: si passa da un campo all'altro
+    if (ultima.w === window.innerWidth) posiziona(ultima.k);
+    traPoco(1000);                            // se la tastiera non arriva tutto torna com'era
+  });
+  document.addEventListener('touchmove', function() { daMostrare = false; }, { passive: true, capture: true });
 })();
 </script>
 <style>
@@ -1484,7 +1493,32 @@ document.addEventListener('focusin', function(e) {
 
   /* ══════════ ALLOCAZIONE / GESTIONE PORTAFOGLIO ══════════ */
   #pageCostruz .container > .panel { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
-  #pageCostruz .pb-sel-val { font-size: 11px; font-weight: 500; color: var(--text-dim); }
+  /* Portafogli: tendina a destra, nella stessa riga di Costruzione e Gestione */
+  #pbSelBox { display: flex; align-items: center; height: var(--riga); margin-left: auto; }
+  #pbSelBox .add-tab-btn { height: 100%; padding: 0 var(--lato); border: 0; background: none; }
+  #pbSelBox .oros-sel-wrap { width: auto; }
+  .pb-sel-btn { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 4px; border: 0; background: none; cursor: pointer;
+    color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+  .pb-sel-btn > span { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pb-sel-btn > svg { flex-shrink: 0; color: var(--text-dim); transition: transform .2s; }
+  .open > .pb-sel-btn > svg { transform: rotate(180deg); }
+  #pbSelBox .oros-sel-list { left: auto; right: 0; min-width: 230px; max-width: calc(100vw - 32px); }
+  #pbSelBox .oros-sel-opt { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 10px 12px; }
+  #pbSelBox .oros-sel-opt b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  #pbSelBox .oros-sel-opt span { flex-shrink: 0; font-size: 12px; color: var(--text-dim); }
+  /* Nome, comandi e i valori principali: un foglio solo diviso da righe */
+  #pbGestOut > .biglietto { margin-bottom: 20px; }
+  .biglietto > .pb-kpi { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-bottom: 0; }
+  .biglietto .pb-k { padding: 0 12px 0 24px; border: 0; border-radius: 0; background: none; }
+  .biglietto .pb-k + .pb-k { border-left: 1px solid var(--border); }
+  .biglietto .pb-k:first-child { padding-left: 0; }
+  @media (max-width: 768px) {
+    .pb-sel-btn > span { max-width: 110px; }
+    .biglietto > .pb-kpi { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0; }
+    .biglietto .pb-k { padding: 16px 0 16px 16px; }
+    .biglietto .pb-k:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .biglietto .pb-k:nth-child(n+3) { border-top: 1px solid var(--border); padding-bottom: 0; }
+  }
   #pageCostruz .logo-area h1 {
     background: #7aa3ff;
     -webkit-background-clip: text;
@@ -6793,6 +6827,7 @@ appCarica();
   <div class="tabs-row schede">
     <button class="tab active" id="pbTabA" onclick="pbTab('A')"><span class="tab-ticker">Costruzione</span></button>
     <button class="tab" id="pbTabB" onclick="pbTab('B')"><span class="tab-ticker">Gestione</span></button>
+    <div id="pbSelBox"></div>
   </div>
 
   <!-- ══════ COSTRUZIONE ══════ -->
@@ -7657,7 +7692,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '113';
+var OROS_BUILD = '114';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -26653,17 +26688,17 @@ function pbDelPf(id){
     pbSave(); pbRGest();
   }, { okLabel:'Elimina', danger:true });
 }
-/* Aggiorna il modello e il SOLO nodo dell'etichetta in alto: ridisegnare il
+/* Aggiorna il modello e il SOLO nome nella tendina in alto: ridisegnare il
    pannello a ogni tasto distruggerebbe il campo e farebbe perdere il cursore.
    Stesso principio di CSP, che sul ticker ridisegna solo la riga delle schede. */
 function pbRenamePf(id, v){
   var pf = PB.pf.find(function(x){ return x.id === id; });
   if (!pf) return;
   pf.nome = v;
-  var card = document.getElementById('pbCard_' + id);
   /* mostra il valore grezzo, spazi compresi: con trim() l'etichetta resterebbe
      indietro di un carattere mentre si digita uno spazio */
-  if (card) { var t = String(v || ''); card.textContent = t.trim() ? t : 'Senza nome'; }
+  var t = String(v || '');
+  document.querySelectorAll('[data-pf-nome="' + id + '"]').forEach(function(n){ n.textContent = t.trim() ? t : 'Senza nome'; });
   pbSave();
 }
 /* stessa logica: su 'input' salvo soltanto, ridisegno su 'change' */
@@ -26734,10 +26769,25 @@ function pbEsitoHtml(pf, M, attivo, nAz){
                    : 'Tutte le posizioni sono dentro banda: nessuna operazione.')
             : 'Inserisci quantità e prezzi per controllare le posizioni.') + '</div>';
 }
+/* Portafogli nella riga delle schede: tendina con nome e valore, e il + */
+function pbSelDisegna(){
+  var pf = PB.pf.find(function(x){ return x.id === PB.cur; });
+  document.getElementById('pbSelBox').innerHTML = !pf ? '' :
+    '<div class="oros-sel-wrap pb-sel"><button type="button" class="pb-sel-btn" onclick="orosSelToggle(this)" title="Portafogli">' +
+      '<span data-pf-nome="' + pf.id + '">' + pbEsc(pf.nome) + '</span>' +
+      '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<div class="oros-sel-list">' + PB.pf.map(function(x){
+      var t = 0; x.slots.forEach(function(s){ var oo = x.pos[s.id] || {}; t += pbNi(oo.qty) * pbNi(oo.px); });
+      return '<div class="oros-sel-opt' + (x.id === PB.cur ? ' sel' : '') + '" onclick="orosSelCloseAll();pbSelPf(\'' + x.id + '\')">' +
+        '<b data-pf-nome="' + x.id + '">' + pbEsc(x.nome) + '</b><span>' + pbEur(t > 0 ? t : pbN(x.cap)) + '</span></div>';
+    }).join('') + '</div></div>' +
+    '<button class="add-tab-btn" onclick="pbTab(\'A\')" title="Nuovo portafoglio" aria-label="Nuovo portafoglio">+</button>';
+}
 function pbRGest(){
   var w = document.getElementById('pbGestOut'); if (!w) return;
   var M = pbMeteo();
   if (!PB.pf.length) {
+    pbSelDisegna();
     w.innerHTML = '<div class="pb-nb info"><div class="pb-nbt">Nessun portafoglio</div>' +
       'Completa la costruzione nella scheda accanto e premi <b>Crea portafoglio</b>. Da lì in poi lo gestisci qui.</div>' +
       '<button class="pb-btn pri" onclick="pbTab(\'A\')">Vai alla costruzione →</button>';
@@ -26776,23 +26826,14 @@ function pbRGest(){
   var nAz = righe.filter(function(r){ return r.az !== 'Tenere'; }).length;
   var COLAZ = { buy:'var(--accent)', trim:'var(--gold)', sell:'var(--tv-red)', hold:'var(--text-dim)' };
 
+  pbSelDisegna();
   w.innerHTML =
-   // selettore portafogli, orizzontale
-   '<div class="tabs-row schede">' +
-   PB.pf.map(function(x){
-     var t = 0; x.slots.forEach(function(s){ var oo = x.pos[s.id] || {}; t += pbNi(oo.qty) * pbNi(oo.px); });
-     return '<button class="tab' + (x.id === PB.cur ? ' active' : '') + '" onclick="pbSelPf(\'' + x.id + '\')">' +
-       '<span class="tab-ticker" id="pbCard_' + x.id + '">' + pbEsc(x.nome) + '</span>' +
-       '<span class="pb-sel-val">' + pbEur(t > 0 ? t : pbN(x.cap)) + '</span></button>';
-   }).join('') +
-   '<button class="add-tab-btn" onclick="pbTab(\'A\')" title="Nuovo portafoglio" aria-label="Nuovo portafoglio">+</button>' +
-   '</div>' +
-
+   '<div class="biglietto">' +
    // riga di intestazione: nome + azioni
-   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">' +
+   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
      '<input value="' + pbEsc(pf.nome) + '" oninput="pbRenamePf(\'' + pf.id + '\',this.value)" ' +
      'placeholder="Nome del portafoglio" ' +
-     'style="flex:1;min-width:180px;background:transparent;border:none;border-bottom:1px solid var(--border);padding:6px 2px;color:var(--text);font-family:\'Inter\',sans-serif;font-size:17px;font-weight:800;outline:none;">' +
+     'style="flex:1;min-width:180px;background:transparent;border:none;padding:6px 0;color:var(--text);font-family:\'Inter\',sans-serif;font-size:17px;font-weight:800;outline:none;">' +
      '<button class="pb-btn sm pri" onmousedown="event.preventDefault()" onclick="pbRicontrolla(\'' + pf.id + '\')">↻ Ricontrolla</button>' +
      '<button class="pb-btn sm ghost" onclick="pbPdfPf(\'' + pf.id + '\')">📄 Report</button>' +
      '<button class="pb-btn sm ghost" onclick="pbDelPf(\'' + pf.id + '\')">Elimina</button>' +
@@ -26805,6 +26846,7 @@ function pbRGest(){
     '<div class="pb-k ' + (cambio ? 'warn' : '') + '"><div class="pb-kl">Scenario</div><div class="pb-kv" style="font-size:14px">' + (M.ok ? PB_QN[M.q] : 'n.d.') + '</div>' +
       '<div class="pb-ks">' + (cambio ? 'era ' + PB_QN[pf.q] : 'invariato') + '</div></div>' +
     '<div class="pb-k ' + (nAz ? 'warn' : 'hl') + '"><div class="pb-kl">Da fare</div><div class="pb-kv">' + nAz + '</div><div class="pb-ks">' + (nAz ? 'operazioni' : 'nulla') + '</div></div>' +
+   '</div>' +
    '</div>' +
 
    (cambio ? '<div class="pb-nb warn"><div class="pb-nbt">▲ Lo scenario è cambiato</div>Alla creazione era <b>' + PB_QN[pf.q] +
@@ -26864,6 +26906,7 @@ function pbTab(t){
   });
   var ti = document.getElementById('pbTitle');
   if (ti) ti.textContent = t === 'A' ? 'Allocazione' : 'Gestione';
+  document.getElementById('pbSelBox').style.display = t === 'B' ? '' : 'none';
   try { orosLsSet('oros_pb_tab', t); } catch(e) {}
   if (t === 'B') pbRGest();
 }
