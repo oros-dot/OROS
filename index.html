@@ -1526,6 +1526,7 @@ document.addEventListener('focusin', function(e) {
   }
 
   /* ══════════ ALLOCAZIONE / GESTIONE PORTAFOGLIO ══════════ */
+  #pageCostruz { --surface2: var(--tv-surf); }   /* riquadri nello stesso grigio delle altre pagine */
   #pageCostruz .container > .panel { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
   /* Portafogli: tendina a destra, nella stessa riga di Costruzione e Gestione */
   #pbSelBox { display: flex; align-items: center; height: var(--riga); margin-left: auto; }
@@ -2249,10 +2250,39 @@ body.has-sidebar #pageMeteo {
 #pageMeteo .met-riga:nth-child(n+5) .tip-box { top: auto; bottom: calc(100% + 6px); }
 #pageMeteo .met-dati .tip-box::after { display: none; }
 /* Statistiche dei colori: stessi riquadri della pagina Statistiche */
-#pageMeteo .met-stat { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
-#pageMeteo .met-stat > .st-sez { grid-column: 1 / -1; margin: 0; }
-#pageMeteo .met-stat > .st-pa { grid-column: span 2; cursor: default; }
-#pageMeteo .met-stat > .st-card { grid-column: span 3; }
+#pageMeteo .met-st-testa { position: relative; display: flex; align-items: center; margin: 34px 0 14px; }
+#pageMeteo .met-st-testa .st-sez { flex: 1; margin: 0 8px 0 0; }
+#pageMeteo .met-per-t { margin-right: 4px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--met-et); }
+.met-per {
+  position: relative; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
+  border: 0; background: none; color: var(--tv-muted); opacity: .75; cursor: pointer; transition: color .2s, opacity .2s; -webkit-tap-highlight-color: transparent;
+}
+.met-per.on { color: #7aa3ff; opacity: 1; }
+.met-per::after { right: 0; bottom: calc(100% + 4px); }
+#pageMeteo #metPerBox { top: calc(100% + 4px); right: 0; }
+#pageMeteo .met-stat { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+/* Card che girano: davanti i numeri, dietro la spiegazione. L'altezza segue la faccia che si legge */
+#pageMeteo .met-gira { grid-column: span var(--sp); display: grid; min-width: 0; perspective: 1600px; cursor: pointer; outline: none; transition: min-height .6s cubic-bezier(.22,1,.36,1); -webkit-tap-highlight-color: transparent; }
+#pageMeteo .met-gi { position: relative; display: grid; min-width: 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.22,1,.36,1); }
+#pageMeteo .met-gira.flip .met-gi { transform: rotateY(180deg); }
+#pageMeteo .met-gi > div { min-width: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: none; }
+#pageMeteo .met-gi > .met-retro { position: absolute; inset: 0; box-sizing: border-box; transform: rotateY(180deg); font-family: 'Inter', sans-serif; }
+#pageMeteo .met-gira:focus-visible .met-gi > div { border-color: #7aa3ff; }
+@media (hover: hover) { #pageMeteo .met-gira:hover .met-gi > div { box-shadow: 0 10px 28px var(--tv-shadow); } }
+#pageMeteo .met-gira .st-tile-q { margin-left: 8px; }
+#pageMeteo .met-gira .st-h .st-tile-q { margin-left: auto; }
+#pageMeteo .met-gira .st-tile-q {
+  flex-shrink: 0; width: 13px; height: 13px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--tv-bord); color: var(--tv-muted); font: italic 800 8px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0; text-transform: none; opacity: .7;
+}
+#pageMeteo .met-retro dl { margin: 12px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--tv-text); }
+#pageMeteo .met-retro dt { margin-top: 10px; font-size: 11px; font-weight: 700; color: #7aa3ff; }
+#pageMeteo .met-retro dt:first-child { margin-top: 0; }
+#pageMeteo .met-retro dd { margin: 2px 0 0; text-wrap: pretty; }
+#pageMeteo .met-cinque { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 22px 26px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--tv-bord); }
+#pageMeteo .met-cinque h5 { margin: 0; font-size: 13px; font-weight: 700; color: var(--tv-text); }
+#pageMeteo .met-cinque dl { margin-top: 8px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { #pageMeteo .met-gira, #pageMeteo .met-gi { transition: none; } }
 #pageMeteo .met-stat .s1 { --st-acc: var(--tv-green); --st-acc-d: rgba(38,166,154,.12); }
 #pageMeteo .met-stat .s2 { --st-acc: var(--tv-gold);  --st-acc-d: rgba(240,180,41,.12); }
 #pageMeteo .met-stat .s3 { --st-acc: var(--tv-red);   --st-acc-d: rgba(239,83,80,.12); }
@@ -2570,7 +2600,7 @@ body.has-sidebar #pageMeteo {
   #pageMeteo .met-cal-grid, #pageMeteo .met-cal-dow { gap: 3px; }
   #pageMeteo .met-cal-grid { grid-auto-rows: 40px; }
   #pageMeteo .met-stat { gap: 12px; }
-  #pageMeteo .met-stat > .st-pa, #pageMeteo .met-stat > .st-card { grid-column: 1 / -1; }
+  #pageMeteo .met-gira { grid-column: 1 / -1; }
   #pageMeteo .met-cal-cell { border-radius: 7px; }
   #pageMeteo .met-cal-num { font-size: 11px; }
 }
@@ -3676,7 +3706,7 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
 .pb-az:active { border-color: #7aa3ff; color: #7aa3ff; }
 .pf-hdr-btn[data-tip]::after { right: 0; top: calc(100% + 7px); }
 .oros-az::after { left: 0; bottom: calc(100% + 7px); }
-.oros-az::after, .pf-hdr-btn[data-tip]::after {
+.oros-az::after, .pf-hdr-btn[data-tip]::after, .met-per::after {
   content: attr(data-tip); position: absolute; z-index: 300;
   padding: 6px 11px; white-space: nowrap; pointer-events: none;
   background: var(--tv-surf); border: 1px solid var(--tv-bord); border-radius: 7px;
@@ -3687,7 +3717,8 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
 @media (hover: hover) and (pointer: fine) {
   .oros-az:hover { border-color: rgba(var(--az), .45); }
   .oros-az:hover svg { opacity: 1; }
-  .oros-az:hover::after, .pf-hdr-btn[data-tip]:hover::after { opacity: 1; visibility: visible; transition-delay: .45s; }
+  .met-per:hover { color: #7aa3ff; opacity: 1; }
+  .oros-az:hover::after, .pf-hdr-btn[data-tip]:hover::after, .met-per:hover::after { opacity: 1; visibility: visible; transition-delay: .45s; }
 }
 @media (pointer: coarse) { .oros-az { width: 48px; height: 36px; } }
 /* Dividendo di CSP e CC: la pillola sta fra i pulsanti su iPhone, accanto a
@@ -6870,6 +6901,14 @@ appCarica();
         <span><i class="s2"></i> Neutrale</span>
         <span><i class="s3"></i> Risk-off</span>
       </div>
+      <div class="met-st-testa">
+        <div class="st-sez">Statistiche</div>
+        <span class="met-per-t" id="metPerTesto"></span>
+        <button type="button" class="met-per" id="metPer_ytd" data-tip="YTD, da inizio anno" aria-label="YTD, da inizio anno" onclick="meteoPeriodo('ytd')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v14M9 12h11M15 7l5 5-5 5"/></svg></button>
+        <button type="button" class="met-per" id="metPer_per" data-tip="Scegli il periodo" aria-label="Scegli il periodo" onclick="meteoPerApri()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+        <button type="button" class="met-per" id="metPer_tutto" data-tip="Tutto" aria-label="Tutto" onclick="meteoPeriodo('tutto')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/></svg></button>
+        <div class="st-cal-box" id="metPerBox" data-no-swipe><div class="st-cal-g"><div class="st-cal-f st-dp-f"><span>Dal</span><div class="st-dp-r"><input type="text" id="metDal" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Dal" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onchange="meteoPerLeggi()" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="metDal" onclick="stDpApri(event, 'metDal')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div><div class="st-cal-f st-dp-f"><span>Al</span><div class="st-dp-r"><input type="text" id="metAl" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Al" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onchange="meteoPerLeggi()" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="metAl" onclick="stDpApri(event, 'metAl')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div><button type="button" class="st-cal-x" onclick="meteoPeriodo('tutto')" title="Togli le date" aria-label="Togli le date">×</button></div></div>
+      </div>
       <div class="met-stat" id="meteoStat"></div>
   </div>
 
@@ -6884,7 +6923,7 @@ appCarica();
     <div class="logo-area">
       <h1>Allocazione</h1>
     </div>
-    <button class="pf-hdr-btn" onclick="pbAzzera()" title="Azzera e ricomincia" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;">↺ Azzera</button>
+    <button type="button" class="pf-hdr-btn pb-az" data-tip="Azzera" aria-label="Azzera" onclick="pbAzzera()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21l-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="M5 11l9 9"/></svg></button>
   </header>
 
   <div class="tabs-row schede">
@@ -7755,7 +7794,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '121';
+var OROS_BUILD = '122';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -16856,7 +16895,7 @@ function meteoTab(k) {
     document.getElementById('metTab_' + x).classList.toggle('active', x === k);
   });
   meteoCal.open = k === 'sto';
-  if (k === 'sto') meteoCalRender();
+  meteoRender();
   meteoScenarioClose();
   if (k === 'out') meteoTerStart();     // da nascosto il quadrante non ha misure
 }
@@ -17107,8 +17146,84 @@ function meteoCalRender() {
   }
   var grid = document.getElementById('meteoCalGrid');
   if (grid) grid.innerHTML = cells;
+}
+
+// ── Periodo delle statistiche: tutto, da inizio anno o dal / al ──
+var meteoPer = { k: 'tutto', dal: null, al: null };
+function meteoPeriodo(k, dal, al) {
+  meteoPer = { k: k, dal: k === 'ytd' ? new Date(new Date().getFullYear(), 0, 1).getTime() : (dal || null), al: al || null };
+  if (k !== 'per') document.getElementById('metPerBox').style.display = 'none';
+  stDpChiudi();
   meteoStat();
 }
+function meteoPerApri() {
+  var b = document.getElementById('metPerBox'), su = b.style.display !== 'block';
+  b.style.display = su ? 'block' : 'none';
+  if (!su) return;
+  var L = meteoLoad(), mn = L.reduce(function(m, e) { return !m || e.date < m ? e.date : m; }, '');
+  [['metDal', meteoPer.dal], ['metAl', meteoPer.al]].forEach(function(x) {
+    var el = document.getElementById(x[0]);
+    el.value = meteoPer.k === 'per' && x[1] ? stData(x[1]) : ''; el._dpPrima = el.value;
+    el.setAttribute('data-min', mn); el.setAttribute('data-max', meteoToday());
+  });
+}
+function meteoPerLeggi() {
+  var d = stDpLeggi(document.getElementById('metDal').value), a = stDpLeggi(document.getElementById('metAl').value);
+  d = d > 0 ? d : null; a = a > 0 ? a : null;
+  if (d && a && d > a) { var t = d; d = a; a = t; }
+  meteoPeriodo(d || a ? 'per' : 'tutto', d, a);
+}
+document.addEventListener('click', function(e) {
+  var b = document.getElementById('metPerBox'), t = e.target;
+  if (b && b.style.display === 'block' && t && t.closest && !t.closest('#metPerBox, #metPer_per, #stDp')) b.style.display = 'none';
+}, true);
+
+// ── Card che girano ──
+function meteoGira(el) {
+  el.classList.toggle('flip');
+  meteoGiraAlta(el);
+}
+function meteoGiraAlta(el) {
+  // altezza del testo, non della faccia: la faccia e' gia' allungata e non tornerebbe piu' corta
+  var r = el.querySelector('.met-retro'), u = r.lastElementChild;
+  el.style.minHeight = el.classList.contains('flip') ? Math.ceil(u.offsetTop + u.offsetHeight + parseFloat(getComputedStyle(r).paddingBottom)) + 2 + 'px' : '';
+}
+window.addEventListener('resize', function() { document.querySelectorAll('.met-gira.flip').forEach(meteoGiraAlta); });
+// Il retro: cosa e', come si legge, come usarlo
+var METEO_RETRO = {
+  s1: ['I giorni con outlook verde: nessun segnale rosso e al massimo due gialli.',
+       'La percentuale dice quanto spesso capita. La media dice quanti giorni di fila resta verde prima di cambiare.',
+       'Se il verde di adesso è più giovane della media, di solito ha ancora strada. Se è vicino al massimo, meglio non aumentare l’esposizione.'],
+  s2: ['I giorni con outlook giallo: un segnale rosso, oppure almeno tre gialli.',
+       'È la fase di mezzo. Se è il colore più frequente, il mercato è spesso senza una direzione chiara.',
+       'Solo i setup migliori ed esposizione ridotta. Guarda «Il giorno dopo» per capire se da qui torna più spesso verde o scivola in rosso.'],
+  s3: ['I giorni con outlook rosso: almeno due segnali contrari su cinque.',
+       'Una media alta vuol dire che, quando arriva, il rosso dura. Una media bassa indica scosse brevi.',
+       'Poche posizioni, ben scelte; con la Stagflazione la Wheel è sospesa. Non anticipare la fine: aspetta il cambio di colore.'],
+  ora: ['Il colore attuale, da quanti giorni dura e gli ultimi 30 outlook in fila: il più recente è a destra.',
+        'Blocchi lunghi dello stesso colore: fase stabile. Colori che si alternano: mercato indeciso. Se il prevalente degli ultimi 10 è diverso da quello generale, la fase sta cambiando.',
+        'Con un colore stabile puoi lavorare normalmente. Se cambia ogni due o tre giorni, meno contratti: il quadro può girare prima della scadenza.'],
+  dopo: ['Che colore è arrivato nell’outlook successivo a un verde, a un giallo e a un rosso.',
+         'Se dopo un Neutrale la parte rossa è più larga della verde, il giallo è più spesso un avviso che una pausa. Sotto i 20 casi è un’indicazione debole.',
+         'Prima di aprire una posizione guarda la riga del colore di oggi: più è larga la parte rossa, più ha senso aspettare un giorno o ridurre la dimensione. Racconta il passato, non garantisce il domani.'],
+  vix: ['Come si è mosso il VIX, la volatilità attesa sull’S&P 500, nell’outlook successivo a ogni colore.',
+        'La parte verde dice quante volte è sceso, la rossa quante volte è salito. Accanto trovi lo spostamento medio in punti.',
+        'Chi vende opzioni ci guadagna quando la volatilità scende. Se dopo un colore il VIX scende spesso, quello è stato un buon momento per vendere; se sale spesso, conviene aspettare premi più ricchi. Il VIX è americano: sui titoli italiani vale come indicazione.'],
+  scen: ['In quale dei quattro scenari macro è stata la pallina, e per quanti giorni.',
+         'Cambia lentamente, perché dipende da dati mensili: inflazione, PMI e lavoro. Uno scenario che domina da settimane è più solido di uno appena arrivato.',
+         'Orienta la scelta dei settori: qualità e ciclici in Goldilocks, energia e finanziari in Surriscaldamento, difensivi in Rallentamento, solo difensivi e liquidità in Stagflazione.'],
+  sem: ['Per ognuno dei cinque segnali, quanti giorni è stato verde, giallo o rosso. Sono loro a decidere il colore dell’outlook: due rossi bastano per il Risk-off.',
+        'Quello con più rosso è il segnale che ha frenato più spesso. Se sono rossi in tanti il problema è generale; se è rosso uno solo, il rischio è circoscritto.',
+        'Parti dal segnale rosso di oggi: ti dice da dove viene il rischio e cosa conviene cambiare.']
+};
+var METEO_RETRO_SEM = {
+  vento: ['S&P 500 e FTSE MIB confrontati con la loro media a 200 giorni.', 'Verde se sono sopra entrambi, giallo se lo è uno solo, rosso se nessuno dei due.', 'Verde: vendere put va nel verso del mercato. Rosso: i titoli scendono più facilmente sotto lo strike, quindi strike più lontani o nessuna nuova posizione.'],
+  mare: ['Il VIX: quanto il mercato si aspetta che oscilli l’S&P 500 nei prossimi 30 giorni.', 'Verde sotto 15, giallo fino a 25, rosso oltre.', 'Rosso: premi ricchi ma rischio alto, quindi meno contratti e strike più lontani. Verde: premi magri, non stringere lo strike per incassare di più.'],
+  barometro: ['Quanto si è mosso in cinque sedute il rendimento del decennale americano.', 'Verde sotto 10 punti base, giallo fino a 20, rosso oltre. Conta l’ampiezza, in su o in giù.', 'Rosso: attenzione a banche, utility e società indebitate, che sentono i tassi più degli altri.'],
+  corrente: ['Quanto si è mosso in cinque sedute il dollaro contro le principali valute.', 'Verde sotto lo 0,5%, giallo fino all’1,5%, rosso oltre. Conta l’ampiezza, in su o in giù.', 'Rosso: attenzione a energia, materie prime ed esportatori, che dipendono di più dal cambio.'],
+  previsioni: ['Gli appuntamenti che muovono tutto il mercato: inflazione, banche centrali, lavoro.', 'Verde se non c’è niente in vista, giallo se è in settimana, rosso se arriva entro due giorni.', 'Rosso: aspetta che il dato esca prima di aprire nuove posizioni. Dopo, il quadro è più chiaro.']
+};
+function meteoSpiega(v) { return '<dl><dt>Cos’è</dt><dd>' + escapeHtml(v[0]) + '</dd><dt>Come si legge</dt><dd>' + escapeHtml(v[1]) + '</dd><dt>Come usarlo</dt><dd>' + escapeHtml(v[2]) + '</dd></dl>'; }
 
 // ── Statistiche dei colori, dagli outlook salvati ──
 // Due outlook contano come consecutivi se li separano al massimo 5 giorni
@@ -17117,7 +17232,12 @@ function meteoStat() {
   var el = document.getElementById('meteoStat');
   if (!el) return;
   var L = meteoLoad().filter(function(e) { return e.stato >= 1 && e.stato <= 3; }).sort(function(a, b) { return a.date < b.date ? -1 : 1; });
-  if (!L.length) { el.innerHTML = ''; return; }
+  var fine = L.length ? L[L.length - 1].date : '';
+  L = L.filter(function(e) { var t = stDaIso(e.date); return (!meteoPer.dal || t >= meteoPer.dal) && (!meteoPer.al || t <= meteoPer.al); });
+  ['ytd', 'per', 'tutto'].forEach(function(k) { document.getElementById('metPer_' + k).classList.toggle('on', k === meteoPer.k); });
+  document.getElementById('metPerTesto').textContent = meteoPer.k === 'ytd' ? 'YTD' : meteoPer.k !== 'per' ? '' :
+    meteoPer.dal && meteoPer.al ? stDataBreve(meteoPer.dal) + ' – ' + stDataBreve(meteoPer.al) : meteoPer.dal ? 'dal ' + stDataBreve(meteoPer.dal) : 'al ' + stDataBreve(meteoPer.al);
+  if (!L.length) { el.innerHTML = fine ? '<div class="met-hint">Nessun outlook in questo periodo.</div>' : ''; return; }
   var N = ['', 'Risk-on', 'Neutrale', 'Risk-off'], tot = L.length, MIN = 5;
   var gg = function(n) { return n + (n === 1 ? ' giorno' : ' giorni'); };
   var pc = function(a, b) { return Math.round(a / b * 100) + '%'; };
@@ -17140,33 +17260,39 @@ function meteoStat() {
   var ult = L[tot - 1].stato, max = Math.max(S[1].n, S[2].n, S[3].n);
   var prev = [1, 2, 3].filter(function(k) { return S[k].n === max; }).map(function(k) { return N[k]; }).join(' e ');
   var riga = function(a, b) { return '<div class="met-st-r"><span>' + a + '</span><b>' + b + '</b></div>'; };
-  var card = function(t, c) { return '<div class="st-card"><div class="st-h">' + t + '</div>' + c + '</div>'; };
+  var i_ = '<span class="st-tile-q" aria-hidden="true">i</span>';
+  // sp = colonne su 6, cl = aspetto delle due facce, k = spiegazione sul retro
+  var gira = function(sp, cl, fronte, t, k, extra) {
+    return '<div class="met-gira" style="--sp:' + sp + '" role="button" tabindex="0" aria-label="' + t + ': gira la card" onclick="meteoGira(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();meteoGira(this);}"><div class="met-gi">' +
+      '<div class="' + cl + '">' + fronte + '</div><div class="met-retro ' + cl + '"><div class="st-h">' + t + '</div>' + meteoSpiega(METEO_RETRO[k]) + (extra || '') + '</div></div></div>';
+  };
+  var card = function(t, c, k) { return gira(3, 'st-card', '<div class="st-h">' + t + i_ + '</div>' + c, t, k); };
   // barra divisa in parti: [classe, quanti]
   var barra = function(P, t) { return '<div class="met-st-b">' + P.filter(function(p) { return p[1]; }).map(function(p) {
     return '<i class="' + p[0] + '" style="flex:' + p[1] + ' 1 0" title="' + p[2] + '">' + (p[1] / t >= .12 ? pc(p[1], t) : '') + '</i>'; }).join('') + '</div>'; };
   var voce = function(a, b, c) { return '<div class="met-st-v"><div class="met-st-t"><span>' + a + '</span><b>' + b + '</b></div>' + c + '</div>'; };
 
-  var h = '<div class="st-sez">Statistiche</div>';
+  var h = '';
   // 1 · quanto spesso, quanto dura
   h += [1, 2, 3].map(function(k) {
     var l = lung(k);
-    return '<div class="st-pa s' + k + '"><div class="st-pa-h"><span class="st-pa-n">' + N[k] + '</span><span class="st-pa-q">' + pc(S[k].n, tot) + '</span></div>' +
+    return gira(2, 'st-pa s' + k, '<div class="st-pa-h"><span class="st-pa-n">' + N[k] + '</span><span class="st-pa-q">' + pc(S[k].n, tot) + '</span>' + i_ + '</div>' +
       '<div class="st-pa-v">' + gg(S[k].n) + '</div><div class="st-pa-r">' +
       (l.length ? '<span>In media <b>' + meteoFmtN(media(l), 1) + '</b> di fila</span><span>Al massimo <b>' + Math.max.apply(null, l) + '</b></span>' : '<span>Mai capitato</span>') +
-      '</div><div class="st-pa-m"><i style="width:' + pc(S[k].n, tot) + '"></i></div></div>';
+      '</div><div class="st-pa-m"><i style="width:' + pc(S[k].n, tot) + '"></i></div>', N[k], 's' + k);
   }).join('');
   // 2 · la sequenza in corso
-  h += card('Adesso', '<div class="met-st-ora s' + ult + '"><b>' + N[ult] + '</b> da ' + gg(seq.n) + '</div>' +
+  h += card(L[tot - 1].date === fine ? 'Adesso' : 'A fine periodo', '<div class="met-st-ora s' + ult + '"><b>' + N[ult] + '</b> da ' + gg(seq.n) + '</div>' +
     '<div class="met-st-fila">' + L.slice(-30).map(function(e) { return '<i class="s' + e.stato + '" title="' + meteoFmtDate(e.date) + '"></i>'; }).join('') + '</div>' +
     riga('Colore prevalente', prev) +
     riga('Prevalente negli ultimi 10', (function() { var u = L.slice(-10), c = [1, 2, 3].map(function(k) { return u.filter(function(e) { return e.stato === k; }).length; }), m = Math.max.apply(null, c);
       return [1, 2, 3].filter(function(k) { return c[k - 1] === m; }).map(function(k) { return N[k]; }).join(' e ') + ', ' + m + ' su ' + u.length; })()) +
-    riga('Cambi di colore', cambi ? cambi + ', uno ogni ' + meteoFmtN(tot / cambi, 1) + ' giorni' : 'Nessuno'));
+    riga('Cambi di colore', cambi ? cambi + ', uno ogni ' + meteoFmtN(tot / cambi, 1) + ' giorni' : 'Nessuno'), 'ora');
   // 3 · cosa succede il giorno dopo: percentuali solo con almeno MIN casi
   h += card('Il giorno dopo', [1, 2, 3].map(function(k) {
     var o = S[k];
     return voce('Dopo ' + N[k], o.casi < MIN ? 'Pochi casi: ' + o.casi : 'Su ' + o.casi + ' casi', o.casi < MIN ? barra([], 1) : barra([1, 2, 3].map(function(j) { return ['s' + j, o.dopo[j], N[j]]; }), o.casi));
-  }).join(''));
+  }).join(''), 'dopo');
   // 4 · come si e' mosso il VIX
   h += card('Il VIX il giorno dopo', [1, 2, 3].map(function(k) {
     var a = S[k].vix, su = a.filter(function(x) { return x > 0; }).length, giu = a.filter(function(x) { return x < 0; }).length;
@@ -17174,19 +17300,20 @@ function meteoStat() {
     var m = media(a);
     return voce('Dopo ' + N[k], Math.abs(m) < .05 ? 'In media invariato' : 'In media ' + meteoSegno(m, 1) + ' punti',
       barra([['s1', giu, 'Scende'], ['', a.length - su - giu, 'Fermo'], ['s3', su, 'Sale']], a.length));
-  }).join('') + '<div class="met-st-l"><span class="s1"><i></i>Scende</span><span class="s3"><i></i>Sale</span></div>');
+  }).join('') + '<div class="met-st-l"><span class="s1"><i></i>Scende</span><span class="s3"><i></i>Sale</span></div>', 'vix');
   // 5 · scenari
   h += card('Scenari', '<div class="met-st-v">' + barra(['gl', 'su', 'ra', 'st'].map(function(q) { return [q, L.filter(function(e) { return e.quadrante === q; }).length, METEO_QNOME[q]]; }), tot) + '</div>' +
-    ['gl', 'su', 'ra', 'st'].map(function(q) { var n = L.filter(function(e) { return e.quadrante === q; }).length; return riga(METEO_QNOME[q].charAt(0) + METEO_QNOME[q].slice(1).toLowerCase(), n ? gg(n) : '—'); }).join(''));
+    ['gl', 'su', 'ra', 'st'].map(function(q) { var n = L.filter(function(e) { return e.quadrante === q; }).length; return riga(METEO_QNOME[q].charAt(0) + METEO_QNOME[q].slice(1).toLowerCase(), n ? gg(n) : '—'); }).join(''), 'scen');
   // 6 · i cinque segnali
-  h += '<div class="st-card" style="grid-column:1/-1"><div class="st-h">I cinque segnali</div>' + METEO_SEM.map(function(k) {
+  h += gira(6, 'st-card', '<div class="st-h">I cinque segnali' + i_ + '</div>' + METEO_SEM.map(function(k) {
     var c = [1, 2, 3].map(function(j) { return L.filter(function(e) { return e[k] === j; }).length; }), t = c[0] + c[1] + c[2];
     return t ? voce(METEO_SEM_NOMI[k], c[2] ? 'Rosso in ' + gg(c[2]) : 'Mai rosso', barra(c.map(function(n, j) { return ['s' + (j + 1), n, ['Verde', 'Giallo', 'Rosso'][j]]; }), t)) : '';
-  }).join('') + '</div>';
+  }).join(''), 'I cinque segnali', 'sem', '<div class="met-cinque">' + METEO_SEM.map(function(k) {
+    return '<div><h5>' + METEO_SEM_NOMI[k] + '</h5>' + meteoSpiega(METEO_RETRO_SEM[k]) + '</div>'; }).join('') + '</div>');
   el.innerHTML = h;
 }
 function meteoRender() {
-  if (meteoCal.open) meteoCalRender();
+  if (meteoCal.open) { meteoCalRender(); meteoStat(); }
 }
 
 // ── Sync outlook → Storico Simulazioni (card 'meteo') ──
@@ -17319,7 +17446,7 @@ function meteoHistDelete(date) {
     meteoPersist(list);
     meteoStoriaRemove(date);
     meteoHistClose();
-    if (meteoCal.open) meteoCalRender();
+    meteoRender();
   });
 }
 
