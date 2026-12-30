@@ -2159,65 +2159,106 @@ body.has-sidebar #pageMeteo {
 }
 
 /* ── pageMeteo — Outlook ── */
-#pageMeteo .panel {
-  background: var(--tv-surf);
-  border: 1px solid var(--tv-bord);
-  border-radius: 8px;
-  padding: 22px 20px;
-  margin-bottom: 20px;
-}
 #pageMeteo .section-title { color: var(--tv-muted); font-family: 'Inter', sans-serif; }
 #pageMeteo .gear-btn { border-color: var(--tv-bord); color: var(--tv-muted); }
 #pageMeteo .gear-btn:hover { border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
 
-/* Righe dati giornalieri */
-#pageMeteo .met-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-  padding: 14px 2px; border-bottom: 1px solid var(--tv-bord);
-}
-#pageMeteo .met-row:last-child { border-bottom: none; padding-bottom: 4px; }
-#pageMeteo .met-rlab { min-width: 190px; flex: 1; }
-#pageMeteo .met-name { font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 800; color: var(--tv-text); letter-spacing: .5px; display: flex; align-items: center; gap: 8px; }
-#pageMeteo .met-hint { font-family: 'Inter', sans-serif; font-size: 11px; color: var(--tv-muted); margin-top: 3px; line-height: 1.45; }
-#pageMeteo .met-rin { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-left: auto; }
-#pageMeteo .met-chip {
-  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
-  background: var(--tv-bord); transition: background .25s, box-shadow .25s;
-}
-#pageMeteo .met-chip.s1 { background: var(--tv-green); box-shadow: 0 0 8px rgba(38,166,154,.55); }
-#pageMeteo .met-chip.s2 { background: var(--tv-gold);  box-shadow: 0 0 8px rgba(240,180,41,.55); }
-#pageMeteo .met-chip.s3 { background: var(--tv-red);   box-shadow: 0 0 8px rgba(239,83,80,.55); }
+#pageMeteo .met-hint { font-family: 'Inter', sans-serif; font-size: 12px; color: var(--tv-muted); line-height: 1.5; }
 
-#pageMeteo .met-mini { display: flex; flex-direction: column; gap: 3px; }
-#pageMeteo .met-minilab { font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--tv-muted); }
+/* Tre schede: si legge, si compila, si riguarda */
+#pageMeteo { --met-et: #9a9fac; }
+[data-theme="light"] #pageMeteo { --met-et: #5d6170; }
+#pageMeteo .met-pan { font-family: 'Inter', sans-serif; animation: fadeIn .25s ease; }
+#pageMeteo .met-due { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; }
+#pageMeteo .met-foglio {
+  background: var(--tv-surf); border-radius: 12px; padding: 26px 32px 28px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -18px rgba(0,0,0,.4);
+}
+#pageMeteo .met-testata { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+#pageMeteo .met-copia {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 0 8px 12px; border: 0; background: none;
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: var(--met-et); cursor: pointer;
+  transition: color .15s; -webkit-tap-highlight-color: transparent;
+}
+#pageMeteo .met-copia:hover { color: #7aa3ff; }
+#pageMeteo .met-copia.ok { color: var(--tv-green); }
+
+/* I cinque segnali: una barra a colpo d'occhio, sotto il numero che la spiega */
+#pageMeteo .met-segnali { margin-top: 26px; }
+#pageMeteo .met-barra { display: flex; gap: 4px; margin-bottom: 8px; }
+#pageMeteo .met-barra i { flex: 1; height: 4px; border-radius: 2px; background: var(--tv-bord); }
+#pageMeteo .met-segno { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 0; font-size: 13px; }
+#pageMeteo .met-segno + .met-segno { border-top: 1px solid var(--tv-bord); }
+#pageMeteo .met-segno span { color: var(--met-et); }
+#pageMeteo .met-segno b { font-weight: 700; color: var(--tv-muted); text-align: right; font-variant-numeric: tabular-nums; }
+#pageMeteo .met-segno b.s1 { color: var(--tv-green); }
+#pageMeteo .met-segno b.s2 { color: var(--tv-gold); }
+#pageMeteo .met-segno b.s3 { color: var(--tv-red); }
+#pageMeteo .met-barra i.s1 { background: var(--tv-green); }
+#pageMeteo .met-barra i.s2 { background: var(--tv-gold); }
+#pageMeteo .met-barra i.s3 { background: var(--tv-red); }
+
+/* I dati: nome a sinistra, box a destra. Dentro il box etichetta, valore e freccette */
+#pageMeteo .met-dati { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+#pageMeteo .met-riga { position: relative; display: grid; grid-template-columns: 184px minmax(0, 1fr); align-items: center; }
+#pageMeteo .met-riga.mese { grid-template-columns: minmax(0, 1fr) 170px; gap: 12px; }
+#pageMeteo .met-riga + .met-riga { margin-top: 12px; }
+#pageMeteo .met-name { display: flex; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; color: var(--tv-text); }
+#pageMeteo .mese .met-name { font-size: 13px; font-weight: 500; letter-spacing: 0; }
+#pageMeteo .met-chip { width: 9px; height: 9px; margin-right: 10px; border-radius: 50%; flex-shrink: 0; background: var(--tv-bord); transition: background .25s, box-shadow .25s; }
+#pageMeteo .met-chip.s1 { background: var(--tv-green); box-shadow: 0 0 8px rgba(38,166,154,.4); }
+#pageMeteo .met-chip.s2 { background: var(--tv-gold);  box-shadow: 0 0 8px rgba(240,180,41,.4); }
+#pageMeteo .met-chip.s3 { background: var(--tv-red);   box-shadow: 0 0 8px rgba(239,83,80,.4); }
+#pageMeteo .met-campi { display: flex; gap: 10px; min-width: 0; }
+#pageMeteo .met-box {
+  flex: 1 1 0; min-width: 0; height: 42px; box-sizing: border-box; display: flex; align-items: center;
+  padding: 0 0 0 14px; background: var(--tv-surf); border: 1px solid var(--tv-bord); border-radius: 6px;
+  font-family: 'Inter', sans-serif; cursor: text; -webkit-tap-highlight-color: transparent;
+}
+#pageMeteo .met-box:focus-within { border-color: #7aa3ff; }
+#pageMeteo .met-box > span { flex-shrink: 0; font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--met-et); }
 #pageMeteo .met-inp {
-  width: 92px; padding: 10px 8px; font-size: 16px; text-align: center;
-  background: var(--tv-bg); border: 1px solid var(--tv-bord); border-radius: 6px;
-  color: var(--tv-text); font-family: 'Inter', sans-serif; font-weight: 600;
-  -webkit-appearance: none;
+  flex: 1 1 0; width: 0; min-width: 0; height: 100%; padding: 0; border: 0; background: none; text-align: right;
+  font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600; color: var(--tv-text); -webkit-appearance: none;
 }
-#pageMeteo .met-inp:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,.15); }
+#pageMeteo .mese .met-inp, #pageMeteo .met-scelta .met-inp { text-align: left; }
+#pageMeteo .met-scelta, #pageMeteo .met-scelta .met-inp { cursor: pointer; }
+#pageMeteo .met-scelta .met-inp { font-size: 13px; font-weight: 500; text-overflow: ellipsis; }
+#pageMeteo .met-inp:focus { outline: none; }
 #pageMeteo .met-inp::placeholder { color: var(--tv-muted); opacity: .5; font-weight: 400; }
-
-#pageMeteo .met-tgl {
-  padding: 10px 14px; border-radius: 8px; border: 1px solid var(--tv-bord);
-  background: var(--tv-surf2); color: var(--tv-muted); cursor: pointer;
-  font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 600;
-  transition: border-color .15s, background .15s, color .15s;
-  -webkit-tap-highlight-color: transparent;
+#pageMeteo .met-inp.neg { color: var(--tv-red); }
+#pageMeteo .met-dial {
+  align-self: stretch; width: 32px; flex-shrink: 0; padding: 0; border: 0; background: none; color: var(--tv-muted);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-#pageMeteo .met-tgl b { font-weight: 900; letter-spacing: .5px; }
-#pageMeteo .met-tgl.t-si { border-color: rgba(38,166,154,.55); color: var(--tv-green); background: rgba(38,166,154,.08); }
-#pageMeteo .met-tgl.t-no { border-color: rgba(239,83,80,.55);  color: var(--tv-red);   background: rgba(239,83,80,.08); }
-
-
-/* Dati del mese */
-#pageMeteo .met-mgrid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+#pageMeteo .met-dial:hover { color: #7aa3ff; }
+#pageMeteo .met-tgl { justify-content: space-between; gap: 6px; padding: 0 12px 0 14px; cursor: pointer; }
+#pageMeteo .met-tgl b { font-size: 13px; font-weight: 700; color: var(--tv-muted); }
+#pageMeteo .met-tgl.t-si b { color: var(--tv-green); }
+#pageMeteo .met-tgl.t-no b { color: var(--tv-red); }
+#pageMeteo .met-dati .met-hint { margin-top: 16px; }
+#pageMeteo .met-salva {
+  display: block; width: 170px; height: 42px; margin: 28px 0 0 auto; border: 1px solid rgba(122,163,255,.4); border-radius: 6px;
+  background: none; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: #7aa3ff; cursor: pointer;
+  transition: border-color .2s, color .2s, background .2s; -webkit-tap-highlight-color: transparent;
+}
+#pageMeteo .met-salva:hover { background: rgba(122,163,255,.08); }
+#pageMeteo .met-salva.ok { border-color: rgba(38,166,154,.5); color: var(--tv-green); }
+#pageMeteo #meteoSalvaHint { margin-top: 10px; font-size: 12px; text-align: right; color: var(--tv-red); }
+/* Riquadri "i": larghi quanto serve, ancorati alla riga. Gli ultimi si aprono verso l'alto */
+#pageMeteo .met-dati .tip { position: static; margin-left: 7px; }
+#pageMeteo .met-dati .tip-box {
+  top: calc(100% + 6px); bottom: auto; left: 0; right: auto; transform: none;
+  width: 340px; max-width: 100%; box-sizing: border-box; letter-spacing: normal;
+}
+#pageMeteo .met-riga:nth-child(n+5) .tip-box { top: auto; bottom: calc(100% + 6px); }
+#pageMeteo .met-dati .tip-box::after { display: none; }
+#pageMeteo .met-storico { max-width: 560px; }
 
 /* Quadrante 3D */
+#pageMeteo .met-quad { margin-top: 2px; text-align: center; font-size: 13px; color: var(--met-et); }
 #pageMeteo .met-3d-scene {
-  position: relative; height: 360px; margin-top: 14px;
-  overflow: hidden; border-radius: 8px;
+  position: relative; height: 364px; margin-top: -10px;
 }
 #pageMeteo #meteoTerra {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -2238,43 +2279,27 @@ body.has-sidebar #pageMeteo {
 
 
 
-/* Bollettino automatico */
-#pageMeteo .met-boll {
-  border: 2px solid var(--tv-bord); border-radius: 8px; background: var(--tv-surf2);
-  padding: 20px 18px; text-align: center;
-  transition: border-color .2s, background .2s;
+/* Il testo dell'outlook: stesso aspetto qui e nel dettaglio dello Storico */
+.met-pill {
+  display: inline-block; padding: 5px 13px; border-radius: 14px; border: 1px solid var(--tv-bord);
+  font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: var(--tv-muted);
 }
-#pageMeteo .met-boll.st1 { border-color: rgba(38,166,154,.6); background: rgba(38,166,154,.07); }
-#pageMeteo .met-boll.st2 { border-color: rgba(240,180,41,.6); background: rgba(240,180,41,.07); }
-#pageMeteo .met-boll.st3 { border-color: rgba(239,83,80,.6);  background: rgba(239,83,80,.07); }
-#pageMeteo .met-pill {
-  display: inline-block; padding: 8px 22px; border-radius: 999px;
-  font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 900; letter-spacing: 2px;
-  background: var(--tv-bord); color: var(--tv-muted);
-}
-#pageMeteo .met-boll.st1 .met-pill { background: var(--tv-green); color: #fff; }
-#pageMeteo .met-boll.st2 .met-pill { background: var(--tv-gold);  color: #131722; }
-#pageMeteo .met-boll.st3 .met-pill { background: var(--tv-red);   color: #fff; }
-#pageMeteo .met-frase { font-family: 'Inter', sans-serif; font-size: 17px; font-weight: 700; color: var(--tv-text); margin-top: 14px; line-height: 1.55; }
-#pageMeteo .met-parla {
-  margin-top: 14px; padding: 14px 15px; text-align: left;
-  background: var(--tv-bg); border: 1px solid var(--tv-bord); border-radius: 8px;
-  font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.75; color: var(--tv-text);
-}
+.met-pill.s1 { background: rgba(38,166,154,.12); border-color: rgba(38,166,154,.45); color: var(--tv-green); }
+.met-pill.s2 { background: rgba(240,180,41,.12); border-color: rgba(240,180,41,.45); color: var(--tv-gold); }
+.met-pill.s3 { background: rgba(239,83,80,.12);  border-color: rgba(239,83,80,.45);  color: var(--tv-red); }
+.met-testo { font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.65; color: var(--tv-text); }
+.met-testo h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.4px; line-height: 1.25; text-wrap: balance; }
+.met-testo h4 { margin: 20px 0 6px; font-size: 13px; font-weight: 700; line-height: 1.4; color: #7aa3ff; }
+.met-testo p { margin: 0; text-wrap: pretty; }
+.met-testo .met-wheel { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--tv-bord); font-weight: 600; line-height: 1.5; }
+.met-wheel b { font-weight: 600; color: var(--tv-green); }
+.met-wheel.no b { color: var(--tv-red); }
 
-#pageMeteo .met-out-sez { margin-bottom: 15px; }
-#pageMeteo .met-out-sez:last-child { margin-bottom: 0; }
-#pageMeteo .met-out-tag { color: #7aa3ff; font-weight: 800; letter-spacing: .3px; }
-
-#pageMeteo .met-inrow { display: flex; gap: 6px; }
-#pageMeteo .met-dial {
-  width: 22px; border: 1px solid var(--tv-bord); background: var(--tv-surf2);
-  border-radius: 6px; color: var(--tv-muted); cursor: pointer;
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  -webkit-tap-highlight-color: transparent;
+/* iPad in verticale: testo a tutta larghezza, sotto quadrante e segnali affiancati */
+@media (max-width: 1000px) {
+  #pageMeteo .met-due, #pageMeteo .met-dati { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  #pageMeteo .met-lato { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 40px; align-items: center; }
 }
-#pageMeteo .met-dial:hover { border-color: rgba(56,189,248,.5); color: #38bdf8; }
-#pageMeteo .met-inp.neg { color: var(--tv-red); }
 
 /* Tasto segno: compare attaccato al tastierino, solo su touch e a campo attivo */
 #meteoSegnoBar {
@@ -2363,8 +2388,7 @@ body.has-sidebar #pageMeteo {
 .met-hd-cell .k { font-family: 'Inter', sans-serif; font-size: 9px; letter-spacing: .6px; text-transform: uppercase; color: var(--tv-muted); }
 .met-hd-cell .v { font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700; color: var(--tv-text); margin-top: 2px; }
 .met-hd-cell .v.na { color: var(--tv-muted); font-weight: 400; }
-.met-hd-out { font-family: 'Inter', sans-serif; font-size: 13.5px; line-height: 1.7; color: var(--tv-text); }
-.met-hd-out b { color: #7aa3ff; font-weight: 800; }
+
 @media (max-width: 768px) { #meteoHistSheet { padding: 20px; } }
 
 
@@ -2465,31 +2489,6 @@ body.has-sidebar #pageMeteo {
 [data-theme="light"] .oros-sel-btn:hover { border-color: rgba(0,0,0,.18); }
 [data-theme="light"] .oros-sel-opt:hover { background: rgba(0,0,0,.045); }
 
-/* Storico — header collassabile */
-#pageMeteo .met-hist-head {
-  display: flex; align-items: center; justify-content: space-between;
-  cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none;
-}
-/* Hover sull'intero pannello, come il bottone Dividendi della CC.
-   L'ombra interna schiarisce il fondo senza sostituirlo. */
-#pageMeteo .met-hist-panel { transition: border-color .2s, box-shadow .2s; }
-#pageMeteo .met-hist-panel:hover {
-  border-color: rgba(255,255,255,.16);
-  box-shadow: inset 0 0 0 999px rgba(255,255,255,.025);
-}
-[data-theme="light"] #pageMeteo .met-hist-panel:hover {
-  border-color: rgba(0,0,0,.16);
-  box-shadow: inset 0 0 0 999px rgba(0,0,0,.02);
-}
-/* Da aperto il pannello e' contenuto, non piu' un bottone: niente hover. */
-#pageMeteo .met-hist-panel:has(.met-hist-head.open):hover {
-  border-color: var(--tv-bord);
-  box-shadow: none;
-}
-#pageMeteo .met-hist-chev { color: var(--tv-muted); transition: transform .25s; flex-shrink: 0; }
-#pageMeteo .met-hist-head.open .met-hist-chev { transform: rotate(180deg); }
-#pageMeteo .met-hist-body { margin-top: 16px; width: 100%; max-width: 100%; overflow: hidden; }
-
 /* Storico — calendario */
 #pageMeteo .met-cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 #pageMeteo .met-cal-arrow {
@@ -2527,10 +2526,23 @@ body.has-sidebar #pageMeteo {
 #pageMeteo .met-cal-legend i.s3 { background: var(--tv-red); }
 
 @media (max-width: 768px) {
-  #pageMeteo .met-rin { margin-left: 0; width: 100%; }
-  #pageMeteo .met-inp { flex: 1; min-width: 84px; }
-  #pageMeteo .met-inrow { flex: 1; }
-  #pageMeteo .met-3d-scene { height: 300px; }
+  #pageMeteo .met-dati { gap: 36px; }
+  #pageMeteo .met-foglio { padding: 0; background: none; box-shadow: none; }
+  #pageMeteo .met-riga { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #pageMeteo .met-riga + .met-riga { margin-top: 22px; }
+  #pageMeteo .met-riga.mese { grid-template-columns: minmax(0, 1fr) 126px; }
+  #pageMeteo .met-riga.mese + .met-riga { margin-top: 12px; }
+  #pageMeteo .met-riga:not(.mese) .tip-box { top: 24px; }
+  #pageMeteo .met-riga:not(.mese):nth-child(n+5) .tip-box { top: auto; }
+  #pageMeteo .met-campi { gap: 8px; }
+  #pageMeteo .met-box { height: 46px; padding-left: 12px; }
+  #pageMeteo .met-tgl { padding-right: 10px; }
+  #pageMeteo .met-dial { width: 28px; }
+  #pageMeteo .met-scelta .met-inp { font-size: 14px !important; }
+  #pageMeteo .met-salva { width: 100%; height: 46px; }
+  #pageMeteo #meteoSalvaHint { text-align: center; }
+  #pageMeteo .met-lato { display: block; }
+  #pageMeteo .met-3d-scene { height: 392px; }
   #pageMeteo .met-cal-grid, #pageMeteo .met-cal-dow { gap: 3px; }
   #pageMeteo .met-cal-grid { grid-auto-rows: 40px; }
   #pageMeteo .met-cal-cell { border-radius: 7px; }
@@ -3147,21 +3159,6 @@ input[type="number"]:focus {
 [data-theme="light"] .tip:hover .tip-i { background: rgba(41,98,255,0.12); color: #2962ff; border-color: rgba(41,98,255,0.3); }
 [data-theme="light"] .tip-box { background: #ffffff; border-color: #e0e3eb; color: #131722; box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
 [data-theme="light"] .tip-box::after { border-top-color: #e0e3eb; }
-
-/* Meteo, "I dati del mese": i box dei sinonimi sono lunghi. Si aprono sotto
-   l'etichetta, allineati a sinistra del campo; meteoTipLato() li allinea a
-   destra quando uscirebbero dallo schermo (colonna di destra su iPhone).
-   L'etichetta e' maiuscola e spaziata: il box non deve ereditarlo. */
-#pageMeteo .met-mgrid .met-minilab { position: relative; }
-#pageMeteo .met-mgrid .met-minilab .tip { position: static; }
-#pageMeteo .met-mgrid .met-minilab .tip-i { text-transform: none; letter-spacing: 0; }
-#pageMeteo .met-mgrid .met-minilab .tip-box {
-  top: calc(100% + 6px); bottom: auto; left: 0; right: auto; transform: none;
-  width: 280px; max-width: calc(100vw - 24px);
-  text-transform: none; letter-spacing: normal;
-}
-#pageMeteo .met-mgrid .met-minilab .tip-box.tip-dx { left: auto; right: 0; }
-#pageMeteo .met-mgrid .met-minilab .tip-box::after { display: none; }
 
 /* ── pageBOT styles ── */
 #pageBOT .logo-area h1 {
@@ -6723,7 +6720,7 @@ appCarica();
 <div id="pageMeteo" style="display:none;">
 <div class="sc-wrap" style="max-width:1200px;padding:32px 24px;">
 
-  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:12px;">
     <div>
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;background:#7aa3ff;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Inter',sans-serif;">Outlook</h2>
     </div>
@@ -6733,108 +6730,106 @@ appCarica();
     </div>
   </div>
 
-  <!-- 1 · DATI DEL GIORNO -->
-  <div class="panel">
-    <div class="section-title">I dati del giorno</div>
+  <div class="tabs-row schede">
+    <button class="tab active" id="metTab_out" onclick="meteoTab('out')"><span class="tab-ticker">L'outlook</span></button>
+    <button class="tab" id="metTab_dati" onclick="meteoTab('dati')"><span class="tab-ticker">I dati</span></button>
+    <button class="tab" id="metTab_sto" onclick="meteoTab('sto')"><span class="tab-ticker">Storico</span></button>
+  </div>
 
-    <div class="met-row">
-      <div class="met-rlab">
+  <!-- 1 · L'OUTLOOK -->
+  <div class="met-pan met-due" id="metPan_out">
+    <div class="met-foglio">
+      <div class="met-testata">
+        <span class="met-pill" id="meteoPill">—</span>
+        <button type="button" class="met-copia" id="meteoCopiaBtn" onclick="meteoCopia()" style="display:none;"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.6" stroke="currentColor" stroke-width="1.3"/><path d="M11 5V3.6c0-.9-.7-1.6-1.6-1.6H3.6C2.7 2 2 2.7 2 3.6v5.8c0 .9.7 1.6 1.6 1.6H5" stroke="currentColor" stroke-width="1.3"/></svg><span>Copia</span></button>
+      </div>
+      <div class="met-testo" id="meteoParla"></div>
+    </div>
+    <div class="met-lato">
+      <div>
+        <div class="met-3d-scene" data-no-swipe>
+          <canvas id="meteoTerra"></canvas>
+          <div id="meteoScenPop" class="met-scen-pop" style="display:none;">
+            <div class="met-scen-title" id="meteoScenTitle"></div>
+            <div class="met-scen-body" id="meteoScenBody"></div>
+          </div>
+        </div>
+        <div id="metQuadRead" class="met-hint met-quad">Inserisci CPI (ultimo e precedente) e PMI o NFP: la pallina appare da sola.</div>
+      </div>
+      <div class="met-segnali" id="meteoSegnali"></div>
+    </div>
+  </div>
+
+  <!-- 2 · I DATI -->
+  <div class="met-pan" id="metPan_dati" style="display:none;">
+    <div class="met-dati">
+      <div>
+        <div class="section-title">I dati del giorno</div>
+      <div class="met-riga">
         <div class="met-name"><span class="met-chip" id="metChip_vento"></span>TREND<span class="tip"><span class="tip-i">i</span><span class="tip-box">Guarda il grafico: S&amp;P 500 e FTSE MIB sono sopra la media a 200 giorni?</span></span></div>
-      </div>
-      <div class="met-rin">
-        <button class="met-tgl" id="metTgl_spx" onclick="meteoTgl('spx')">S&amp;P 500 sopra 200: <b>—</b></button>
-        <button class="met-tgl" id="metTgl_mib" onclick="meteoTgl('mib')">FTSE MIB sopra 200: <b>—</b></button>
-      </div>
-    </div>
-
-    <div class="met-row">
-      <div class="met-rlab">
-        <div class="met-name"><span class="met-chip" id="metChip_mare"></span>VOLATILITÀ<span class="tip"><span class="tip-i">i</span><span class="tip-box">Ticker VIX: copia il valore di oggi.</span></span></div>
-      </div>
-      <div class="met-rin">
-        <div class="met-mini"><span class="met-minilab">VIX oggi</span><div class="met-inrow"><input class="met-inp" id="metIn_vix" inputmode="decimal" placeholder="18,4" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_vix')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      </div>
-    </div>
-
-    <div class="met-row">
-      <div class="met-rlab">
-        <div class="met-name"><span class="met-chip" id="metChip_barometro"></span>TASSI<span class="tip"><span class="tip-i">i</span><span class="tip-box">Ticker US10Y: rendimento di oggi e di 5 sedute fa.</span></span></div>
-      </div>
-      <div class="met-rin">
-        <div class="met-mini"><span class="met-minilab">10Y oggi %</span><div class="met-inrow"><input class="met-inp" id="metIn_y10a" inputmode="decimal" placeholder="4,42" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_y10a')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-        <div class="met-mini"><span class="met-minilab">5 sedute fa %</span><div class="met-inrow"><input class="met-inp" id="metIn_y10b" inputmode="decimal" placeholder="4,25" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_y10b')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      </div>
-    </div>
-
-    <div class="met-row">
-      <div class="met-rlab">
-        <div class="met-name"><span class="met-chip" id="metChip_corrente"></span>INDICE DEL DOLLARO<span class="tip"><span class="tip-i">i</span><span class="tip-box">Ticker DXY: valore di oggi e di 5 sedute fa.</span></span></div>
-      </div>
-      <div class="met-rin">
-        <div class="met-mini"><span class="met-minilab">DXY oggi</span><div class="met-inrow"><input class="met-inp" id="metIn_dxya" inputmode="decimal" placeholder="104,2" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_dxya')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-        <div class="met-mini"><span class="met-minilab">5 sedute fa</span><div class="met-inrow"><input class="met-inp" id="metIn_dxyb" inputmode="decimal" placeholder="103,1" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_dxyb')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      </div>
-    </div>
-
-    <div class="met-row">
-      <div class="met-rlab">
-        <div class="met-name"><span class="met-chip" id="metChip_previsioni"></span>EVENTI<span class="tip"><span class="tip-i">i</span><span class="tip-box">Vale il mercato intero, non il singolo titolo. Filtro impatto alto, poi solo inflazione, tassi e lavoro: CPI e PCE, Fed e BCE (decisione, verbali, conferenza), NFP, ISM, PIL USA, Jackson Hole, rating sull'Italia. Fuori sussidi settimanali, scorte petrolio, fiducia, indici regionali, aste. Una trimestrale conta solo se è una big tech che muove l'indice. La terza voce è per i tre grandi — CPI, Fed, NFP — entro 48 ore.</span></span></div>
-      </div>
-      <div class="met-rin">
-        <div class="met-inrow" style="flex:1;min-width:230px;">
-          <input class="met-inp" id="metIn_prev" readonly placeholder="Scegli…" style="flex:1;width:auto;text-align:left;cursor:pointer;" onclick="meteoPickOpen('metIn_prev')">
-          <button class="met-dial" onclick="meteoPickOpen('metIn_prev')" title="Scegli"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="met-campi">
+          <button class="met-box met-tgl" id="metTgl_spx" onclick="meteoTgl('spx')"><span>S&amp;P 500 sopra 200:</span><b>—</b></button>
+          <button class="met-box met-tgl" id="metTgl_mib" onclick="meteoTgl('mib')"><span>FTSE MIB sopra 200:</span><b>—</b></button>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- 2 · DATI DEL MESE + QUADRANTE 3D -->
-  <div class="panel">
-    <div class="section-title">I dati del mese</div>
-    <div class="met-mgrid">
-      <div class="met-mini"><span class="met-minilab">CPI YoY ultimo %<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>Inflazione USA su base annua, dato complessivo</b><br><b>Italiano:</b> IPC annuale, inflazione tendenziale, inflazione headline<br><b>Inglese:</b> CPI YoY, CPI y/y, Inflation Rate YoY, headline CPI<br><b>Investing:</b> «IPC (Indice dei Prezzi al Consumo) (Annuale)» o «CPI (YoY)», bandiera USA, colonna Attuale (Actual)<br><b>TradingView:</b> ECONOMICS:USIRYY<br><b>Non confondere:</b> Core CPI, che su Investing in italiano si chiama «Indice principali prezzi al consumo»; CPI mensile (MoM); PCE</span></span></span><div class="met-inrow"><input class="met-inp" id="metIn_cpiu" inputmode="decimal" placeholder="3,2" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_cpiu')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      <div class="met-mini"><span class="met-minilab">CPI YoY precedente %<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>Lo stesso CPI annuale USA, un mese prima</b><br><b>Italiano:</b> precedente, lettura precedente, dato del mese scorso<br><b>Inglese:</b> Previous, Prior, Prev.<br><b>Investing:</b> stessa riga del CPI annuale USA, colonna Precedente (Previous)</span></span></span><div class="met-inrow"><input class="met-inp" id="metIn_cpip" inputmode="decimal" placeholder="2,9" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_cpip')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      <div class="met-mini"><span class="met-minilab">PMI manifatt. USA<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>PMI manifatturiero dell'ISM, Stati Uniti</b><br><b>Italiano:</b> PMI manifatturiero ISM, ISM manifatturiero, indice dei direttori acquisti<br><b>Inglese:</b> ISM Manufacturing PMI, ISM Manufacturing Index, Manufacturing ISM Report On Business<br><b>Investing:</b> la riga deve contenere «ISM»<br><b>TradingView:</b> ECONOMICS:USBCOI<br><b>Non confondere:</b> il PMI manifatturiero S&amp;P Global (ex Markit), flash o finale: la finale esce 15 minuti prima dell'ISM; i sottoindici ISM (prezzi, nuovi ordini, occupazione); l'ISM dei servizi</span></span></span><div class="met-inrow"><input class="met-inp" id="metIn_pmi" inputmode="decimal" placeholder="52,8" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_pmi')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      <div class="met-mini"><span class="met-minilab">NFP uscito (K)<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>Nuovi posti di lavoro USA fuori dall'agricoltura, in migliaia</b><br><b>Italiano:</b> buste paga del settore non agricolo, occupati non agricoli, rapporto sull'occupazione, dato sul lavoro USA<br><b>Inglese:</b> Nonfarm Payrolls, NFP, Non-Farm Employment Change, payrolls, jobs report, Employment Situation<br><b>Investing:</b> «Buste paga del settore non agricolo» o «Nonfarm Payrolls», colonna Attuale (Actual)<br><b>TradingView:</b> ECONOMICS:USNFP<br><b>Non confondere:</b> ADP, stesso nome con «ADP» davanti, esce di solito due giorni prima; Private Nonfarm Payrolls, solo settore privato; tasso di disoccupazione</span></span></span><div class="met-inrow"><input class="met-inp" id="metIn_nfpa" inputmode="decimal" placeholder="227" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_nfpa')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      <div class="met-mini"><span class="met-minilab">NFP previsto (K)<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>La stima del mercato prima dell'uscita, in migliaia</b><br><b>Italiano:</b> previsto, previsione, stime, attese, consenso<br><b>Inglese:</b> Forecast, Consensus, Expected, Estimate, Survey (Bloomberg)<br><b>Investing:</b> stessa riga del NFP, colonna Previsto o Previsione (Forecast)<br><b>Non confondere:</b> TEForecast di Trading Economics, che è la loro stima e non il consenso; whisper number</span></span></span><div class="met-inrow"><input class="met-inp" id="metIn_nfpf" inputmode="decimal" placeholder="200" oninput="meteoRecalc()"><button class="met-dial" onclick="meteoPickOpen('metIn_nfpf')" title="Scegli col rullo"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-    </div>
-    <div class="met-hint" style="margin-top:2px;">Aggiorni questi numeri solo quando esce il dato nuovo: restano salvati.</div>
-
-    <div class="met-3d-scene" data-no-swipe>
-      <canvas id="meteoTerra"></canvas>
-      <div id="meteoScenPop" class="met-scen-pop" style="display:none;">
-        <div class="met-scen-title" id="meteoScenTitle"></div>
-        <div class="met-scen-body" id="meteoScenBody"></div>
+      <div class="met-riga">
+        <div class="met-name"><span class="met-chip" id="metChip_mare"></span>VOLATILITÀ<span class="tip"><span class="tip-i">i</span><span class="tip-box">Ticker VIX: copia il valore di oggi.</span></span></div>
+        <div class="met-campi">
+          <label class="met-box"><span>VIX oggi</span><input class="met-inp" id="metIn_vix" inputmode="decimal" placeholder="18,4" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_vix')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+        </div>
+      </div>
+      <div class="met-riga">
+        <div class="met-name"><span class="met-chip" id="metChip_barometro"></span>TASSI<span class="tip"><span class="tip-i">i</span><span class="tip-box">Ticker US10Y: rendimento di oggi e di 5 sedute fa.</span></span></div>
+        <div class="met-campi">
+          <label class="met-box"><span>10Y oggi %</span><input class="met-inp" id="metIn_y10a" inputmode="decimal" placeholder="4,42" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_y10a')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+          <label class="met-box"><span>5 sedute fa %</span><input class="met-inp" id="metIn_y10b" inputmode="decimal" placeholder="4,25" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_y10b')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+        </div>
+      </div>
+      <div class="met-riga">
+        <div class="met-name"><span class="met-chip" id="metChip_corrente"></span>INDICE DEL DOLLARO<span class="tip"><span class="tip-i">i</span><span class="tip-box">Ticker DXY: valore di oggi e di 5 sedute fa.</span></span></div>
+        <div class="met-campi">
+          <label class="met-box"><span>DXY oggi</span><input class="met-inp" id="metIn_dxya" inputmode="decimal" placeholder="104,2" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_dxya')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+          <label class="met-box"><span>5 sedute fa</span><input class="met-inp" id="metIn_dxyb" inputmode="decimal" placeholder="103,1" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_dxyb')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+        </div>
+      </div>
+      <div class="met-riga">
+        <div class="met-name"><span class="met-chip" id="metChip_previsioni"></span>EVENTI<span class="tip"><span class="tip-i">i</span><span class="tip-box">Vale il mercato intero, non il singolo titolo. Filtro impatto alto, poi solo inflazione, tassi e lavoro: CPI e PCE, Fed e BCE (decisione, verbali, conferenza), NFP, ISM, PIL USA, Jackson Hole, rating sull'Italia. Fuori sussidi settimanali, scorte petrolio, fiducia, indici regionali, aste. Una trimestrale conta solo se è una big tech che muove l'indice. La terza voce è per i tre grandi — CPI, Fed, NFP — entro 48 ore.</span></span></div>
+        <div class="met-campi">
+          <div class="met-box met-scelta" onclick="meteoPickOpen('metIn_prev')"><input class="met-inp" id="metIn_prev" readonly placeholder="Scegli…"><button type="button" class="met-dial" title="Scegli"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        </div>
+      </div>
+      </div>
+      <div>
+        <div class="section-title">I dati del mese</div>
+      <div class="met-riga mese">
+        <div class="met-name">CPI YoY ultimo %<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>Inflazione USA su base annua, dato complessivo</b><br><b>Italiano:</b> IPC annuale, inflazione tendenziale, inflazione headline<br><b>Inglese:</b> CPI YoY, CPI y/y, Inflation Rate YoY, headline CPI<br><b>Investing:</b> «IPC (Indice dei Prezzi al Consumo) (Annuale)» o «CPI (YoY)», bandiera USA, colonna Attuale (Actual)<br><b>TradingView:</b> ECONOMICS:USIRYY<br><b>Non confondere:</b> Core CPI, che su Investing in italiano si chiama «Indice principali prezzi al consumo»; CPI mensile (MoM); PCE</span></span></div>
+        <label class="met-box"><input class="met-inp" id="metIn_cpiu" inputmode="decimal" placeholder="3,2" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_cpiu')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+      </div>
+      <div class="met-riga mese">
+        <div class="met-name">CPI YoY precedente %<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>Lo stesso CPI annuale USA, un mese prima</b><br><b>Italiano:</b> precedente, lettura precedente, dato del mese scorso<br><b>Inglese:</b> Previous, Prior, Prev.<br><b>Investing:</b> stessa riga del CPI annuale USA, colonna Precedente (Previous)</span></span></div>
+        <label class="met-box"><input class="met-inp" id="metIn_cpip" inputmode="decimal" placeholder="2,9" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_cpip')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+      </div>
+      <div class="met-riga mese">
+        <div class="met-name">PMI manifatt. USA<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>PMI manifatturiero dell'ISM, Stati Uniti</b><br><b>Italiano:</b> PMI manifatturiero ISM, ISM manifatturiero, indice dei direttori acquisti<br><b>Inglese:</b> ISM Manufacturing PMI, ISM Manufacturing Index, Manufacturing ISM Report On Business<br><b>Investing:</b> la riga deve contenere «ISM»<br><b>TradingView:</b> ECONOMICS:USBCOI<br><b>Non confondere:</b> il PMI manifatturiero S&amp;P Global (ex Markit), flash o finale: la finale esce 15 minuti prima dell'ISM; i sottoindici ISM (prezzi, nuovi ordini, occupazione); l'ISM dei servizi</span></span></div>
+        <label class="met-box"><input class="met-inp" id="metIn_pmi" inputmode="decimal" placeholder="52,8" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_pmi')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+      </div>
+      <div class="met-riga mese">
+        <div class="met-name">NFP uscito (K)<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>Nuovi posti di lavoro USA fuori dall'agricoltura, in migliaia</b><br><b>Italiano:</b> buste paga del settore non agricolo, occupati non agricoli, rapporto sull'occupazione, dato sul lavoro USA<br><b>Inglese:</b> Nonfarm Payrolls, NFP, Non-Farm Employment Change, payrolls, jobs report, Employment Situation<br><b>Investing:</b> «Buste paga del settore non agricolo» o «Nonfarm Payrolls», colonna Attuale (Actual)<br><b>TradingView:</b> ECONOMICS:USNFP<br><b>Non confondere:</b> ADP, stesso nome con «ADP» davanti, esce di solito due giorni prima; Private Nonfarm Payrolls, solo settore privato; tasso di disoccupazione</span></span></div>
+        <label class="met-box"><input class="met-inp" id="metIn_nfpa" inputmode="decimal" placeholder="227" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_nfpa')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+      </div>
+      <div class="met-riga mese">
+        <div class="met-name">NFP previsto (K)<span class="tip"><span class="tip-i">i</span><span class="tip-box"><b>La stima del mercato prima dell'uscita, in migliaia</b><br><b>Italiano:</b> previsto, previsione, stime, attese, consenso<br><b>Inglese:</b> Forecast, Consensus, Expected, Estimate, Survey (Bloomberg)<br><b>Investing:</b> stessa riga del NFP, colonna Previsto o Previsione (Forecast)<br><b>Non confondere:</b> TEForecast di Trading Economics, che è la loro stima e non il consenso; whisper number</span></span></div>
+        <label class="met-box"><input class="met-inp" id="metIn_nfpf" inputmode="decimal" placeholder="200" oninput="meteoRecalc()"><button type="button" class="met-dial" onclick="meteoPickOpen('metIn_nfpf')" title="Scegli col rullo"><svg width="10" height="12" viewBox="0 0 10 12" fill="none"><path d="M2.5 4.3 5 1.8l2.5 2.5M2.5 7.7 5 10.2l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></label>
+      </div>
+        <div class="met-hint">Aggiorni questi numeri solo quando esce il dato nuovo: restano salvati.</div>
       </div>
     </div>
-    <div id="metQuadRead" class="met-hint" style="text-align:center;margin-top:8px;font-size:12px;">Inserisci CPI (ultimo e precedente) e PMI o NFP: la pallina appare da sola.</div>
+    <button type="button" class="met-salva" id="meteoBtnSalva" onclick="meteoSalva()">Salva</button>
+    <div id="meteoSalvaHint" style="display:none;">Mancano dei dati: completa i 5 semafori e il quadrante prima di salvare.</div>
   </div>
 
-  <!-- 3 · BOLLETTINO -->
-  <div class="panel">
-    <div class="section-title">L'outlook</div>
-    <div class="met-boll" id="meteoBoll">
-      <div class="met-pill" id="meteoPill">—</div>
-      <div class="met-frase" id="meteoFrase">Inserisci i dati qui sopra: l'outlook compare qui.</div>
-      <div class="met-parla" id="meteoParla" style="display:none;"></div>
-    </div>
-    <button id="meteoBtnSalva" onclick="meteoSalva()"
-      style="width:100%;margin-top:14px;padding:12px;background:transparent;border:1px solid rgba(41,98,255,0.3);border-radius:6px;color:rgba(41,98,255,0.85);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px;display:flex;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;"
-      onmouseover="this.style.background='rgba(41,98,255,0.06)';this.style.borderColor='rgba(41,98,255,0.5)';this.style.color='#2962ff'"
-      onmouseout="this.style.background='transparent';this.style.borderColor='rgba(41,98,255,0.3)';this.style.color='rgba(41,98,255,0.85)'">
-      💾 Salva l'outlook di oggi
-    </button>
-    <div id="meteoSalvaHint" style="display:none;text-align:center;font-family:'Inter',sans-serif;font-size:12px;color:var(--tv-red);margin-top:8px;">Mancano dei dati: completa i 5 semafori e il quadrante prima di salvare.</div>
-  </div>
-
-  <!-- 4 · STORICO (collassabile, calendario) -->
-  <div class="panel met-hist-panel">
-    <div class="met-hist-head" id="meteoHistHead" onclick="meteoHistToggle()">
-      <div class="section-title" style="margin-bottom:0;">Storico</div>
-      <svg class="met-hist-chev" id="meteoHistChev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
-    <div class="met-hist-body" id="meteoHistBody" style="display:none;">
+  <!-- 3 · STORICO -->
+  <div class="met-pan met-storico" id="metPan_sto" style="display:none;">
       <div class="met-cal-nav">
         <button class="met-cal-arrow" onclick="meteoCalShift(-1)" title="Mese precedente"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3l-5 5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="met-cal-title" id="meteoCalTitle">—</div>
@@ -6847,7 +6842,6 @@ appCarica();
         <span><i class="s2"></i> Neutrale</span>
         <span><i class="s3"></i> Risk-off</span>
       </div>
-    </div>
   </div>
 
 </div>
@@ -7100,7 +7094,7 @@ appCarica();
     <div style="margin-bottom:20px;">
       <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--tv-bord);">📜 La regola del regime (automatica)</div>
       <div style="display:flex;flex-direction:column;gap:7px;">
-        <div style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;padding:11px;"><div style="font-family:'Inter',sans-serif;font-size:12px;color:var(--tv-red);font-weight:600;">2 o più rossi → RISK-OFF: niente discrezionale, solo Wheel sistematica</div></div>
+        <div style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;padding:11px;"><div style="font-family:'Inter',sans-serif;font-size:12px;color:var(--tv-red);font-weight:600;">2 o più rossi → RISK-OFF: niente discrezionale, solo Wheel sistematica. In Stagflazione è sospesa anche la Wheel</div></div>
         <div style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;padding:11px;"><div style="font-family:'Inter',sans-serif;font-size:12px;color:var(--tv-gold);font-weight:600;">1 rosso oppure 3+ gialli → NEUTRALE: esposizione ridotta, solo i setup migliori</div></div>
         <div style="background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;padding:11px;"><div style="font-family:'Inter',sans-serif;font-size:12px;color:var(--tv-green);font-weight:600;">Altrimenti → RISK-ON: operatività piena, Wheel + discrezionale</div></div>
       </div>
@@ -7149,7 +7143,7 @@ appCarica();
     <div class="met-hd-sect">Dati inseriti</div>
     <div class="met-hd-grid" id="meteoHdData"></div>
     <div class="met-hd-sect">Riassunto outlook</div>
-    <div class="met-hd-out" id="meteoHdOut"></div>
+    <div class="met-testo" id="meteoHdOut"></div>
   </div>
 </div>
 
@@ -7732,7 +7726,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '118';
+var OROS_BUILD = '119';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -16550,14 +16544,10 @@ var meteoUI = { spx: -1, mib: -1, prev: 0 };
 var meteoTouched = false;
 
 var METEO_STATI = { 1:'RISK-ON', 2:'NEUTRALE', 3:'RISK-OFF' };
-var METEO_FRASI = {
-  1: 'Regime RISK-ON → operatività piena: Wheel + discrezionale.',
-  2: 'Regime NEUTRALE → esposizione ridotta: solo i setup migliori.',
-  3: 'Regime RISK-OFF → niente discrezionale: solo Wheel sistematica.'
-};
 var METEO_QNOME = { gl:'GOLDILOCKS', su:'SURRISCALDAMENTO', ra:'RALLENTAMENTO', st:'STAGFLAZIONE' };
 var METEO_PREV_OPTS = ['Nessun evento top in vista', 'Evento top in settimana', 'CPI / Fed / NFP entro 2 giorni'];
 var METEO_GG = ['DOM','LUN','MAR','MER','GIO','VEN','SAB'];
+var METEO_GIORNI = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
 var METEO_MM = ['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
 var METEO_MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 var meteoCal = { y: 0, m: 0, open: false, init: false };
@@ -16720,11 +16710,13 @@ function meteoCalc() {
     c.vento = sopra === 2 ? 1 : (sopra === 1 ? 2 : 3);
   }
 
+  c.spx = meteoUI.spx; c.mib = meteoUI.mib;
   var vix = meteoNum('metIn_vix');
   if (vix !== null) c.mare = vix < 15 ? 1 : (vix <= 25 ? 2 : 3);
   c.vix = vix;
 
   var ya = meteoNum('metIn_y10a'), yb = meteoNum('metIn_y10b');
+  c.y10 = ya;
   if (ya !== null && yb !== null) {
     c.bp = (ya - yb) * 100;
     var ab = Math.abs(c.bp);
@@ -16792,7 +16784,7 @@ function meteoPaintTgl() {
     var el = document.getElementById(pair[1]);
     if (!el) return;
     var v = meteoUI[pair[0]];
-    el.className = 'met-tgl' + (v === 1 ? ' t-si' : (v === 0 ? ' t-no' : ''));
+    el.className = 'met-box met-tgl' + (v === 1 ? ' t-si' : (v === 0 ? ' t-no' : ''));
     el.getElementsByTagName('b')[0].textContent = v === 1 ? 'SÌ' : (v === 0 ? 'NO' : '—');
   });
   var pv = document.getElementById('metIn_prev');
@@ -16818,6 +16810,59 @@ function meteoPaintBall(ball) {
   }
 }
 
+// I cinque segnali accanto al quadrante: colore del semaforo e numero che lo spiega
+function meteoSegnali(c) {
+  var el = document.getElementById('meteoSegnali');
+  if (!el) return;
+  var R = [
+    ['Trend', c.vento, { 1: 'Sopra 200', 2: 'Uno su due sopra 200', 3: 'Sotto 200' }[c.vento]],
+    ['Volatilità', c.mare, c.mare && 'VIX ' + meteoFmtN(c.vix, 1)],
+    ['Tassi', c.barometro, c.barometro && meteoSegno(Math.round(c.bp), 0) + ' punti base'],
+    ['Indice del dollaro', c.corrente, c.corrente && meteoSegno(c.dxy, 1) + '%'],
+    ['Eventi', c.previsioni, { 1: 'Nessuno in vista', 2: 'In settimana', 3: 'Entro 2 giorni' }[c.previsioni]]
+  ];
+  el.innerHTML = '<div class="met-barra">' + R.map(function(r) { return '<i class="s' + (r[1] || 0) + '"></i>'; }).join('') + '</div>' +
+    R.map(function(r) { return '<div class="met-segno"><span>' + r[0] + '</span><b class="s' + (r[1] || 0) + '">' + (r[2] || '—') + '</b></div>'; }).join('');
+}
+
+// ── Schede della pagina ──
+function meteoTab(k) {
+  ['out', 'dati', 'sto'].forEach(function(x) {
+    document.getElementById('metPan_' + x).style.display = x === k ? '' : 'none';
+    document.getElementById('metTab_' + x).classList.toggle('active', x === k);
+  });
+  meteoCal.open = k === 'sto';
+  if (k === 'sto') meteoCalRender();
+  meteoScenarioClose();
+  if (k === 'out') meteoTerStart();     // da nascosto il quadrante non ha misure
+}
+
+// ── Copia: testo semplice, si incolla ovunque ──
+function meteoCopia() {
+  var c = meteoCalc(), ball = meteoBallCalc(), st = meteoStato(c), o = meteoCommento(c, ball, st);
+  if (!o) return;
+  var d = new Date();
+  var t = 'OUTLOOK, ' + METEO_GIORNI[d.getDay()] + ' ' + d.getDate() + ' ' + METEO_MESI[d.getMonth()] + ' ' + d.getFullYear() +
+    '\nRegime: ' + METEO_STATI[st] + '. Scenario: ' + METEO_QNOME[ball.q] + '\n\n' + o.titolo.toUpperCase() + '\n\n' +
+    o.par.map(function(p) { return p[0] + '\n' + p[1]; }).join('\n\n') + '\n\n' + o.wheel;
+  function esito(ok) {
+    var b = document.getElementById('meteoCopiaBtn'), sp = b.querySelector('span');
+    b.classList.toggle('ok', ok);
+    sp.textContent = ok ? 'Copiato' : 'Copia non riuscita';
+    clearTimeout(b._t);
+    b._t = setTimeout(function() { b.classList.remove('ok'); sp.textContent = 'Copia'; }, 1600);
+  }
+  function vecchia() {
+    var a = document.createElement('textarea'), ok = false;
+    a.value = t; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(a); a.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    a.remove(); esito(ok);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function() { esito(true); }, vecchia);
+  else vecchia();
+}
+
 function meteoRecalc() {
   var c = meteoCalc();
   var ball = meteoBallCalc();
@@ -16828,18 +16873,14 @@ function meteoRecalc() {
   meteoPaintChips(c);
   meteoPaintBall(ball);
 
-  var boll  = document.getElementById('meteoBoll');
-  var pill  = document.getElementById('meteoPill');
-  var frase = document.getElementById('meteoFrase');
-  if (boll)  boll.className = 'met-boll' + (st ? ' st' + st : '');
-  if (pill)  pill.textContent = st ? METEO_STATI[st] : '—';
-  if (frase) frase.textContent = st ? METEO_FRASI[st] : 'Inserisci i dati qui sopra: l\u2019outlook compare qui.';
+  var o = meteoCommento(c, ball, st);
+  var pill = document.getElementById('meteoPill');
+  if (pill) { pill.className = 'met-pill' + (st ? ' s' + st : ''); pill.textContent = st ? METEO_STATI[st] : '—'; }
   var parla = document.getElementById('meteoParla');
-  if (parla) {
-    var txt = meteoCommento(c, ball, st);
-    parla.innerHTML = meteoFormatOut(txt);
-    parla.style.display = txt ? 'block' : 'none';
-  }
+  if (parla) parla.innerHTML = o ? meteoFormatOut(o) : '<p class="met-hint">Inserisci i dati: l\u2019outlook compare qui.</p>';
+  var copia = document.getElementById('meteoCopiaBtn');
+  if (copia) copia.style.display = o ? '' : 'none';
+  meteoSegnali(c);
 
   var hint = document.getElementById('meteoSalvaHint');
   if (hint && st && ball) hint.style.display = 'none';
@@ -16991,26 +17032,13 @@ function meteoSalva() {
   meteoRender();
   var btn = document.getElementById('meteoBtnSalva');
   if (btn) {
-    btn.textContent = '✓ Outlook salvato';
-    btn.style.color = 'rgba(38,166,154,0.85)';
-    btn.style.borderColor = 'rgba(38,166,154,0.4)';
-    setTimeout(function() {
-      btn.textContent = '💾 Salva l\u2019outlook di oggi';
-      btn.style.color = 'rgba(41,98,255,0.85)';
-      btn.style.borderColor = 'rgba(41,98,255,0.3)';
-    }, 1600);
+    btn.textContent = 'Salvato';
+    btn.classList.add('ok');
+    setTimeout(function() { btn.textContent = 'Salva'; btn.classList.remove('ok'); }, 1600);
   }
 }
 
 // ── Storico ──
-function meteoHistToggle() {
-  meteoCal.open = !meteoCal.open;
-  var body = document.getElementById('meteoHistBody');
-  var head = document.getElementById('meteoHistHead');
-  if (body) body.style.display = meteoCal.open ? 'block' : 'none';
-  if (head) head.classList.toggle('open', meteoCal.open);
-  if (meteoCal.open) meteoCalRender();
-}
 function meteoCalShift(delta) {
   // Normalizzazione via Date: regge anche uno scarto diverso da ±1
   // (la versione precedente saltava direttamente a gennaio o dicembre).
@@ -17103,6 +17131,7 @@ function meteoRebuild(e) {
   var c = { vento: e.vento || 0, mare: e.mare || 0, barometro: e.barometro || 0, corrente: e.corrente || 0, previsioni: e.previsioni || 0 };
   c.vix = meteoNumFrom(d, 'metIn_vix');
   var ya = meteoNumFrom(d, 'metIn_y10a'), yb = meteoNumFrom(d, 'metIn_y10b');
+  c.y10 = ya; c.spx = d.spx; c.mib = d.mib;
   if (ya !== null && yb !== null) c.bp = (ya - yb) * 100;
   var da = meteoNumFrom(d, 'metIn_dxya'), db = meteoNumFrom(d, 'metIn_dxyb');
   if (da !== null && db !== null && db !== 0) c.dxy = (da / db - 1) * 100;
@@ -17163,35 +17192,19 @@ function meteoHistOpen(date) {
   // riassunto outlook ricostruito, con confronto storicamente corretto (rispetto ai giorni precedenti a quello)
   var oEl = document.getElementById('meteoHdOut');
   if (oEl) {
-    var txt = meteoCommento(r.c, r.ball, e.stato, e.date);
-    oEl.innerHTML = meteoFormatOut(txt);
+    var o = meteoCommento(r.c, r.ball, e.stato, e.date);
+    oEl.innerHTML = o ? meteoFormatOut(o) : '—';
   }
 
   var ov = document.getElementById('meteoHistOverlay');
   if (ov) ov.style.display = 'block';
 }
-// Spezza l'outlook in sezioni staccate, ognuna con la sua intestazione in blu.
-// Il testo generato non cambia: cambia solo come viene impaginato.
-function meteoFormatOut(txt) {
-  var TAGS = ['TESI.', 'CONVINZIONE', 'POSIZIONAMENTO.', 'COSA PUÒ ROMPERLA.', 'DA MONITORARE.'];
-  var esc = String(txt == null ? '' : txt).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  if (!esc.trim()) return '';
-  // segnaposto davanti a ogni intestazione, poi si spezza di li'
-  for (var i = 0; i < TAGS.length; i++) esc = esc.split(TAGS[i]).join('\u0001' + TAGS[i]);
-  var parti = esc.split('\u0001');
-  var html = '';
-  for (var j = 0; j < parti.length; j++) {
-    var p = parti[j].trim();
-    if (!p) continue;
-    var tag = '';
-    for (var k = 0; k < TAGS.length; k++) {
-      if (p.indexOf(TAGS[k]) === 0) { tag = TAGS[k]; p = p.slice(tag.length).trim(); break; }
-    }
-    html += '<div class="met-out-sez">' +
-              (tag ? '<b class="met-out-tag">' + tag + '</b> ' : '') + p +
-            '</div>';
-  }
-  return html;
+// Titolo, tre paragrafi e una riga finale sulla Wheel
+function meteoFormatOut(o) {
+  var i = o.wheel.search(/[,:]/), e = escapeHtml;
+  return '<h3>' + e(o.titolo) + '</h3>' +
+    o.par.map(function(p) { return '<h4>' + e(p[0]) + '</h4><p>' + e(p[1]) + '</p>'; }).join('') +
+    '<div class="met-wheel' + (o.stop ? ' no' : '') + '"><b>' + e(o.wheel.slice(0, i)) + '</b>' + e(o.wheel.slice(i)) + '</div>';
 }
 function meteoHistClose() {
   var ov = document.getElementById('meteoHistOverlay');
@@ -17210,139 +17223,104 @@ function meteoHistDelete(date) {
   });
 }
 
-// ── Commento istituzionale: tesi · convinzione · posizionamento · rischi · catalizzatori ──
-// Struttura di una nota vera (stile desk macro): non descrive lo stato, costruisce una view
-// con un livello di convinzione, la traduce in posizionamento, e dichiara cosa la romperebbe.
-// Tutto deterministico: nessuna AI nei calcoli.
+// ── Il testo dell'outlook: cosa succede, cosa aspettarsi, come agire ──
+// Nessuna AI: ogni frase dipende dai dati inseriti. Dove ci sono piu' modi di
+// dirla si alternano con i giorni di borsa: due sedute di fila non usano mai
+// la stessa formula. Restituisce null finche' i dati non sono completi.
 function meteoCommento(c, ball, st, refDate) {
-  var out = [];
-  var NOMI_REGIME = { 1: 'risk-on', 2: 'neutrale', 3: 'risk-off' };
-  var list = meteoLoad(), oggi = refDate || meteoToday();
+  if (!st || !ball) return null;
+  var oggi = refDate || meteoToday(), q = ball.q, n = meteoFmtN;
+  var prev = null;
+  meteoLoad().forEach(function (e) { if (e.date < oggi && (!prev || e.date > prev.date)) prev = e; });
+  var perc = function (x) { var s = n(x), a = s.charAt(0) === '0' ? 'lo ' : /^(1|8|11)(,|$)/.test(s) ? 'l’' : 'il '; return a + s + '%'; };
+  var g = Math.floor(Date.parse(oggi + 'T12:00:00Z') / 864e5) + 3, k = 0;
+  g = Math.floor(g / 7) * 5 + Math.min(4, g % 7);
+  var v = function (a) { k++; return a[(g + k) % a.length]; };
+  var M = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  var sopra = (c.spx === 1 ? 1 : 0) + (c.mib === 1 ? 1 : 0), ab = Math.abs(c.bp), ad = Math.abs(c.dxy);
+  var vals = METEO_SEM.map(function (x) { return c[x]; });
+  var verdi = vals.filter(function (x) { return x === 1; }).length, gialli = vals.filter(function (x) { return x === 2; }).length, rossi = 5 - verdi - gialli;
+  var NQ = { gl: 'Goldilocks', su: 'Surriscaldamento', ra: 'Rallentamento', st: 'Stagflazione' }, NS = { 1: 'risk-on', 2: 'neutrale', 3: 'risk-off' };
+  // quanto i segnali concordano, e l'esposizione che ne segue: in Rallentamento e Stagflazione mai piena
+  var domin = Math.max(verdi, gialli, rossi), conf = domin >= 4 ? 3 : (domin >= 3 && gialli <= 2) ? 2 : 1;
+  var size = Math.max(st, conf === 1 ? 2 : 1, (q === 'ra' || q === 'st') ? 2 : 1);
 
-  // ————— storico recente dello stesso regime/quadrante (per capire se accelera o si esaurisce) —————
-  function contextRun() {
-    var past = [];
-    for (var i = list.length - 1; i >= 0; i--) { if (list[i].date < oggi) past.push(list[i]); }
-    return past; // dal più recente
-  }
-  var past = contextRun();
-  var prev = past.length ? past[0] : null;
+  // ── titolo ──
+  var cr = ball.y > .08 ? 0 : ball.y < -.08 ? 1 : 2, inf = ball.dx < -.02 ? 0 : ball.dx > .02 ? 1 : 2;
+  var titolo = {
+    gl: { 1: ['La crescita tiene e i prezzi rallentano', 'Economia solida, inflazione in calo', 'Il quadro resta favorevole'], 2: ['Fondamentali solidi, mercati in attesa', 'L’economia va bene, i mercati esitano', 'Il quadro è buono, ma serve pazienza'], 3: ['L’economia regge, i mercati no', 'Buoni dati, mercati sotto pressione', 'I fondamentali non bastano a calmare i mercati'] },
+    su: { 1: ['L’economia corre, i prezzi non rientrano', 'Crescita forte, inflazione da sorvegliare', 'I mercati tengono, i prezzi preoccupano'], 2: ['I prezzi frenano l’entusiasmo', 'Crescita buona, ma i tassi restano alti', 'L’inflazione complica un quadro solido'], 3: ['L’inflazione mette sotto pressione i mercati', 'I prezzi spaventano le borse', 'Crescita buona, mercati nervosi'] },
+    ra: { 1: ['L’economia rallenta, i mercati restano calmi', 'Una frenata ordinata', 'Crescita più debole, senza allarmi'], 2: ['L’economia rallenta: meglio difendersi', 'La crescita perde forza', 'Una fase da fine ciclo'], 3: ['L’economia frena e i mercati lo sentono', 'La prudenza torna al centro', 'Rallentamento, con mercati tesi'] },
+    st: { 1: ['Crescita debole e prezzi alti, mercati ancora calmi', 'La calma dei mercati non deve ingannare', 'Un quadro scomodo sotto la superficie'], 2: ['Crescita debole, prezzi che resistono', 'Il quadro si complica', 'Poca crescita e troppa inflazione'], 3: ['La priorità è proteggere il capitale', 'Economia ferma, prezzi alti, mercati tesi', 'Il momento di stare sulla difensiva'] }
+  }[q][st];
 
-  // ═══ 1 · TESI — dove eravamo, dove siamo, qual è la lettura di fondo ═══
-  var tesi = [];
-  if (st && prev) {
-    var testa;
-    if (st === prev.stato) testa = 'Rispetto all\u2019ultimo outlook (' + meteoFmtDate(prev.date) + ') il regime resta ' + NOMI_REGIME[st];
-    else if (st < prev.stato) testa = 'Rispetto all\u2019ultimo outlook (' + meteoFmtDate(prev.date) + ') il regime migliora: da ' + NOMI_REGIME[prev.stato] + ' a ' + NOMI_REGIME[st];
-    else testa = 'Rispetto all\u2019ultimo outlook (' + meteoFmtDate(prev.date) + ') il regime peggiora: da ' + NOMI_REGIME[prev.stato] + ' a ' + NOMI_REGIME[st];
-    // da quante rilevazioni siamo nello stesso quadrante → il regime accelera o si sta esaurendo?
-    if (ball) {
-      var run = 0;
-      for (var j = 0; j < past.length; j++) { if (past[j].quadrante === ball.q) run++; else break; }
-      if (prev.quadrante && prev.quadrante !== ball.q) testa += ', e lo scenario macro cambia: da ' + METEO_QNOME[prev.quadrante] + ' a ' + METEO_QNOME[ball.q] + ' — una rotazione da monitorare, i primi giorni di un nuovo regime sono i più insidiosi';
-      else if (run >= 4) testa += ', e siamo in ' + METEO_QNOME[ball.q] + ' da diverse rilevazioni: regime maturo, più vicino a esaurirsi che a partire';
-      else if (run >= 1) testa += ', e lo scenario ' + METEO_QNOME[ball.q] + ' si sta consolidando';
-      else testa += ', in ' + METEO_QNOME[ball.q];
-    }
-    tesi.push(testa + '.');
-  } else if (st) {
-    tesi.push('Questo è il primo outlook: da domani troverai qui anche il confronto con la rilevazione precedente e la fase del ciclo.');
-  }
-  if (ball) {
-    tesi.push({
-      gl: 'La lettura di fondo è la migliore possibile: la crescita tiene mentre l\u2019inflazione rallenta. È il contesto in cui il capitale viene remunerato per il rischio che si prende, e in cui gli errori vengono perdonati.',
-      su: 'La lettura di fondo è a due facce: l\u2019economia regge, ma l\u2019inflazione riaccelera e costringe le banche centrali a restare restrittive. In questo quadrante i multipli non si espandono e a guidare i rendimenti sono gli utili, non la liquidità.',
-      ra: 'La lettura di fondo è da fine ciclo: crescita e inflazione scendono insieme. È il momento in cui il capitale lascia il rischio e ruota verso ciò che protegge — obbligazioni di qualità e settori difensivi.',
-      st: 'La lettura di fondo è la più scomoda: la crescita frena mentre l\u2019inflazione resiste. È lo scenario in cui quasi ogni asset class fatica contemporaneamente e in cui l\u2019obiettivo non è guadagnare, ma difendere il capitale.'
-    }[ball.q]);
-  }
-  if (tesi.length) out.push('TESI. ' + tesi.join(' '));
-
-  // ═══ 2 · CONVINZIONE — quanto sono coerenti i segnali (concordanza deterministica) ═══
-  var conf = '', confLv = 0;
-  if (st && ball) {
-    // conta quanti dei 5 semafori concordano con la direzione del regime
-    var vals = [c.vento, c.mare, c.barometro, c.corrente, c.previsioni];
-    var verdi = 0, rossi = 0, gialli = 0, noti = 0;
-    for (var k = 0; k < vals.length; k++) { var v = vals[k] || 0; if (!v) continue; noti++; if (v === 1) verdi++; else if (v === 2) gialli++; else rossi++; }
-    var domin = Math.max(verdi, gialli, rossi);
-    var pct;
-    if (noti >= 5 && domin >= 4) { conf = 'alta'; confLv = 3; pct = '65-70%'; }
-    else if (domin >= 3 && gialli <= 2) { conf = 'media'; confLv = 2; pct = '55-60%'; }
-    else { conf = 'bassa'; confLv = 1; pct = '45-50%'; }
-    // contraddizione saliente: trend vs tassi/dollaro
-    var tension = '';
-    if (c.vento === 1 && (c.barometro >= 2 || c.corrente >= 2))
-      tension = ' Attenzione alla tensione più importante di oggi: il trend azionario è costruttivo, ma obbligazionario e valute segnalano stress — quando le due cose divergono, storicamente è il mercato azionario a doversi riallineare, non il contrario.';
-    else if (c.vento === 3 && c.barometro === 1 && c.corrente === 1)
-      tension = ' Nota: il trend è negativo ma tassi e dollaro sono tranquilli — la debolezza è più tecnica che sistemica, il che di solito significa cali meno violenti.';
-    out.push('CONVINZIONE ' + conf + ' (' + pct + '). ' + verbConcord(verdi, gialli, rossi, noti) + tension);
+  // ── 1 · cosa sta succedendo ──
+  var CR = [['L’economia americana continua a crescere', 'La crescita negli Stati Uniti tiene', 'L’economia americana resta in buona salute'],
+            ['L’economia americana sta rallentando', 'La crescita negli Stati Uniti perde forza', 'L’economia americana mostra segni di stanchezza'],
+            ['L’economia americana procede senza slancio', 'La crescita negli Stati Uniti è quasi ferma', 'L’economia americana si muove poco']][cr];
+  var IN = [['l’inflazione scende: ' + n(ball.u) + '% su base annua, dal ' + n(ball.p) + '% del mese prima', 'i prezzi rallentano, con l’inflazione passata dal ' + n(ball.p) + '% al ' + n(ball.u) + '%'],
+            ['l’inflazione torna a salire: ' + n(ball.u) + '% su base annua, dal ' + n(ball.p) + '% del mese prima', 'i prezzi riaccelerano, con l’inflazione passata dal ' + n(ball.p) + '% al ' + n(ball.u) + '%'],
+            ['l’inflazione è ferma al ' + n(ball.u) + '%', 'i prezzi non si muovono, con l’inflazione ancora al ' + n(ball.u) + '%']][inf];
+  var lega = cr === 0 ? (inf === 1 ? ', ma ' : ' e ') : cr === 1 ? (inf === 0 ? ' e ' : ' mentre ') : (inf === 0 ? ' mentre ' : ' e ');
+  var p1 = [v(CR) + lega + v(IN) + '.'];
+  var pm = ball.pmi == null ? '' : 'il PMI manifatturiero è a ' + n(ball.pmi) + (ball.pmi > 50 ? ', sopra la soglia di 50 che indica espansione' : ball.pmi < 50 ? ', sotto la soglia di 50 che separa espansione e contrazione' : ', esattamente sulla soglia che separa espansione e contrazione');
+  var diffN = ball.na == null || ball.nf == null ? null : ball.na - ball.nf;
+  var nf = diffN === null ? '' : 'il mercato del lavoro ' + (diffN > 15 ? 'ha fatto meglio del previsto' : diffN < -15 ? 'ha deluso' : 'è in linea con le attese') + ', con ' + (ball.na < 0 ? n(-ball.na, 0) + ' mila posti persi' : n(ball.na, 0) + ' mila nuovi posti') + ' contro ' + (ball.nf < 0 ? 'un calo atteso di ' + n(-ball.nf, 0) + ' mila' : 'i ' + n(ball.nf, 0) + ' mila attesi');
+  if (pm && nf) p1.push(M(pm) + ((ball.pmi >= 50) === (diffN >= -15) ? ', e ' : ', mentre ') + nf + '.'); else p1.push(M(pm || nf) + '.');
+  p1.push(v({
+    gl: ['È la combinazione che i mercati preferiscono: gli utili crescono e le banche centrali hanno spazio per tagliare i tassi.', 'In un quadro così le aziende guadagnano e le banche centrali non hanno motivo di stringere.'],
+    su: ['Finché i prezzi non rientrano, i tassi resteranno alti: a sostenere le borse possono essere solo gli utili.', 'Le banche centrali non hanno fretta di tagliare i tassi, e il denaro continua a costare.'],
+    ra: ['È una fase da fine ciclo: il capitale lascia poco alla volta il rischio e cerca protezione.', 'In queste fasi gli investitori si spostano verso ciò che è più sicuro, a partire dalle obbligazioni di qualità.'],
+    st: ['È la combinazione più scomoda: le banche centrali non possono aiutare la crescita senza spingere ancora i prezzi.', 'In un quadro così quasi tutto fatica insieme, e i tagli dei tassi si allontanano.']
+  }[q]));
+  p1.push(sopra === 2 ? v(['La tendenza delle borse è positiva: S&P 500 e FTSE MIB sono sopra la media a 200 giorni.', 'S&P 500 e FTSE MIB restano sopra la media a 200 giorni, quindi la tendenza di fondo è intatta.'])
+    : sopra === 1 ? (c.spx ? 'Le borse non vanno insieme: l’S&P 500 è sopra la media a 200 giorni, il FTSE MIB è sotto.' : 'Le borse non vanno insieme: il FTSE MIB è sopra la media a 200 giorni, l’S&P 500 è sotto.')
+    : v(['La tendenza delle borse è negativa: S&P 500 e FTSE MIB viaggiano sotto la media a 200 giorni.', 'S&P 500 e FTSE MIB sono entrambi sotto la media a 200 giorni: la tendenza di fondo è al ribasso.']));
+  if (prev) {
+    var gg = Math.round((Date.parse(oggi) - Date.parse(prev.date)) / 864e5), D = new Date(prev.date + 'T12:00:00');
+    var da = gg === 1 ? 'ieri' : METEO_GIORNI[D.getDay()] + (gg > 6 ? ' ' + D.getDate() + ' ' + METEO_MESI[D.getMonth()] : '');
+    if (prev.quadrante && prev.quadrante !== q) p1.push('Rispetto a ' + da + ' lo scenario cambia, da ' + NQ[prev.quadrante] + ' a ' + NQ[q] + ': i primi giorni sono i più incerti.');
+    else if (prev.stato !== st) p1.push('Rispetto a ' + da + ' il quadro ' + (st < prev.stato ? 'migliora' : 'peggiora') + ', da ' + NS[prev.stato] + ' a ' + NS[st] + '.');
+    else p1.push(v(['Rispetto a ' + da + ' la lettura non cambia.', 'Il quadro è lo stesso di ' + da + '.']));
   }
 
-  // ═══ 3 · POSIZIONAMENTO — categorie di sottostanti da privilegiare sulla Wheel ═══
-  if (st && ball) {
-    var pos = {
-      gl: 'Contesto favorevole per vendere put: privilegia sottostanti a beta più alto e ciclici di qualità (tecnologia solida, consumi discrezionali, semiconduttori). Puoi lavorare su nomi più mossi perché il premio è pagato e il fondo regge.',
-      su: 'Meglio ruotare verso ciò che sopporta tassi e inflazione alti: energia, materie prime, finanziari, value con utili reali. Evita i nomi growth a lunga duration, i più penalizzati quando i tassi non scendono.',
-      ra: 'Difensivo: concentra le put su ciò che non dipende dal ciclo — utility, beni di prima necessità, salute, large cap a bassa volatilità e con dividendo. Meglio incassare premi bassi su nomi solidi che premi alti su nomi fragili.',
-      st: 'Massima selettività: solo sottostanti difensivi e con potere di prezzo (beni di prima necessità, salute, utility regolate). È lo scenario in cui vendere put su nomi ciclici o indebitati si paga caro: se hai dubbi, resta liquido.'
-    }[ball.q];
-    // size = livello più prudente tra regime e convinzione (convinzione media/bassa → mai size piena)
-    var sizeLv = Math.max(st, 4 - confLv);
-    var size = { 1: ' Size piena: contesto e segnali si sostengono a vicenda.', 2: ' Size ridotta: solo i setup migliori, il margine di errore è più stretto.', 3: ' Size minima e sistematica: qui l\u2019errore non si perdona, meglio poche posizioni ben scelte.' }[sizeLv];
-    out.push('POSIZIONAMENTO. ' + pos + size);
-  }
+  // ── 2 · cosa aspettarsi ──
+  var p2 = [];
+  p2.push(v({ 1: ['Il calendario è scarico: senza notizie forti, è probabile che la tendenza attuale continui.', 'Non ci sono appuntamenti importanti in vista, quindi il mercato dovrebbe proseguire sulla strada attuale.'],
+    2: ['In settimana c’è un appuntamento importante: fino ad allora è probabile un mercato senza una direzione precisa.', 'Il mercato aspetta un dato importante in settimana, e di solito prima di questi appuntamenti si muove poco.'],
+    3: ['Entro due giorni arriva uno dei dati che muovono tutto il mercato, tra inflazione, Fed e lavoro: prima poca direzione, subito dopo movimenti anche bruschi.', 'Mancano meno di due giorni a un dato decisivo, tra inflazione, Fed e lavoro: fino ad allora ogni movimento va preso con cautela.'] }[c.previsioni]));
+  var vixP = prev ? meteoNumFrom(prev.dati, 'metIn_vix') : null, dv = vixP !== null ? c.vix - vixP : 0, dvT = Math.abs(dv) >= .8 ? (dv > 0 ? ', in salita da ' : ', in discesa da ') + n(vixP) : '';
+  p2.push('Il VIX è a ' + n(c.vix) + dvT + ': ' + v({ 1: ['il mercato è tranquillo, forse un po’ troppo.', 'gli investitori non mettono in conto scossoni.'], 2: ['oscillazioni normali, né calma piatta né paura.', 'un livello intermedio, che non segnala tensione.'], 3: ['c’è nervosismo, e le oscillazioni possono essere ampie in entrambe le direzioni.', 'il mercato ha paura, e nelle prossime sedute può succedere di tutto.'] }[c.mare]));
+  var T = c.barometro === 1 ? 'il rendimento del decennale americano è stabile al ' + n(c.y10, 2) + '%' : 'il rendimento del decennale americano è ' + (c.bp > 0 ? 'salito' : 'sceso') + ' di ' + n(ab, 0) + ' punti base in cinque sedute, al ' + n(c.y10, 2) + '%,';
+  var X = c.corrente === 1 ? 'il dollaro si muove poco' : 'il dollaro ha ' + (c.dxy > 0 ? 'guadagnato ' : 'perso ') + perc(ad) + (c.barometro === 1 ? ' in cinque sedute' : ' nello stesso periodo');
+  var E = c.barometro === 1 && c.corrente === 1 ? ': da qui non arrivano pressioni' : c.barometro > 1 ? (c.bp > 0 ? ': tassi in salita pesano sulle valutazioni delle azioni' : ': un calo così rapido di solito dice che il mercato cerca riparo') : (c.dxy > 0 ? ': un dollaro più forte rende il denaro più caro per tutti' : ': un dollaro più debole dà un po’ di respiro ai mercati');
+  p2.push(M(T) + ' e ' + X + E + '.');
+  if (sopra === 2 && c.barometro > 1 && c.bp > 0) p2.push('Le borse per ora non ne tengono conto, ed è la contraddizione da seguire più da vicino.');
+  p2.push(v({
+    gl: ['Il rischio principale è un’inflazione sopra le attese: allontanerebbe i tagli dei tassi.', 'A cambiare le cose sarebbe un dato sui prezzi più alto del previsto.'],
+    su: ['Il rischio è che la crescita ceda prima che i prezzi rientrino; se invece l’inflazione scende, il quadro migliora in fretta.', 'Da qui le strade sono due: prezzi che rientrano, e tutto si sblocca, oppure crescita che cede, ed è lo scenario peggiore.'],
+    ra: ['Il rischio è che il rallentamento diventi recessione: a quel punto scenderebbero gli utili, non solo i prezzi delle azioni.', 'Da tenere d’occhio c’è il lavoro: è lì che un rallentamento diventa recessione.'],
+    st: ['Ogni dato sui prezzi sopra le attese allunga questa fase; una discesa dell’inflazione è l’unica vera via d’uscita.', 'La svolta può arrivare solo dai prezzi: finché non scendono, è difficile aspettarsi un recupero stabile.']
+  }[q]));
 
-  // ═══ 4 · COSA PUÒ ROMPERE LA VIEW — il rischio principale + il piano B ═══
-  if (st && ball) {
-    var rischio = {
-      gl: 'Il rischio è che l\u2019inflazione torni a salire a sorpresa: basterebbe un CPI sopra le attese per spingere la pallina verso Surriscaldamento e togliere alle banche centrali lo spazio per aiutare.',
-      su: 'Il rischio è duplice: se la crescita cede prima che l\u2019inflazione scenda, scivoliamo in Stagflazione (lo scenario peggiore); se invece l\u2019inflazione rientra, si apre la strada verso Goldilocks.',
-      ra: 'Il rischio è che il rallentamento si trasformi in recessione conclamata: sotto una certa soglia i mercati smettono di festeggiare i tagli dei tassi e iniziano a temere gli utili.',
-      st: 'Il rischio è che serva altro tempo perché l\u2019inflazione ceda: ogni dato sopra le attese prolunga il quadrante più difficile. La via d\u2019uscita positiva è un raffreddamento dei prezzi che riporti verso Rallentamento, poi Goldilocks.'
-    }[ball.q];
-    var pianoB = {
-      gl: 'Piano B se peggiora: al primo CPI in riaccelerazione, accorcia le scadenze e sposta il focus su value ed energia prima che lo faccia il mercato.',
-      su: 'Piano B: se la crescita inizia a cedere (PMI sotto 50, NFP deludente), passa subito a difensivo e taglia i nomi ciclici — non aspettare la conferma della Stagflazione.',
-      ra: 'Piano B: se i dati di crescita crollano, riduci l\u2019esposizione complessiva e alza la liquidità; in recessione conclamata anche i difensivi scendono, solo meno.',
-      st: 'Piano B: se l\u2019inflazione dà segni di cedimento, sei pronto a riaprire gradualmente sul ciclico; finché non succede, protezione del capitale prima di tutto.'
-    }[ball.q];
-    out.push('COSA PUÒ ROMPERLA. ' + rischio + ' ' + pianoB);
-  }
-
-  // ═══ 5 · CATALIZZATORI — cosa guardare adesso, condizioni finanziarie + calendario ═══
-  if (st) {
-    var cat = [];
-    if (c.barometro >= 2 || c.corrente >= 2) {
-      var press = [];
-      if (c.barometro >= 2) press.push('i rendimenti si muovono' + (c.barometro === 3 ? ' con violenza' : ''));
-      if (c.corrente >= 2) press.push('il dollaro si rafforza' + (c.corrente === 3 ? ' rapidamente' : ''));
-      cat.push('condizioni finanziarie in irrigidimento (' + press.join(' e ') + '), storicamente un freno per gli asset di rischio');
-    } else {
-      cat.push('condizioni finanziarie distese, nessuna pressione da tassi o dollaro');
-    }
-    if (c.previsioni === 3) cat.push('nelle prossime 48 ore un dato market-mover detterà la direzione: arrivaci con size ridotta e gli scenari già scritti');
-    else if (c.previsioni === 2) cat.push('appuntamento macro rilevante in settimana: fino ad allora mercato probabilmente in range');
-    else if (c.previsioni === 1) cat.push('calendario scarico: lo scenario base è la continuazione del trend in essere');
-    // livello di volatilità come termometro operativo
-    if (c.vix !== null && c.vix !== undefined) {
-      var vixT = c.vix < 15 ? 'compiacenza (VIX ' + meteoFmtN(c.vix, 1) + '): coperture a basso costo, buon momento per comprarne'
-               : c.vix > 25 ? 'stress (VIX ' + meteoFmtN(c.vix, 1) + '): premi ricchi ma rischio di coda elevato'
-               : 'volatilità intermedia (VIX ' + meteoFmtN(c.vix, 1) + '): premi equilibrati';
-      cat.push(vixT);
-    }
-    out.push('DA MONITORARE. ' + cat.join('; ') + '.');
-  }
-
-  return out.join(' ');
-}
-// concordanza dei semafori in parole (supporto alla convinzione)
-function verbConcord(verdi, gialli, rossi, noti) {
-  if (!noti) return 'Segnali ancora incompleti.';
-  if (verdi >= 4) return 'I segnali sono quasi tutti allineati in senso costruttivo: quando remano insieme, la view è più affidabile.';
-  if (rossi >= 4) return 'I segnali sono quasi tutti allineati in senso difensivo: il quadro è coerente e va rispettato.';
-  if (gialli >= 3) return 'I segnali sono in gran parte in zona intermedia: quadro incerto, meglio non forzare la mano.';
-  return 'I segnali sono contrastanti tra loro: in queste fasi il mercato tende a muoversi a scatti, e conviene ridurre la convinzione.';
+  // ── 3 · come agire ──
+  var W = ['nessuno', 'uno', 'due', 'tre', 'quattro', 'cinque'], seg = [];
+  if (verdi) seg.push(W[verdi] + (verdi === 1 ? ' favorevole' : ' favorevoli')); if (gialli) seg.push(W[gialli] + (gialli === 1 ? ' intermedio' : ' intermedi')); if (rossi) seg.push(W[rossi] + (rossi === 1 ? ' contrario' : ' contrari'));
+  var segT = seg.length === 1 ? 'I cinque segnali sono tutti ' + seg[0].split(' ')[1] : 'Dei cinque segnali, ' + (seg.length === 2 ? seg.join(' e ') : seg[0] + ', ' + seg[1] + ' e ' + seg[2]);
+  var p3 = [segT + ': ' + { 3: 'la lettura è solida.', 2: 'la lettura regge, ma non è unanime.', 1: 'meglio non forzare la mano.' }[conf]];
+  var esp = { 1: 'piena', 2: 'moderata', 3: 'ridotta al minimo' }[size];
+  p3.push(v(['Ha senso un’esposizione azionaria ' + esp + ', con preferenza per ', 'Conviene tenere un’esposizione azionaria ' + esp + ', dando la precedenza a ']) + '§' + { gl: 'società di qualità e ciclici solidi', su: 'energia, finanziari e titoli value', ra: 'settori difensivi e società con dividendi sostenibili', st: 'aziende che riescono a scaricare i rincari sui prezzi, come beni di prima necessità e salute' }[q] + '. ' +
+    { gl: 'Sulle obbligazioni vanno bene le scadenze intermedie.', su: 'Sulle obbligazioni meglio le scadenze brevi.', ra: 'Sulle obbligazioni meglio le scadenze lunghe di emittenti di qualità.', st: 'Il resto in scadenze brevi e liquidità, con una quota in oro.' }[q]);
+  p3[1] = p3[1].replace(/a §a/, 'ad a').replace('§', '');
+  p3.push({
+    gl: 'Al primo dato di inflazione in risalita conviene ridurre e accorciare le scadenze.',
+    su: ball.pmi != null && ball.pmi >= 50 ? 'Se il PMI scende sotto 50 è il momento di passare ai difensivi, senza aspettare conferme.' : 'Se anche il lavoro delude è il momento di passare ai difensivi, senza aspettare conferme.',
+    ra: 'Se i dati peggiorano ancora, meglio alzare la liquidità: in recessione scendono anche i difensivi, solo meno.',
+    st: 'Sui ciclici si torna solo quando i prezzi cominciano a scendere davvero.'
+  }[q]);
+  var stop = st === 3 && q === 'st';
+  var wheel = stop ? 'Wheel sospesa: nessuna nuova posizione finché il quadro non migliora.' : 'Wheel confermata, ' + { 1: 'a esposizione piena.', 2: 'a esposizione ridotta: solo i setup migliori.', 3: 'a esposizione minima: poche posizioni, ben scelte.' }[size];
+  return { titolo: v(titolo), par: [['Cosa sta succedendo', p1.join(' ')], ['Cosa aspettarsi', p2.join(' ')], ['Come agire', p3.join(' ')]], wheel: wheel, stop: stop };
 }
 
 // ── Auto «5 sedute fa»: dopo 5 bollettini salvati si compila da solo dallo storico ──
@@ -17406,7 +17384,7 @@ function meteoTerInit() {
     var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
     for (var i = 0; i < T.labelRects.length; i++) {
       var lr = T.labelRects[i];
-      if (x >= lr.x - 3 && x <= lr.x + lr.w + 3 && y >= lr.y - 3 && y <= lr.y + lr.h + 3) {
+      if (x >= lr.x - 6 && x <= lr.x + lr.w + 6 && y >= lr.y - 14 && y <= lr.y + lr.h + 14) {
         meteoScenarioOpen(lr.q, ev.clientX, ev.clientY);
         return;
       }
@@ -17784,27 +17762,6 @@ function meteoOpenPage() {
   meteoTerStart();
 }
 
-// Dati del mese: il box dei sinonimi si apre sotto l'etichetta, allineato a
-// sinistra del campo. Se cosi' uscirebbe dallo schermo (colonna di destra su
-// iPhone) si allinea a destra. Il lato si decide al tocco o al passaggio del
-// mouse, prima che il box compaia.
-function meteoTipLato(t) {
-  var box = t.querySelector('.tip-box');
-  var lab = t.parentNode;
-  if (!box || !lab || !lab.getBoundingClientRect) return;
-  var sx = lab.getBoundingClientRect().left;
-  box.classList.toggle('tip-dx', sx + box.offsetWidth > document.documentElement.clientWidth - 8);
-}
-(function () {
-  var g = document.querySelector('#pageMeteo .met-mgrid');
-  if (!g) return;
-  function su(e) {
-    var t = e.target && e.target.closest ? e.target.closest('.tip') : null;
-    if (t && g.contains(t)) meteoTipLato(t);
-  }
-  g.addEventListener('touchstart', su, { passive: true });
-  g.addEventListener('mouseover', su);
-})();
 </script>
 
 <div id="orosUndoBar" role="status" aria-live="polite">
