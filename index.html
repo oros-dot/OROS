@@ -684,7 +684,8 @@ document.addEventListener('focusin', function(e) {
   var vv = window.visualViewport;
   if (!vv) return;
   var toccati = [];                 // stili cambiati, da rimettere com'erano alla chiusura
-  var ultima = { w: 0, k: 0 }, attesa;   // altezza vista l'ultima volta: ci si posiziona mentre la tastiera sale
+  var ultima = { w: 0, k: 0 }, attesa, chiusura;   // altezza vista l'ultima volta: ci si posiziona mentre la tastiera sale
+  var dolce = false;                // tastiera gia' aperta: si scivola di quanto basta, senza salti
   var daMostrare = false;           // vero dal tocco sul campo finche' non e' in vista, o finche' il dito non scorre
 
   function stile(el, nome, val) {
@@ -708,7 +709,13 @@ document.addEventListener('focusin', function(e) {
 
   function posiziona(prevista) {
     var vera = altezza(), k = vera || prevista, el = campo(), p, fisso = null;
-    if (!k) { ripristina(); return; }
+    if (!k) {
+      // Da un campo all'altro iOS puo' chiuderla e riaprirla: si aspetta, perche'
+      // togliere subito lo spazio in fondo farebbe saltare la pagina verso l'alto
+      clearTimeout(chiusura);
+      chiusura = setTimeout(function() { if (!altezza()) ripristina(); }, 350);
+      return;
+    }
     if (vera) ultima = { w: window.innerWidth, k: vera };
     if (!el || !daMostrare) return;
     var libero = schermo() - k;
@@ -723,7 +730,8 @@ document.addEventListener('focusin', function(e) {
       var radice = fisso || document.body;
       var gia = toccati.filter(function(t) { return t.el === radice; })[0];
       var base = gia ? gia.base : parseFloat(getComputedStyle(radice).paddingBottom) || 0;
-      stile(radice, 'paddingBottom', (base + k) + 'px');
+      var fondo = Math.max(base + k, gia ? parseFloat(radice.style.paddingBottom) : 0);
+      stile(radice, 'paddingBottom', fondo + 'px');
       if (!gia) toccati[toccati.length - 1].base = base;
     }
     // Di quanto manca perche' il campo sia tutto in vista
@@ -734,10 +742,13 @@ document.addEventListener('focusin', function(e) {
       return r.bottom > giu ? r.bottom - giu : 0;
     }
     for (p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-      if (p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(p).overflowY)) p.scrollTop += manca();
+      if (p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(p).overflowY)) {
+        if (dolce) { p.scrollBy({ top: manca(), behavior: 'smooth' }); return; }
+        p.scrollTop += manca();
+      }
       if (p === fisso) return;
     }
-    window.scrollBy(0, manca());
+    window.scrollBy({ top: manca(), behavior: dolce ? 'smooth' : 'auto' });
   }
 
   // iOS avvisa di un ridimensionamento anche mentre si scorre a mano: li' non
@@ -751,9 +762,19 @@ document.addEventListener('focusin', function(e) {
     if (daMostrare && altezza()) traPoco(250);
   });
   document.addEventListener('focusin', function() {
-    if (!campo()) return;
+    var el = campo();
+    if (!el) return;
     daMostrare = true;
-    if (altezza()) { traPoco(60); return; }   // tastiera gia' aperta: si passa da un campo all'altro
+    dolce = altezza() > 0;
+    if (dolce) {
+      // Si passa da un campo all'altro. Safari sposterebbe la pagina per conto
+      // suo prima di noi: per il solo istante del fuoco il campo gli risulta in
+      // cima, quindi non si muove. Torna al suo posto prima di essere disegnato.
+      var com = el.style.transform;
+      el.style.transform = 'translateY(-2000px)';
+      requestAnimationFrame(function() { el.style.transform = com; posiziona(0); traPoco(450); });
+      return;
+    }
     if (ultima.w === window.innerWidth) posiziona(ultima.k);
     traPoco(1000);                            // se la tastiera non arriva tutto torna com'era
   });
@@ -6819,7 +6840,7 @@ appCarica();
 
   <header>
     <div class="logo-area">
-      <h1 id="pbTitle">Allocazione</h1>
+      <h1>Allocazione</h1>
     </div>
     <button class="pf-hdr-btn" onclick="pbAzzera()" title="Azzera e ricomincia" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;">↺ Azzera</button>
   </header>
@@ -7692,7 +7713,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '114';
+var OROS_BUILD = '115';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -26904,8 +26925,6 @@ function pbTab(t){
     if (p) p.style.display = (x === t) ? 'block' : 'none';
     if (b) b.className = 'tab' + (x === t ? ' active' : '');
   });
-  var ti = document.getElementById('pbTitle');
-  if (ti) ti.textContent = t === 'A' ? 'Allocazione' : 'Gestione';
   document.getElementById('pbSelBox').style.display = t === 'B' ? '' : 'none';
   try { orosLsSet('oros_pb_tab', t); } catch(e) {}
   if (t === 'B') pbRGest();
