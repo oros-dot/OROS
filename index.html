@@ -3355,6 +3355,10 @@ input[type="date"]::-webkit-date-and-time-value {
    la riga delle tab. Qui non ci sono tab: va arrotondato come gli altri, con
    lo stesso raggio delle schede della lista. */
 #pageRaccolta .panel { border-radius:8px; }
+/* iPhone e iPad: la pagina e' corta e sotto l'ultima riga non c'era spazio per
+   portare il campo al centro. iOS spostava allora l'intero schermo, e la pagina
+   saltava all'apertura e alla chiusura della tastiera. */
+@media (pointer: coarse) { #pageRaccolta .container { padding-bottom:60vh; } }
 
 /* Tendina e campi devono avere la stessa altezza. .oros-sel-btn e' un <button>:
    non rientra nella regola iOS che porta gli input a 16px e restava piu' basso
@@ -7713,7 +7717,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '115';
+var OROS_BUILD = '116';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
