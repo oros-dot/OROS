@@ -1398,12 +1398,16 @@ document.addEventListener('focusin', function(e) {
     margin-left: 6px;
   }
 
+  /* Bottoni in alto a destra, uguali in ogni pagina: il riquadro compare solo al passaggio.
+     Solo dove c'e' un mouse: su iPhone il passaggio resterebbe acceso dopo il tocco. */
   .gear-btn {
+    position: relative; flex-shrink: 0; box-sizing: border-box;
     background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-dim);
+    border: 1px solid transparent;
+    color: var(--tv-muted);
     width: 36px;
     height: 36px;
+    padding: 0;
     border-radius: 8px;
     font-size: 16px;
     cursor: pointer;
@@ -1412,12 +1416,13 @@ document.addEventListener('focusin', function(e) {
     justify-content: center;
     transition: all 0.2s;
     opacity: 0.45;
+    -webkit-tap-highlight-color: transparent;
   }
-  .gear-btn:hover {
-    opacity: 1;
-    border-color: #7aa3ff;
-    color: #7aa3ff;
-    background: rgba(122,163,255,.08);
+  .gear-btn > svg:not(.ico-ing) { display: block; width: 15px; height: 15px; }
+  .gear-btn.on { opacity: 1; color: #7aa3ff; }
+  .gear-btn:active { opacity: 1; border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
+  @media (hover: hover) {
+    .gear-btn:hover { opacity: 1; border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
   }
 
   .ico-ing { width: .67em; height: .67em; }
@@ -2161,8 +2166,6 @@ body.has-sidebar #pageMeteo {
 
 /* ── pageMeteo — Outlook ── */
 #pageMeteo .section-title { color: var(--tv-muted); font-family: 'Inter', sans-serif; }
-#pageMeteo .gear-btn { border-color: var(--tv-bord); color: var(--tv-muted); }
-#pageMeteo .gear-btn:hover { border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
 
 #pageMeteo .met-hint { font-family: 'Inter', sans-serif; font-size: 12px; color: var(--tv-muted); line-height: 1.5; }
 
@@ -2233,11 +2236,9 @@ body.has-sidebar #pageMeteo {
 #pageMeteo .met-tgl.t-si b { color: var(--tv-green); }
 #pageMeteo .met-tgl.t-no b { color: var(--tv-red); }
 #pageMeteo .met-dati .met-hint { margin-top: 16px; }
-#pageMeteo .met-fine { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 18px; }
-#pageMeteo .met-esito { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
-#pageMeteo .met-esito.s1 { color: var(--tv-green); }
-#pageMeteo .met-esito.s2 { color: var(--tv-gold); }
-#pageMeteo .met-esito.s3 { color: var(--tv-red); }
+#pageMeteo .met-fine { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 18px; }
+#pageMeteo .met-fine .met-pill { grid-column: 2; }
+#pageMeteo .met-fine .met-salva { grid-column: 3; grid-row: 1; justify-self: end; }
 #pageMeteo .met-salva::after { top: auto; bottom: calc(100% + 7px); }
 #pageMeteo .met-salva.ok { color: var(--tv-green); border-color: var(--tv-green); }
 #pageMeteo .met-salva.ok::after { content: 'Salvato'; }
@@ -2266,7 +2267,8 @@ body.has-sidebar #pageMeteo {
 /* Card che girano come in Statistiche (stHeroFlip): la misura non cambia mai, dietro scorre solo il testo */
 #pageMeteo .met-gira { grid-column: span var(--sp); display: grid; min-width: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 #pageMeteo .met-gi { position: relative; display: grid; min-width: 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
-#pageMeteo .met-gi > div { min-width: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: none; }
+/* transition: st-card e st-pa animano il transform, e a giro finito il retro si rigirava una seconda volta */
+#pageMeteo .met-gi > div { min-width: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: none; transition: box-shadow .25s, border-color .25s; }
 #pageMeteo .met-gi > .met-retro {
   position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 8px;
   pointer-events: none; transform: rotateY(180deg); font-family: 'Inter', sans-serif;
@@ -2883,12 +2885,9 @@ body.has-sidebar #pageMeteo {
 #pageCSP .out-sub   { color: var(--tv-muted); font-family: 'Inter', sans-serif; }
 #pageCSP .perf-bar  { background: var(--tv-bord); }
 #pageCSP .perf-bar-fill { background: linear-gradient(90deg, var(--tv-green), #2962ff); }
-#pageCSP .gear-btn { border-color: transparent; color: var(--tv-muted); }
-#pageCSP .gear-btn:hover { border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
 
 /* Senza riquadro l'icona va riportata a filo col bordo destro della pagina */
-#pageCSP header > :last-child, #pageCC header > :last-child,
-#pageBOT header > :last-child, #pageCentro header > :last-child { margin-right: -10px; }
+header > .gear-btn, .hdr-btns { margin-right: -10px; }
 
 /* Compare table */
 #pageCSP .compare-table th { color: var(--tv-muted); border-color: var(--tv-bord); }
@@ -2981,8 +2980,6 @@ body.has-sidebar #pageMeteo {
 #pageCC .out-sub   { color: var(--tv-muted); font-family: 'Inter', sans-serif; }
 #pageCC .perf-bar  { background: var(--tv-bord); }
 #pageCC .perf-bar-fill { background: linear-gradient(90deg, var(--tv-green), #2962ff); }
-#pageCC .gear-btn { border-color: transparent; color: var(--tv-muted); }
-#pageCC .gear-btn:hover { border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
 
 /* Compare table */
 #pageCC .compare-table th { color: var(--tv-muted); border-color: var(--tv-bord); }
@@ -3127,8 +3124,6 @@ body.has-sidebar #pageMeteo {
 #pageCentro .out-value { color: var(--tv-green); font-family: 'Inter', sans-serif; }
 #pageCentro .out-label,
 #pageCentro .out-sub { color: var(--tv-muted); font-family: 'Inter', sans-serif; }
-#pageCentro .gear-btn { border-color: transparent; color: var(--tv-muted); }
-#pageCentro .gear-btn:hover { border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
 
 @media (max-width: 768px) {
   #pageCentro .panel-grid { grid-template-columns: 1fr !important; }
@@ -3243,8 +3238,6 @@ input[type="number"]:focus {
   letter-spacing: 1.5px;
   margin-top: 2px;
 }
-#pageBOT .gear-btn { border-color: transparent; color: var(--tv-muted); }
-#pageBOT .gear-btn:hover { border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
 #pageBOT .section-title { color: var(--tv-muted); font-family: 'Inter', sans-serif; }
 #pageBOT .field label { color: var(--tv-muted); font-family: 'Inter', sans-serif; }
 #pageBOT .field input {
@@ -3474,26 +3467,14 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
 /* ══════════════════════════════════════════════
    APPUNTI — note libere, una bacheca di post-it
    ══════════════════════════════════════════════ */
-/* Stesso bottone "+" del Portafoglio, nel colore della pagina */
-/* Bottoni in alto a destra di Portafoglio e Appunti: stesso hover degli
-   ingranaggi. !important serve a vincere sugli stili scritti nel tag.
-   Solo dove c'e' un mouse: su iPhone l'hover resterebbe acceso dopo il tocco. */
-.pf-hdr-btn, .app-add { transition: border-color .2s, color .2s, background .2s; }
-#cestSvuotaBtn:active { border-color: #7aa3ff; color: #7aa3ff; background: rgba(122,163,255,.08); }
+.pf-hdr-btn { transition: border-color .2s, color .2s, background .2s; }
 @media (hover: hover) {
-  .pf-hdr-btn:hover, .app-add:hover {
+  .pf-hdr-btn:hover {
     border-color: #7aa3ff !important;
     color: #7aa3ff !important;
     background: rgba(122,163,255,.08) !important;
   }
 }
-.app-add {
-  padding: 6px 14px; border-radius: 6px;
-  border: 1px solid var(--tv-bord); background: transparent;
-  color: var(--tv-muted); font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700;
-  line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-
 /* Bacheca */
 .app-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .app-card {
@@ -3673,7 +3654,6 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
   .app-griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .app-card { height: 160px; padding: 12px 13px; }
   .app-card-testo { --app-b: 12.5px; }
-  .app-add { padding: 8px 16px; font-size: 16px; }
 }
 
 /* ══════════════════════════════════════════════
@@ -3715,9 +3695,9 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
 .pf-hdr-btn[data-tip] { position: relative; }
 .pb-az { display: flex; align-items: center; justify-content: center; width: 40px; height: 32px; padding: 0; border: 1px solid var(--tv-bord); border-radius: 6px; background: transparent; color: var(--tv-muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pb-az:active { border-color: #7aa3ff; color: #7aa3ff; }
-.pf-hdr-btn[data-tip]::after { right: 0; top: calc(100% + 7px); }
+.pf-hdr-btn[data-tip]::after, .gear-btn[data-tip]::after { right: 0; top: calc(100% + 7px); }
 .oros-az::after { left: 0; bottom: calc(100% + 7px); }
-.oros-az::after, .pf-hdr-btn[data-tip]::after, .met-per::after {
+.oros-az::after, .pf-hdr-btn[data-tip]::after, .gear-btn[data-tip]::after, .met-per::after {
   content: attr(data-tip); position: absolute; z-index: 300;
   padding: 6px 11px; white-space: nowrap; pointer-events: none;
   background: var(--tv-surf); border: 1px solid var(--tv-bord); border-radius: 7px;
@@ -3729,7 +3709,7 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
   .oros-az:hover { border-color: rgba(var(--az), .45); }
   .oros-az:hover svg { opacity: 1; }
   .met-per:hover { color: #7aa3ff; opacity: 1; }
-  .oros-az:hover::after, .pf-hdr-btn[data-tip]:hover::after, .met-per:hover::after { opacity: 1; visibility: visible; transition-delay: .45s; }
+  .oros-az:hover::after, .pf-hdr-btn[data-tip]:hover::after, .gear-btn[data-tip]:hover::after, .met-per:hover::after { opacity: 1; visibility: visible; transition-delay: .45s; }
 }
 @media (pointer: coarse) { .oros-az { width: 48px; height: 36px; } }
 /* Dividendo di CSP e CC: la pillola sta fra i pulsanti su iPhone, accanto a
@@ -3774,13 +3754,7 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
    STORICO — i filtri in un'unica tendina, a scelta multipla
    ══════════════════════════════════════════════ */
 .sto-flt { position: relative; display: inline-flex; }
-.sto-flt-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 29px; min-width: 36px; padding: 0 10px; box-sizing: border-box;
-  border-radius: 6px; border: 1px solid var(--tv-bord); background: transparent; color: var(--tv-muted);
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.sto-flt-btn.on { color: #7aa3ff; border-color: rgba(122,163,255,.5); }
+#storiaFltBtn.on { width: auto; padding: 0 10px; gap: 6px; }
 .sto-flt-sel { display: inline-flex; align-items: center; gap: 5px; }
 .sto-flt-sel:empty { display: none; }
 .sto-flt-sel svg { width: 11px; height: 11px; }
@@ -4956,11 +4930,11 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
     <div>
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;background:#7aa3ff;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Inter',sans-serif;">Portafoglio</h2>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button class="pf-hdr-btn" onclick="pfManualOpen()" style="padding:6px 14px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;line-height:1;" title="Aggiungi operazione manuale">+</button>
-      <button class="pf-hdr-btn" id="pfPrivBtn" onclick="pfPrivToggle()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;line-height:1;" title="Nascondi i valori" aria-label="Nascondi i valori" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17.7 17.7 0 0 1-3.2 4.3"/><path d="M6.6 6.6C3.6 8.6 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button>
-      <button class="pf-hdr-btn" data-tip="Esporta portafoglio" onclick="dataExport('portafoglio')" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" aria-label="Esporta portafoglio"><svg style="display:block" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
-      <button class="pf-hdr-btn" data-tip="Importa portafoglio" onclick="document.getElementById('pfImportFile').click()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" aria-label="Importa portafoglio"><svg style="display:block" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg></button>
+    <div class="hdr-btns">
+      <button class="gear-btn" onclick="pfManualOpen()" title="Aggiungi operazione manuale" aria-label="Aggiungi operazione manuale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="gear-btn" id="pfPrivBtn" onclick="pfPrivToggle()" title="Nascondi i valori" aria-label="Nascondi i valori" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17.7 17.7 0 0 1-3.2 4.3"/><path d="M6.6 6.6C3.6 8.6 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button>
+      <button class="gear-btn" data-tip="Esporta portafoglio" onclick="dataExport('portafoglio')" aria-label="Esporta portafoglio"><svg style="display:block" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
+      <button class="gear-btn" data-tip="Importa portafoglio" onclick="document.getElementById('pfImportFile').click()" aria-label="Importa portafoglio"><svg style="display:block" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg></button>
       <input type="file" id="pfImportFile" accept="application/json,.json" style="display:none;" onchange="dataImport('portafoglio', this)">
     </div>
   </div>
@@ -5185,10 +5159,10 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
     <div>
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;background:#7aa3ff;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Inter',sans-serif;">Statistiche</h2>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button class="pf-hdr-btn" id="stPrivBtn" onclick="stPrivToggle()" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;line-height:1;" title="Nascondi i valori" aria-label="Nascondi i valori" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <div class="hdr-btns">
+      <button class="gear-btn" id="stPrivBtn" onclick="stPrivToggle()" title="Nascondi i valori" aria-label="Nascondi i valori" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <div class="st-exp" id="stExp">
-        <button class="pf-hdr-btn" id="stExpBtn" type="button" onclick="stExpToggle(event)" style="padding:6px 12px;border-radius:6px;border:1px solid var(--tv-bord);background:transparent;color:var(--tv-muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;line-height:1;" title="Esporta" aria-label="Esporta" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
+        <button class="gear-btn" id="stExpBtn" type="button" onclick="stExpToggle(event)" title="Esporta" aria-label="Esporta" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
         <div class="st-exp-m" id="stExpMenu" role="menu">
           <button type="button" class="st-exp-i" role="menuitem" onclick="stExpPdf()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#f0965c"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span>Report PDF</span></button>
           <button type="button" class="st-exp-i" role="menuitem" onclick="stExpXlsx()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#26a69a"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg><span>Excel</span></button>
@@ -5221,7 +5195,7 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
     <div>
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;background:#7aa3ff;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Inter',sans-serif;">Appunti</h2>
     </div>
-    <button class="app-add" onclick="appNuova()" title="Nuovo appunto" aria-label="Nuovo appunto">+</button>
+    <div class="hdr-btns"><button class="gear-btn" onclick="appNuova()" title="Nuovo appunto" aria-label="Nuovo appunto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>
 
   <div id="appBoard"></div>
@@ -6629,9 +6603,9 @@ appCarica();
     <div>
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;background:#7aa3ff;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Inter',sans-serif;">Storico Simulazioni</h2>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;">
+    <div class="hdr-btns">
       <div class="sto-flt" id="storiaFlt">
-        <button type="button" id="storiaFltBtn" class="pf-hdr-btn sto-flt-btn" onclick="storiaFltApri()" aria-haspopup="true" aria-expanded="false" title="Filtra" aria-label="Filtra"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1.5 2.2h11l-4.3 5.1v4.1l-2.4 1.3V7.3z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><span class="sto-flt-sel" id="storiaFltSel"></span></button>
+        <button type="button" id="storiaFltBtn" class="gear-btn" onclick="storiaFltApri()" aria-haspopup="true" aria-expanded="false" title="Filtra" aria-label="Filtra"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1.5 2.2h11l-4.3 5.1v4.1l-2.4 1.3V7.3z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><span class="sto-flt-sel" id="storiaFltSel"></span></button>
         <div class="sto-flt-pop" role="menu" aria-label="Filtra lo storico">
           <button type="button" class="sto-flt-opt sel" data-f="all" role="menuitemcheckbox" aria-checked="true" onclick="storiaSetFilter('all')"><span class="sto-flt-chk"></span>Tutti</button>
           <button type="button" class="sto-flt-opt" data-f="csp" role="menuitemcheckbox" aria-checked="false" onclick="storiaSetFilter('csp')"><span class="sto-flt-chk"></span><svg width="10" height="13" viewBox="0 0 11 14" fill="none" style="color:#26a69a;"><path d="M6.5 0.5L0.5 7.5H5.5L4.5 13.5L10.5 6.5H5.5L6.5 0.5Z" fill="currentColor" opacity="0.8"/></svg>CSP</button>
@@ -6658,7 +6632,7 @@ appCarica();
 <div class="sc-wrap" style="max-width:1200px;padding:32px 24px;">
   <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
     <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;color:#7aa3ff;font-family:'Inter',sans-serif;">Cestino</h2>
-    <button type="button" id="cestSvuotaBtn" class="pf-hdr-btn sto-flt-btn" style="font-family:'Inter',sans-serif;font-size:12px;font-weight:600;" onclick="cestSvuota()"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 3.6h10M5 3.6V2.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.1M3.2 3.6l.55 7.9a1 1 0 0 0 1 .95h4.5a1 1 0 0 0 1-.95l.55-7.9M5.8 6.2v3.8M8.2 6.2v3.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg>Svuota cestino</button>
+    <div class="hdr-btns"><button type="button" id="cestSvuotaBtn" class="gear-btn" title="Svuota cestino" aria-label="Svuota cestino" onclick="cestSvuota()"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 3.6h10M5 3.6V2.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.1M3.2 3.6l.55 7.9a1 1 0 0 0 1 .95h4.5a1 1 0 0 0 1-.95l.55-7.9M5.8 6.2v3.8M8.2 6.2v3.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg></button></div>
   </div>
   <div id="cestContainer"></div>
 </div>
@@ -6794,7 +6768,7 @@ appCarica();
     <div>
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;background:#7aa3ff;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:'Inter',sans-serif;">Outlook</h2>
     </div>
-    <div style="display:flex;gap:8px;">
+    <div class="hdr-btns">
       <button class="gear-btn" id="meteoPasteBtn" title="Incolla i dati da Claude" onclick="meteoIncolla()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 12h6M9 16h6"/></svg></button>
       <button class="gear-btn" id="meteoGearBtn" title="Impostazioni" onclick="document.getElementById('meteoGearOverlay').style.display='block'"><svg class="ico-ing" aria-hidden="true"><use href="#icoIng"/></svg></button>
     </div>
@@ -6895,7 +6869,7 @@ appCarica();
       </div>
     </div>
     <div class="met-fine">
-      <span class="met-esito" id="meteoEsito"></span>
+      <span class="met-pill" id="meteoEsito" style="display:none;"></span>
       <button type="button" class="pf-hdr-btn pb-az met-salva" id="meteoBtnSalva" data-tip="Salva" aria-label="Salva" onclick="meteoSalva()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button>
     </div>
     <div id="meteoSalvaHint" style="display:none;">Mancano dei dati: completa i 5 semafori e il quadrante prima di salvare.</div>
@@ -6937,7 +6911,7 @@ appCarica();
     <div class="logo-area">
       <h1>Allocazione</h1>
     </div>
-    <button type="button" class="pf-hdr-btn pb-az" data-tip="Azzera" aria-label="Azzera" onclick="pbAzzera()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21l-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="M5 11l9 9"/></svg></button>
+    <button type="button" class="gear-btn" data-tip="Azzera" aria-label="Azzera" onclick="pbAzzera()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21l-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="M5 11l9 9"/></svg></button>
   </header>
 
   <div class="tabs-row schede">
@@ -7808,7 +7782,7 @@ function orosCfgModaleSync() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '123';
+var OROS_BUILD = '124';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -16954,7 +16928,7 @@ function meteoRecalc() {
   var pill = document.getElementById('meteoPill');
   if (pill) { pill.className = 'met-pill' + (st ? ' s' + st : ''); pill.textContent = st ? METEO_STATI[st] : '—'; }
   var es = document.getElementById('meteoEsito');
-  if (es) { es.className = 'met-esito s' + st; es.textContent = st ? METEO_STATI[st] : ''; }
+  if (es) { es.className = 'met-pill s' + st; es.textContent = st ? METEO_STATI[st] : ''; es.style.display = st ? '' : 'none'; }
   var parla = document.getElementById('meteoParla');
   if (parla) parla.innerHTML = o ? meteoFormatOut(o) : '<p class="met-hint">Inserisci i dati: l\u2019outlook compare qui.</p>';
   var copia = document.getElementById('meteoCopiaBtn');
@@ -19344,8 +19318,7 @@ function pfPrivBtnSync() {
     b.innerHTML = ico;
     b.setAttribute('data-ico', pfPriv ? 'no' : 'si');
   }
-  b.style.color       = pfPriv ? '#3d9bff' : 'var(--tv-muted)';
-  b.style.borderColor = pfPriv ? 'rgba(61,155,255,0.5)' : 'var(--tv-bord)';
+  b.classList.toggle('on', pfPriv);
   b.title = pfPriv ? 'Mostra i valori' : 'Nascondi i valori';
   b.setAttribute('aria-label', b.title);
   b.setAttribute('aria-pressed', pfPriv ? 'true' : 'false');
@@ -21982,8 +21955,7 @@ function stPrivBtnSync() {
     b.innerHTML = pfPriv ? PF_ICO_OCCHIO_NO : PF_ICO_OCCHIO;
     b.setAttribute('data-ico', pfPriv ? 'no' : 'si');
   }
-  b.style.color       = pfPriv ? '#3d9bff' : 'var(--tv-muted)';
-  b.style.borderColor = pfPriv ? 'rgba(61,155,255,0.5)' : 'var(--tv-bord)';
+  b.classList.toggle('on', pfPriv);
   b.title = pfPriv ? 'Mostra i valori' : 'Nascondi i valori';
   b.setAttribute('aria-label', b.title);
   b.setAttribute('aria-pressed', pfPriv ? 'true' : 'false');
@@ -23576,8 +23548,7 @@ function stGrPaesiRend(d) {
 function stExpBtnSync(aperto) {
   var b = document.getElementById('stExpBtn');
   if (!b) return;
-  b.style.color = aperto ? '#3d9bff' : 'var(--tv-muted)';
-  b.style.borderColor = aperto ? 'rgba(61,155,255,0.5)' : 'var(--tv-bord)';
+  b.classList.toggle('on', aperto);
   b.setAttribute('aria-expanded', aperto ? 'true' : 'false');
 }
 function stExpToggle(e) {
