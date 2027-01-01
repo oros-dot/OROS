@@ -3526,7 +3526,8 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
    STORICO — i filtri in un'unica tendina, a scelta multipla
    ══════════════════════════════════════════════ */
 .sto-flt { position: relative; display: inline-flex; }
-#storiaFltBtn.on { width: auto; padding: 0 10px; gap: 6px; }
+#storiaFltBtn.on, #stTipiBtn.on { width: auto; padding: 0 10px; gap: 6px; }
+@media (max-width: 400px) { #stTipiBtn.on { padding: 0 5px; gap: 4px; } #stTipiSel { gap: 3px; } }
 .sto-flt-sel { display: inline-flex; align-items: center; gap: 5px; }
 .sto-flt-sel:empty { display: none; }
 .sto-flt-sel svg { width: 11px; height: 11px; }
@@ -3632,7 +3633,7 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
    STATISTICHE — grafici delle operazioni chiuse
    ══════════════════════════════════════════════ */
 
-/* Riga filtri: stessa barra delle pillole del Portafoglio */
+/* Riga del P&L: stessa barra delle pillole del Portafoglio */
 #stSummaryRow {
   position: sticky; top: 0; z-index: 30;
   background: var(--tv-bg);
@@ -3647,20 +3648,10 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
   padding: 5px 12px; border-radius: 20px;
   border: 1px solid var(--tv-bord); background: transparent;
   font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600;
-  color: var(--tv-text); cursor: pointer; transition: all 0.15s;
-  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  color: var(--tv-text); cursor: default; pointer-events: none; user-select: none; -webkit-user-select: none;
 }
-.st-pill.on { border-color: rgba(61,155,255,0.5); background: rgba(61,155,255,0.08); color: #3d9bff; }
-.st-pill.st-fissa { cursor: default; pointer-events: none; }
-.st-pill.st-off { opacity: .45; }
-.st-pill.st-off .st-pl-n { text-decoration: line-through; }
-.st-pill i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .st-pill .st-pl-l { color: var(--tv-muted); font-size: 10px; letter-spacing: 0.5px; font-weight: 400; }
 .st-pill .st-pl-v { font-weight: 700; }
-@media (hover: hover) {
-  .st-pill:hover { border-color: rgba(61,155,255,0.5); }
-}
-.st-sep { color: var(--tv-bord); font-size: 14px; margin: 0 2px; }
 
 /* Griglia delle card */
 #pageStatistiche .st-grid {
@@ -4067,9 +4058,11 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
   .st-pa-r { font-size: 10px; gap: 2px 8px; }
 }
 
-/* ── Calendario: pillola e riquadro dal / al ── */
-.st-pill.st-cal { gap: 7px; }
-.st-pill.st-cal .st-pl-v { font-variant-numeric: tabular-nums; }
+/* ── Filtro data: tendina con tutto, YTD, anni e dal / al ── */
+#stCalBox .sto-flt-opt.sel { color: #7aa3ff; }
+#stCalBox.per { width: 284px; }
+#stCalBox .st-cal-g { margin: 6px 4px 4px; }
+#stCalBox:not(.per) .st-cal-g { display: none; }
 .st-cal-box {
   position: absolute; z-index: 20; width: 284px; max-width: 100%; box-sizing: border-box; padding: 6px;
   display: none; font-family: 'Inter', sans-serif;
@@ -4113,7 +4106,7 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
 .st-dp-b:focus, .st-mov-s:focus, .st-mov-ok:focus, .st-mov-x:focus, .st-dp button:focus { outline: none; }
 .st-dp-b:focus-visible, .st-mov-s:focus-visible, .st-mov-ok:focus-visible, .st-mov-x:focus-visible, .st-dp button:focus-visible { box-shadow: 0 0 0 2px rgba(61,155,255,.45); }
 /* Su iPhone e iPad i campi vanno a 16px (niente zoom): il riquadro delle date si allarga */
-@media screen and (-webkit-min-device-pixel-ratio: 0) and (max-width: 1024px) { .st-cal-box { width: 324px; } }
+@media screen and (-webkit-min-device-pixel-ratio: 0) and (max-width: 1024px) { .st-cal-box, #stCalBox.per { width: 324px; } }
 @media (hover: hover) { .st-dp-b:hover { opacity: 1; color: var(--tv-text); } .st-dp-b.on:hover { color: #7aa3ff; } }
 
 /* Calendario a comparsa */
@@ -4914,6 +4907,21 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
   <header>
     <h1 class="pag-tit">Statistiche</h1>
     <div class="hdr-btns">
+      <div class="sto-flt" id="stTipi">
+        <button type="button" id="stTipiBtn" class="gear-btn" onclick="stTipiApri()" aria-haspopup="true" aria-expanded="false" data-tip="Filtra" aria-label="Filtra"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1.5 2.2h11l-4.3 5.1v4.1l-2.4 1.3V7.3z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><span class="sto-flt-sel" id="stTipiSel"></span></button>
+        <div class="sto-flt-pop" id="stTipiOpt" role="menu" aria-label="Filtra le statistiche"></div>
+      </div>
+      <div class="sto-flt" id="stPer">
+        <button type="button" id="stPerBtn" class="gear-btn" onclick="stCalToggle()" aria-haspopup="true" aria-expanded="false" data-tip="Periodo" aria-label="Periodo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+        <div class="sto-flt-pop" id="stCalBox" data-no-swipe>
+          <div id="stPerOpt" role="menu" aria-label="Periodo"></div>
+          <div class="st-cal-g">
+            <div class="st-cal-f st-dp-f"><span>Dal</span><div class="st-dp-r"><input type="text" id="stCalDal" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Dal" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="stCalDal" onclick="stDpApri(event, 'stCalDal')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div>
+            <div class="st-cal-f st-dp-f"><span>Al</span><div class="st-dp-r"><input type="text" id="stCalAl" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Al" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="stCalAl" onclick="stDpApri(event, 'stCalAl')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div>
+            <button type="button" class="st-cal-x" id="stCalX" onclick="stCalAzzera()" title="Togli le date" aria-label="Togli le date">×</button>
+          </div>
+        </div>
+      </div>
       <button class="gear-btn" id="stPrivBtn" onclick="stPrivToggle()" data-tip="Nascondi i valori" aria-label="Nascondi i valori" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <div class="st-exp" id="stExp">
         <button class="gear-btn" id="stExpBtn" type="button" onclick="stExpToggle(event)" data-tip="Esporta" aria-label="Esporta" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
@@ -4925,16 +4933,8 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
     </div>
   </header>
 
-  <!-- Filtri e P&L: stessa barra del Portafoglio -->
-  <div id="stSummaryRow"><div id="stPills"></div>
-    <div id="stCalBox" class="st-cal-box" data-no-swipe>
-      <div class="st-cal-g">
-        <div class="st-cal-f st-dp-f"><span>Dal</span><div class="st-dp-r"><input type="text" id="stCalDal" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Dal" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="stCalDal" onclick="stDpApri(event, 'stCalDal')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div>
-        <div class="st-cal-f st-dp-f"><span>Al</span><div class="st-dp-r"><input type="text" id="stCalAl" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Al" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="stCalAl" onclick="stDpApri(event, 'stCalAl')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div>
-        <button type="button" class="st-cal-x" id="stCalX" onclick="stCalAzzera()" title="Togli le date" aria-label="Togli le date">×</button>
-      </div>
-    </div>
-  </div>
+  <!-- P&L: stessa barra del Portafoglio -->
+  <div id="stSummaryRow"><div id="stPills"></div></div>
 
   <div id="stBody"></div>
 
@@ -7459,7 +7459,7 @@ function orosCfgFromCloud() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '127';
+var OROS_BUILD = '128';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -19677,7 +19677,8 @@ var ST = {
   timers: [],
   anno: 'tutti',       // filtro periodo: 'tutti' o un anno
   dal: null, al: null, // filtro per date (mezzanotte locale), alternativo all'anno
-  calAperto: false,
+  calAperto: false,    // tendina della data
+  calPer: false,       // dentro la tendina, i campi dal / al
   paeseSel: null,      // paese di cui si vedono le operazioni
   tipi: { csp: true, cc: true, div: true, bot: true, manual: true },
   tutte: [],           // tutte le chiuse
@@ -19863,11 +19864,12 @@ function stTipiPresenti(ops) {
   return ST_ORD_TIPI.filter(function(t) { return ops.some(function(o) { return o.tipo === t; }); });
 }
 function stFiltriValidi() {
-  if (ST.anno !== 'tutti' && stAnni(ST.tutte).indexOf(ST.anno) < 0) ST.anno = 'tutti';
+  // L'anno in corso (YTD) vale anche prima della sua prima operazione
+  if (ST.anno !== 'tutti' && ST.anno !== new Date().getFullYear() && stAnni(ST.tutte).indexOf(ST.anno) < 0) ST.anno = 'tutti';
   var pres = stTipiPresenti(ST.tutte);
   if (pres.length && !pres.some(function(t) { return ST.tipi[t]; })) pres.forEach(function(t) { ST.tipi[t] = true; });
 }
-// Il periodo vale per la data di apertura, come i divisori del Portafoglio e le pillole degli anni
+// Il periodo vale per la data di apertura, come i divisori del Portafoglio e gli anni del filtro
 function stFiltra(ops) {
   var fineAl = ST.al != null ? stGiornoDopo(ST.al) : null;
   return ops.filter(function(o) {
@@ -20365,46 +20367,71 @@ function stTileHtml(k, i, col) {
     '</div></div></div>';
 }
 
-// ── Barra dei filtri ───────────────────────────────────────────
+// ── Barra del P&L e tendine dei filtri, in testata ─────────────
+// Strategie: i simboli sono quelli della tendina dello Storico; le manuali
+// non stanno la', e prendono il + di "Aggiungi operazione manuale".
+function stTipoIco(t) {
+  var s = document.querySelector('#storiaFlt [data-f="' + t + '"] svg');
+  return s ? s.outerHTML : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="color:' + ST_TIPI[t].col + ';"><path d="M12 4v16M4 12h16"/></svg>';
+}
+var ST_PER_ICO = {
+  tutto: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
+  ytd:   '<path d="M4 5v14M9 12h11M15 7l5 5-5 5"/>',
+  anno:  '<path d="M4 5v14M20 5v14M8 12h8"/>',
+  per:   '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/>'
+};
+function stPerTesto() {
+  if (stCalAttivo()) return stCalTesto();
+  return ST.anno === 'tutti' ? '' : ST.anno === new Date().getFullYear() ? 'YTD' : String(ST.anno);
+}
 function stRenderPills() {
   var el = document.getElementById('stPills');
   if (!el) return;
-  var anni = stAnni(ST.tutte), pres = stTipiPresenti(ST.tutte);
-  var sep = '<span class="st-sep">·</span>';
-  var h = '<div class="st-pills">';
-  if (anni.length > 1) {
-    h += '<span class="st-pill' + (ST.anno === 'tutti' && !stCalAttivo() ? ' on' : '') + '" role="button" onclick="stSetAnno(\'tutti\')">Tutto</span>';
-    anni.forEach(function(a) {
-      h += '<span class="st-pill' + (ST.anno === a ? ' on' : '') + '" role="button" onclick="stSetAnno(' + a + ')">' + a + '</span>';
-    });
-    h += sep;
-  }
-  if (pres.length > 1) {
-    pres.forEach(function(t) {
-      h += '<span class="st-pill' + (ST.tipi[t] ? '' : ' st-off') + '" role="button" aria-pressed="' + (ST.tipi[t] ? 'true' : 'false') + '" onclick="stToggleTipo(\'' + t + '\')"><i style="background:' + ST_TIPI[t].col + ';"></i><span class="st-pl-n">' + ST_TIPI[t].nome + '</span></span>';
-    });
-    h += sep;
-  }
-  var d = ST.d || {};
-  var ok = d.n > 0;
+  var d = ST.d || {}, ok = d.n > 0, per = stPerTesto();
   var col = (!ok || pfPriv) ? 'var(--tv-muted)' : (d.netto >= 0 ? '#26a69a' : 'var(--tv-red)');
-  h += '<span class="st-pill st-fissa" id="stBoxTot">' +
-         '<span class="st-pl-l">P&amp;L netto</span><span class="st-pl-v" style="color:' + col + ';">' + (ok ? stEur(d.netto, true) : '—') + '</span></span>';
-  var cal = stCalAttivo();
-  h += '<span class="st-pill st-cal' + (cal || ST.calAperto ? ' on' : '') + '" id="stCalBtn" role="button" title="Filtra per date" aria-label="Filtra per date" onclick="stCalToggle(event)">' +
-         ST_ICO_CAL + (cal ? '<span class="st-pl-v">' + stCalTesto() + '</span>' : '') + '</span>';
-  h += '</div>';
-  el.innerHTML = h;
+  el.innerHTML = '<div class="st-pills"><span class="st-pill" id="stBoxTot">' +
+    '<span class="st-pl-l">P&amp;L netto' + (per ? ' · ' + per : '') + '</span><span class="st-pl-v" style="color:' + col + ';">' + (ok ? stEur(d.netto, true) : '—') + '</span></span></div>';
+
+  // Strategie: scelta multipla, come nello Storico
+  var pres = stTipiPresenti(ST.tutte), scelti = stTipiScelti();
+  var voce = function(f, on, dentro) {
+    return '<button type="button" class="sto-flt-opt' + (on ? ' sel' : '') + '" data-f="' + f + '" role="menuitemcheckbox" aria-checked="' + on + '" onclick="stSetTipo(\'' + f + '\')"><span class="sto-flt-chk"></span>' + dentro + '</button>';
+  };
+  document.getElementById('stTipiOpt').innerHTML = voce('all', !scelti.length, 'Tutti') +
+    pres.map(function(t) { return voce(t, scelti.indexOf(t) >= 0, stTipoIco(t) + ST_TIPI[t].nome); }).join('');
+  document.getElementById('stTipiSel').innerHTML = scelti.map(stTipoIco).join('');
+  document.getElementById('stTipiBtn').classList.toggle('on', scelti.length > 0);
+
+  // Periodo: una scelta sola. Gli anni passati solo se ce n'e' piu' di uno
+  var ora = new Date().getFullYear(), cal = stCalAttivo(), anni = stAnni(ST.tutte);
+  var riga = function(ico, on, azione, testo) {
+    return '<button type="button" class="sto-flt-opt' + (on ? ' sel' : '') + '" role="menuitemradio" aria-checked="' + on + '" onclick="' + azione + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ST_PER_ICO[ico] + '</svg>' + testo + '</button>';
+  };
+  document.getElementById('stPerOpt').innerHTML =
+    riga('tutto', ST.anno === 'tutti' && !cal, 'stSetAnno(\'tutti\')', 'Tutto') +
+    riga('ytd', ST.anno === ora, 'stSetAnno(' + ora + ')', 'YTD, da inizio anno') +
+    (anni.length > 1 ? anni.filter(function(a) { return a !== ora; }).map(function(a) { return riga('anno', ST.anno === a, 'stSetAnno(' + a + ')', a); }).join('') : '') +
+    riga('per', cal, 'stPerScegli()', 'Scegli il periodo');
+  document.getElementById('stPerBtn').classList.toggle('on', !!per);
 }
+// Apre o chiude una tendina; se uscirebbe a sinistra dello schermo, rientra
+function stPopMostra(id, apri) {
+  var w = document.getElementById(id), p = w.querySelector('.sto-flt-pop');
+  w.classList.toggle('open', apri);
+  w.querySelector('.gear-btn').setAttribute('aria-expanded', apri ? 'true' : 'false');
+  if (!apri) return;
+  p.style.right = '';
+  var x = p.getBoundingClientRect().left;
+  if (x < 8) p.style.right = Math.floor(x - 8) + 'px';
+}
+function stTipiApri() { stPopMostra('stTipi', !document.getElementById('stTipi').classList.contains('open')); }
 function stSetAnno(a) {
-  a = (a === 'tutti') ? 'tutti' : +a;
-  // Secondo tocco sull'anno gia' scelto: si torna a Tutto
-  if (a !== 'tutti' && a === ST.anno && !stCalAttivo()) a = 'tutti';
   ST.anno = a;
   ST.dal = ST.al = null;   // anno e date sono due modi di scegliere il periodo: vale l'ultimo
   ST.calAperto = false;
   stRender({ anim: false });
 }
+function stPerScegli() { ST.calPer = true; stCalSync(); }
 
 // ── Calendario: periodo libero dal / al ────────────────────────
 var ST_ICO_CAL = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
@@ -20433,42 +20460,20 @@ function stCalRiempi() {
   if (x) x.style.visibility = stCalAttivo() ? 'visible' : 'hidden';
 }
 function stCalSync() {
-  var box = document.getElementById('stCalBox');
-  if (!box) return;
-  var era = box.style.display === 'block';
-  box.style.display = ST.calAperto ? 'block' : 'none';
-  if (!ST.calAperto) { if (ST_DP.id === 'stCalDal' || ST_DP.id === 'stCalAl') stDpChiudi(); return; }
-  stCalRiempi();
-  // Sempre centrato sotto la sua pillola, con o senza le date scritte dentro
-  if (!era) ST.calY = stCalScrollY();
-  stCalPosiziona(era);
-  stDpPosiziona();
+  if (!ST.calAperto) { if (ST_DP.id === 'stCalDal' || ST_DP.id === 'stCalAl') stDpChiudi(); }
+  else stCalRiempi();
+  document.getElementById('stCalBox').classList.toggle('per', ST.calPer);
+  stPopMostra('stPer', ST.calAperto);
+  if (ST.calAperto) stDpPosiziona();
 }
-function stCalScrollY() {
-  var pg = document.getElementById('pageStatistiche');
-  if (pg && getComputedStyle(pg).position === 'fixed') return pg.scrollTop;
-  return window.pageYOffset || (document.scrollingElement && document.scrollingElement.scrollTop) || 0;
-}
-function stCalPosiziona(scivola) {
-  var box = document.getElementById('stCalBox'), pill = document.getElementById('stCalBtn');
-  if (!box || !pill || box.style.display === 'none') return;
-  var max = box.parentNode.clientWidth - box.offsetWidth;
-  // Si sposta piano quando la pillola cambia larghezza; all'apertura e' subito al suo posto
-  box.style.transition = (scivola && !ST.rm) ? 'left .25s cubic-bezier(.2,.8,.2,1), top .25s cubic-bezier(.2,.8,.2,1)' : 'none';
-  box.style.top  = (pill.offsetTop + pill.offsetHeight + 6) + 'px';
-  box.style.left = Math.round(Math.max(0, Math.min(pill.offsetLeft + (pill.offsetWidth - box.offsetWidth) / 2, max))) + 'px';
-  if (scivola && stDpAperto()) setTimeout(stDpPosiziona, 270);
-}
-function stCalToggle(e) {
-  if (e && e.stopPropagation) e.stopPropagation();
+function stCalToggle() {
   ST.calAperto = !ST.calAperto;
-  stRenderPills();
+  ST.calPer = stCalAttivo();
   stCalSync();
 }
 function stCalChiudi() {
   if (!ST.calAperto) return;
   ST.calAperto = false;
-  stRenderPills();
   stCalSync();
 }
 // Mentre si scrive, la data vale appena l'anno ha quattro cifre; uscendo dal
@@ -20506,25 +20511,17 @@ function stCalAzzera() {
   ST.calAperto = false;   // tolto il filtro, il riquadro se ne va da solo
   stRender({ anim: false });
 }
+// Le tendine si chiudono toccando altrove
 document.addEventListener('click', function(e) {
-  if (!ST.calAperto) return;
   var t = e.target;
-  if (t && t.closest && t.closest('#stCalBox, #stCalBtn, #stDp')) return;
-  stCalChiudi();
+  if (!t || !t.closest) return;
+  if (!t.closest('#stTipi')) stPopMostra('stTipi', false);
+  if (!t.closest('#stPer, #stDp')) stCalChiudi();
 }, true);
-window.addEventListener('resize', function() { if (ST.calAperto) stCalPosiziona(); stDpPosiziona(); });
-// Con le date scritte, scendendo nella pagina di un bel tratto il riquadro se ne
-// va e resta la pillola azzurra con le date. Un piccolo movimento non lo chiude.
-var ST_CAL_SCENDI = 140;
-document.addEventListener('scroll', function(e) {
-  if (!ST.calAperto || !stCalAttivo()) return;
-  var t = e.target, pg = document.getElementById('pageStatistiche');
-  if (t !== document && t !== document.documentElement && t !== document.body && t !== pg) return;
-  var y = stCalScrollY();
-  if (ST.calY == null || y < ST.calY) ST.calY = y;
-  if (y - ST.calY > ST_CAL_SCENDI) stCalChiudi();
-}, { passive: true, capture: true });
-
+window.addEventListener('resize', function() {
+  ['stTipi', 'stPer'].forEach(function(id) { if (document.getElementById(id).classList.contains('open')) stPopMostra(id, true); });
+  stDpPosiziona();
+});
 // ── Calendario a comparsa: lo stesso per tutte le date di OROS ──
 // Lavora su un campo di testo (id) oppure su un bottone che mostra la data
 // (btn: el, valore, scegli e, per le opzioni, il terzo venerdi').
@@ -20747,13 +20744,18 @@ function stDpClic(e) {
     if (!(ST_DP.btn && ST_DP.btn.el.contains(t))) stDpChiudi();
   }, true);
 })();
-function stToggleTipo(t) {
-  if (!ST_TIPI[t]) return;
-  var pres = stTipiPresenti(ST.tutte);
-  var accesi = pres.filter(function(x) { return ST.tipi[x]; });
-  // L'ultima strategia accesa non si spegne: il secondo tocco le riaccende tutte
-  if (ST.tipi[t] && accesi.length === 1) pres.forEach(function(x) { ST.tipi[x] = true; });
-  else ST.tipi[t] = !ST.tipi[t];
+// Strategie scelte nel filtro; vuoto = tutte
+function stTipiScelti() {
+  var pres = stTipiPresenti(ST.tutte), s = pres.filter(function(t) { return ST.tipi[t]; });
+  return s.length < pres.length ? s : [];
+}
+// "Tutti" azzera, ogni altra voce si accende e si spegne da sola.
+// Spente o accese tutte, si torna a vedere tutto.
+function stSetTipo(f) {
+  var s = stTipiScelti(), i = s.indexOf(f);
+  if (f === 'all') s = []; else if (i >= 0) s.splice(i, 1); else s.push(f);
+  if (s.length === stTipiPresenti(ST.tutte).length) s = [];
+  ST_ORD_TIPI.forEach(function(t) { ST.tipi[t] = !s.length || s.indexOf(t) >= 0; });
   stRender({ anim: false });
 }
 
@@ -23945,6 +23947,7 @@ function statOpenPage() {
 function statChiudi() {
   stRendSalva();
   stExpChiudi();
+  stPopMostra('stTipi', false);
   stCalChiudi();
   stDpChiudi();
   stStop();
