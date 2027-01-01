@@ -2209,7 +2209,7 @@ body.has-sidebar #pageMeteo {
 #pageMeteo .met-fine { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 18px; }
 #pageMeteo .met-fine .met-pill { grid-column: 2; }
 #pageMeteo .met-fine .met-salva { grid-column: 3; grid-row: 1; justify-self: end; }
-#pageMeteo .met-salva::after { top: auto; bottom: calc(100% + 7px); }
+#pageMeteo .met-salva::after { left: auto; right: 0; }
 #pageMeteo .met-salva.ok { color: var(--tv-green); border-color: var(--tv-green); }
 #pageMeteo .met-salva.ok::after { content: 'Salvato'; }
 #pageMeteo .met-salva:active::after, #pageMeteo .met-salva.ok::after { opacity: 1; visibility: visible; transition-delay: 0s; }
@@ -6622,7 +6622,7 @@ appCarica();
     </div>
     <div class="met-fine">
       <span class="met-pill" id="meteoEsito" style="display:none;"></span>
-      <button type="button" class="pf-hdr-btn pb-az met-salva" id="meteoBtnSalva" data-tip="Salva" aria-label="Salva" onclick="meteoSalva()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button>
+      <button type="button" class="oros-az met-salva" id="meteoBtnSalva" data-tip="Salva" aria-label="Salva" onclick="meteoSalva()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button>
     </div>
     <div id="meteoSalvaHint" style="display:none;">Mancano dei dati: completa i 5 semafori e il quadrante prima di salvare.</div>
   </div>
@@ -7467,7 +7467,7 @@ function orosCfgFromCloud() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '129';
+var OROS_BUILD = '130';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
