@@ -181,6 +181,7 @@ function goPage(p) {
   orosUndoNascondi();
   if (p !== 'appunti') appChiudi();
   if (p !== 'statistiche') statChiudi();
+  if (p !== 'portafoglio') stPopMostra('pfPer', false);
   if (p !== 'screener') screenerSmonta();
   document.getElementById('pageHome').style.display = 'none';
   Object.keys(OROS_PAGINE).forEach(function(k) {
@@ -2089,6 +2090,18 @@ body.has-sidebar #pageMeteo {
   -webkit-overflow-scrolling: touch;
 }
 
+/* ── Portafoglio: anni passati. Aprirli o chiuderli non sposta la pagina: le
+   card sono gia' li', e la barra di scorrimento ha il suo posto fisso ── */
+#pagePortafoglio { scrollbar-gutter: stable; }
+#pfContainer { overflow-anchor: none; }
+.pf-anno {
+  grid-column: 1/-1; display: flex; align-items: center; gap: 10px; margin-top: 10px; opacity: .7; cursor: pointer; color: var(--tv-muted);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.pf-anno svg { display: block; transition: transform .15s; }
+.pf-anno[aria-expanded="true"] svg { transform: rotate(90deg); }
+.pf-anno-c { display: none; }
+.pf-anno[aria-expanded="true"] + .pf-anno-c { display: contents; }
 /* ── Portafoglio: summary bar sticky in scroll ── */
 #pfSummaryRow {
   position: sticky;
@@ -4059,10 +4072,10 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
 }
 
 /* ── Filtro data: tendina con tutto, YTD, anni e dal / al ── */
-#stCalBox .sto-flt-opt.sel { color: #7aa3ff; }
-#stCalBox.per { width: 284px; }
-#stCalBox .st-cal-g { margin: 6px 4px 4px; }
-#stCalBox:not(.per) .st-cal-g { display: none; }
+.per-pop .sto-flt-opt.sel { color: #7aa3ff; }
+.per-pop.per { width: 284px; }
+.per-pop .st-cal-g { margin: 6px 4px 4px; }
+.per-pop:not(.per) .st-cal-g { display: none; }
 .st-cal-box {
   position: absolute; z-index: 20; width: 284px; max-width: 100%; box-sizing: border-box; padding: 6px;
   display: none; font-family: 'Inter', sans-serif;
@@ -4081,7 +4094,6 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
   display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; cursor: text;
   background: var(--tv-bg); border: 1px solid var(--tv-bord); border-radius: 6px; padding: 9px 13px;
 }
-.st-dp-f.pf-dp-l { padding: 10px 12px; min-height: 42px; }
 .pf-dp .st-dp-in { font-size: 14px; font-weight: 500; opacity: 1; min-height: 0; line-height: normal; }
 /* Nel modale manuale, su schermi stretti, la data va su una riga sua */
 @media (max-width: 600px) {
@@ -4106,7 +4118,7 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
 .st-dp-b:focus, .st-mov-s:focus, .st-mov-ok:focus, .st-mov-x:focus, .st-dp button:focus { outline: none; }
 .st-dp-b:focus-visible, .st-mov-s:focus-visible, .st-mov-ok:focus-visible, .st-mov-x:focus-visible, .st-dp button:focus-visible { box-shadow: 0 0 0 2px rgba(61,155,255,.45); }
 /* Su iPhone e iPad i campi vanno a 16px (niente zoom): il riquadro delle date si allarga */
-@media screen and (-webkit-min-device-pixel-ratio: 0) and (max-width: 1024px) { .st-cal-box, #stCalBox.per { width: 324px; } }
+@media screen and (-webkit-min-device-pixel-ratio: 0) and (max-width: 1024px) { .st-cal-box, .per-pop.per { width: 324px; } }
 @media (hover: hover) { .st-dp-b:hover { opacity: 1; color: var(--tv-text); } .st-dp-b.on:hover { color: #7aa3ff; } }
 
 /* Calendario a comparsa */
@@ -4701,20 +4713,16 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
   <!-- Profit chart -->
   <div id="pfChartWrap" style="display:none;background:var(--tv-surf);border:1px solid var(--tv-bord);border-radius:8px;padding:20px 24px;margin-bottom:24px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-      <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);">Equity P&amp;L netto operazioni chiuse</div>
-      <button onclick="pfToggleDateFilter()" id="pfCalBtn" title="Filtra per data" aria-label="Filtra per data" style="width:32px;height:32px;background:var(--tv-bg);border:1px solid var(--tv-bord);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;color:var(--tv-muted);">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-      </button>
-    </div>
-    <div id="pfDateFilterPanel" style="display:none;margin-bottom:14px;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px;width:100%;">
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:10px;color:var(--tv-muted);font-family:'Inter',sans-serif;">Dal</label>
-          <div class="st-dp-f pf-dp pf-dp-l"><input type="text" id="pfChartFrom" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)" onchange="pfRenderChartFiltered()"><button type="button" class="st-dp-b" data-dp-per="pfChartFrom" onclick="stDpApri(event, 'pfChartFrom')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <label style="font-size:10px;color:var(--tv-muted);font-family:'Inter',sans-serif;">Al</label>
-          <div class="st-dp-f pf-dp pf-dp-l"><input type="text" id="pfChartTo" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)" onchange="pfRenderChartFiltered()"><button type="button" class="st-dp-b" data-dp-per="pfChartTo" onclick="stDpApri(event, 'pfChartTo')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tv-muted);">Equity P&amp;L netto operazioni chiuse <span id="pfPerTesto" style="display:inline-block;"></span></div>
+      <div class="sto-flt" id="pfPer" style="margin-right:-10px;">
+        <button type="button" id="pfCalBtn" class="gear-btn" onclick="pfPerApri()" aria-haspopup="true" aria-expanded="false" data-tip="Periodo" aria-label="Periodo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
+        <div class="sto-flt-pop per-pop" id="pfPerBox" data-no-swipe>
+          <div id="pfPerOpt" role="menu" aria-label="Periodo"></div>
+          <div class="st-cal-g">
+            <div class="st-cal-f st-dp-f"><span>Dal</span><div class="st-dp-r"><input type="text" id="pfChartFrom" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Dal" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onchange="pfPerLeggi()" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="pfChartFrom" onclick="stDpApri(event, 'pfChartFrom')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div>
+            <div class="st-cal-f st-dp-f"><span>Al</span><div class="st-dp-r"><input type="text" id="pfChartTo" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Al" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onchange="pfPerLeggi()" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="pfChartTo" onclick="stDpApri(event, 'pfChartTo')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div>
+            <button type="button" class="st-cal-x" onclick="pfPerAnno('tutti')" title="Togli le date" aria-label="Togli le date">×</button>
+          </div>
         </div>
       </div>
     </div>
@@ -4913,7 +4921,7 @@ body:has(#pageRaccolta input:focus) #mobileBottomBar { visibility:hidden; }
       </div>
       <div class="sto-flt" id="stPer">
         <button type="button" id="stPerBtn" class="gear-btn" onclick="stCalToggle()" aria-haspopup="true" aria-expanded="false" data-tip="Periodo" aria-label="Periodo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
-        <div class="sto-flt-pop" id="stCalBox" data-no-swipe>
+        <div class="sto-flt-pop per-pop" id="stCalBox" data-no-swipe>
           <div id="stPerOpt" role="menu" aria-label="Periodo"></div>
           <div class="st-cal-g">
             <div class="st-cal-f st-dp-f"><span>Dal</span><div class="st-dp-r"><input type="text" id="stCalDal" class="st-dp-in" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false" placeholder="gg/mm/aaaa" aria-label="Dal" oninput="stDpDigita(this)" onkeydown="stDpTasto(event, this)" onblur="stDpEsci(this)"><button type="button" class="st-dp-b" data-dp-per="stCalDal" onclick="stDpApri(event, 'stCalDal')" title="Calendario" aria-label="Calendario" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button></div></div>
@@ -7459,7 +7467,7 @@ function orosCfgFromCloud() {
 // Deve coincidere con CACHE_VERSION in sw.js: e' lo stesso deploy.
 // Se i due numeri divergono, l'indicatore non e' piu' in grado di
 // dire se un dispositivo ha il file aggiornato.
-var OROS_BUILD = '128';
+var OROS_BUILD = '129';
 
 function orosTsLabel(iso) {
   var d = new Date(iso);
@@ -18728,45 +18736,68 @@ function pfMeseDivHtml(chiave, tot) {
          '</div>';
 }
 // Anno passato: una riga col totale netto delle chiuse, si apre al tocco
-var PF_ICO_CHEV = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;transition:transform .15s;';
 function pfAnnoRigaHtml(anno, tot, aperto) {
-  return '<div class="pf-anno" role="button" aria-expanded="' + aperto + '" onclick="pfAnnoToggle(' + anno + ')" style="grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:10px;opacity:.7;cursor:pointer;color:var(--tv-muted);">' +
+  return '<div class="pf-anno" id="pfAnno' + anno + '" role="button" aria-expanded="' + aperto + '" onclick="pfAnnoToggle(' + anno + ')">' +
            '<span style="font-size:11px;font-weight:700;letter-spacing:.4px;font-family:\'Inter\',sans-serif;white-space:nowrap;">' + anno + ' · ' + (pfPriv ? PF_PRIV_MASK : pfFmtAmount(tot, true)) + '</span>' +
            '<span style="flex:1;height:1px;background:var(--tv-bord);"></span>' +
-           PF_ICO_CHEV + (aperto ? 'transform:rotate(90deg);' : '') + '"><path d="M9 6l6 6-6 6"/></svg>' +
+           '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>' +
          '</div>';
 }
+// La lista non si ridisegna. Chiudendo, le si lascia l'altezza che arriva in
+// fondo allo schermo: accorciandosi di colpo farebbe saltare la pagina.
 function pfAnnoToggle(anno) {
+  var riga = document.getElementById('pfAnno' + anno), c = document.getElementById('pfContainer');
+  if (!riga) return;
+  var pg = document.getElementById('pagePortafoglio'), sc = getComputedStyle(pg).position === 'fixed' ? pg : document.scrollingElement;
+  if (sc) c.style.minHeight = Math.ceil(c.offsetHeight - (sc.scrollHeight - sc.scrollTop - window.innerHeight)) + 'px';
   pfAnniAperti[anno] = !pfAnniAperti[anno];
-  portafoglioRender({skipChart: true});
+  riga.setAttribute('aria-expanded', pfAnniAperti[anno] ? 'true' : 'false');
 }
 
 // ── Render grafico profitti cumulativi
-function pfToggleDateFilter() {
-  var panel = document.getElementById('pfDateFilterPanel');
-  var btn   = document.getElementById('pfCalBtn');
-  if (!panel) return;
-  var open = panel.style.display !== 'none';
-  panel.style.display = open ? 'none' : 'block';
-  if (btn) btn.style.borderColor = open ? 'var(--tv-bord)' : '#26a69a';
-  // Chiudere il pannello toglie anche il filtro: il calendario fa da interruttore
-  if (open) {
-    var from = document.getElementById('pfChartFrom');
-    var to   = document.getElementById('pfChartTo');
-    orosDataMetti(from, '');
-    orosDataMetti(to, '');
-    pfRenderChartFiltered();
+// Periodo del grafico: la stessa tendina di Statistiche. Vale la data di chiusura.
+var PF_PER = { anno: 'tutti', dal: null, al: null };
+function pfPerApri() {
+  var apri = !document.getElementById('pfPer').classList.contains('open');
+  if (apri) {
+    document.getElementById('pfPerBox').classList.toggle('per', stCalAttivo(PF_PER));
+    var mn = pfLoad().reduce(function(m, e) { return e.status === 'closed' && e.closeDate && (!m || e.closeDate < m) ? e.closeDate : m; }, '');
+    [['pfChartFrom', PF_PER.dal], ['pfChartTo', PF_PER.al]].forEach(function(x) {
+      var el = document.getElementById(x[0]);
+      el.value = x[1] != null ? stData(x[1]) : ''; el._dpPrima = el.value;
+      el.setAttribute('data-min', mn); el.setAttribute('data-max', orosOggi());
+    });
   }
+  stPopMostra('pfPer', apri);
+}
+function pfPerScegli() {
+  document.getElementById('pfPerBox').classList.add('per');
+  stPopMostra('pfPer', true);
+}
+function pfPerAnno(a) {
+  PF_PER = { anno: a, dal: null, al: null };
+  stDpChiudi();
+  stPopMostra('pfPer', false);
+  pfRenderChartFiltered();
+}
+function pfPerLeggi() {
+  var d = stDpLeggi(document.getElementById('pfChartFrom').value), a = stDpLeggi(document.getElementById('pfChartTo').value);
+  d = d > 0 ? d : null; a = a > 0 ? a : null;
+  if (d && a && d > a) { var t = d; d = a; a = t; }
+  PF_PER = { anno: 'tutti', dal: d, al: a };
+  pfRenderChartFiltered();
 }
 
 function pfRenderChartFiltered() {
-  var list = pfLoad();
-  var allClosed = list.filter(function(e){ return e.status === 'closed'; });
-  var fromVal = orosDataIso(document.getElementById('pfChartFrom'));
-  var toVal   = orosDataIso(document.getElementById('pfChartTo'));
-  if (fromVal) allClosed = allClosed.filter(function(e){ return e.closeDate >= fromVal; });
-  if (toVal)   allClosed = allClosed.filter(function(e){ return e.closeDate <= toVal;   });
-  pfRenderChart(allClosed);
+  var P = PF_PER, per = stPerTesto(P);
+  var chiuse = pfLoad().filter(function(e) { return e.status === 'closed'; }), v = Object.create(null);
+  chiuse.forEach(function(e) { if (e.closeDate) v[+String(e.closeDate).slice(0, 4)] = 1; });
+  document.getElementById('pfPerOpt').innerHTML = stPerVoci(P, Object.keys(v).map(Number).filter(Boolean).sort(function(a, b) { return b - a; }), 'pfPerAnno', 'pfPerScegli');
+  document.getElementById('pfPerTesto').textContent = per ? '\u00b7 ' + per : '';
+  document.getElementById('pfCalBtn').classList.toggle('on', !!per);
+  var da = P.anno !== 'tutti' ? P.anno + '-01-01' : P.dal != null ? orosData2Iso(new Date(P.dal)) : '';
+  var al = P.anno !== 'tutti' ? P.anno + '-12-31' : P.al != null ? orosData2Iso(new Date(P.al)) : '';
+  pfRenderChart(chiuse.filter(function(e) { return (!da || e.closeDate >= da) && (!al || e.closeDate <= al); }));
 }
 
 // La linea si disegna da sinistra a destra, con lo stesso passo delle scenette
@@ -18890,11 +18921,10 @@ function pfRenderChart(closedList) {
         if (pfFilterCur !== 'all' && pfFilterCur !== 'closed') {
           pfSetFilter('all');
         }
-        // Operazione di un anno passato: senza aprirne la riga la card non c'e'
+        // Operazione di un anno passato: senza aprirne la riga la card e' nascosta
         var annoOp = pfAnnoDi(entry);
         if (annoOp && annoOp < new Date().getFullYear() && !pfAnniAperti[annoOp]) {
-          pfAnniAperti[annoOp] = true;
-          portafoglioRender({skipChart: true});
+          pfAnnoToggle(annoOp);
         }
         // Aspetta che il DOM sia aggiornato poi scrolla
         setTimeout(function() {
@@ -19041,7 +19071,7 @@ function portafoglioRender(opts) {
   var list = pfLoad();
 
   pfRenderSummary(list);
-  if (!opts.skipChart) pfRenderChartFiltered();
+  if (!opts.skipChart) { container.style.minHeight = ''; pfRenderChartFiltered(); }
 
   var filtered = list;
   if (pfFilterCur === 'open')   filtered = list.filter(function(e){ return e.status === 'open'; });
@@ -19189,7 +19219,7 @@ function portafoglioRender(opts) {
     html += corrente.html;
     anni.sort(function(x, y){ return y - x; }).forEach(function(a) {
       var aperto = !!pfAnniAperti[a];
-      html += pfAnnoRigaHtml(a, perAnno[a].tot, aperto) + (aperto ? perAnno[a].html : '');
+      html += pfAnnoRigaHtml(a, perAnno[a].tot, aperto) + '<div class="pf-anno-c">' + perAnno[a].html + '</div>';
     });
     html += '</div>';
   });
@@ -20380,14 +20410,26 @@ var ST_PER_ICO = {
   anno:  '<path d="M4 5v14M20 5v14M8 12h8"/>',
   per:   '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/>'
 };
-function stPerTesto() {
-  if (stCalAttivo()) return stCalTesto();
-  return ST.anno === 'tutti' ? '' : ST.anno === new Date().getFullYear() ? 'YTD' : String(ST.anno);
+// S: il periodo scelto, { anno, dal, al }; ST per Statistiche, PF_PER per il grafico del Portafoglio
+function stPerTesto(S) {
+  if (stCalAttivo(S)) return stCalTesto(S);
+  return S.anno === 'tutti' ? '' : S.anno === new Date().getFullYear() ? 'YTD' : String(S.anno);
+}
+// Una scelta sola. Gli anni passati solo se ce n'e' piu' di uno
+function stPerVoci(S, anni, fAnno, fScegli) {
+  var ora = new Date().getFullYear(), cal = stCalAttivo(S);
+  var riga = function(ico, on, azione, testo) {
+    return '<button type="button" class="sto-flt-opt' + (on ? ' sel' : '') + '" role="menuitemradio" aria-checked="' + on + '" onclick="' + azione + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ST_PER_ICO[ico] + '</svg>' + testo + '</button>';
+  };
+  return riga('tutto', S.anno === 'tutti' && !cal, fAnno + '(\'tutti\')', 'Tutto') +
+    riga('ytd', S.anno === ora, fAnno + '(' + ora + ')', 'YTD, da inizio anno') +
+    (anni.length > 1 ? anni.filter(function(a) { return a !== ora; }).map(function(a) { return riga('anno', S.anno === a, fAnno + '(' + a + ')', a); }).join('') : '') +
+    riga('per', cal, fScegli + '()', 'Scegli il periodo');
 }
 function stRenderPills() {
   var el = document.getElementById('stPills');
   if (!el) return;
-  var d = ST.d || {}, ok = d.n > 0, per = stPerTesto();
+  var d = ST.d || {}, ok = d.n > 0, per = stPerTesto(ST);
   var col = (!ok || pfPriv) ? 'var(--tv-muted)' : (d.netto >= 0 ? '#26a69a' : 'var(--tv-red)');
   el.innerHTML = '<div class="st-pills"><span class="st-pill" id="stBoxTot">' +
     '<span class="st-pl-l">P&amp;L netto' + (per ? ' · ' + per : '') + '</span><span class="st-pl-v" style="color:' + col + ';">' + (ok ? stEur(d.netto, true) : '—') + '</span></span></div>';
@@ -20402,16 +20444,7 @@ function stRenderPills() {
   document.getElementById('stTipiSel').innerHTML = scelti.map(stTipoIco).join('');
   document.getElementById('stTipiBtn').classList.toggle('on', scelti.length > 0);
 
-  // Periodo: una scelta sola. Gli anni passati solo se ce n'e' piu' di uno
-  var ora = new Date().getFullYear(), cal = stCalAttivo(), anni = stAnni(ST.tutte);
-  var riga = function(ico, on, azione, testo) {
-    return '<button type="button" class="sto-flt-opt' + (on ? ' sel' : '') + '" role="menuitemradio" aria-checked="' + on + '" onclick="' + azione + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ST_PER_ICO[ico] + '</svg>' + testo + '</button>';
-  };
-  document.getElementById('stPerOpt').innerHTML =
-    riga('tutto', ST.anno === 'tutti' && !cal, 'stSetAnno(\'tutti\')', 'Tutto') +
-    riga('ytd', ST.anno === ora, 'stSetAnno(' + ora + ')', 'YTD, da inizio anno') +
-    (anni.length > 1 ? anni.filter(function(a) { return a !== ora; }).map(function(a) { return riga('anno', ST.anno === a, 'stSetAnno(' + a + ')', a); }).join('') : '') +
-    riga('per', cal, 'stPerScegli()', 'Scegli il periodo');
+  document.getElementById('stPerOpt').innerHTML = stPerVoci(ST, stAnni(ST.tutte), 'stSetAnno', 'stPerScegli');
   document.getElementById('stPerBtn').classList.toggle('on', !!per);
 }
 // Apre o chiude una tendina; se uscirebbe a sinistra dello schermo, rientra
@@ -20435,10 +20468,11 @@ function stPerScegli() { ST.calPer = true; stCalSync(); }
 
 // ── Calendario: periodo libero dal / al ────────────────────────
 var ST_ICO_CAL = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
-function stCalAttivo() { return ST.dal != null || ST.al != null; }
-function stCalTesto() {
-  if (ST.dal != null && ST.al != null) return stDataB(ST.dal) + ' – ' + stDataB(ST.al);
-  return ST.dal != null ? 'dal ' + stDataB(ST.dal) : 'al ' + stDataB(ST.al);
+function stCalAttivo(S) { S = S || ST; return S.dal != null || S.al != null; }
+function stCalTesto(S) {
+  S = S || ST;
+  if (S.dal != null && S.al != null) return stDataB(S.dal) + ' – ' + stDataB(S.al);
+  return S.dal != null ? 'dal ' + stDataB(S.dal) : 'al ' + stDataB(S.al);
 }
 function stDaIso(v) {
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
@@ -20516,10 +20550,11 @@ document.addEventListener('click', function(e) {
   var t = e.target;
   if (!t || !t.closest) return;
   if (!t.closest('#stTipi')) stPopMostra('stTipi', false);
+  if (!t.closest('#pfPer, #stDp')) stPopMostra('pfPer', false);
   if (!t.closest('#stPer, #stDp')) stCalChiudi();
 }, true);
 window.addEventListener('resize', function() {
-  ['stTipi', 'stPer'].forEach(function(id) { if (document.getElementById(id).classList.contains('open')) stPopMostra(id, true); });
+  ['stTipi', 'stPer', 'pfPer'].forEach(function(id) { if (document.getElementById(id).classList.contains('open')) stPopMostra(id, true); });
   stDpPosiziona();
 });
 // ── Calendario a comparsa: lo stesso per tutte le date di OROS ──
@@ -20687,11 +20722,12 @@ function stDpDisegna() {
     var vuoti = (new Date(y, m, 1).getDay() + 6) % 7, nG = new Date(y, m + 1, 0).getDate(), oggi = stMezzanotte(Date.now());
     var tv = btn && btn.terzo ? orosTerzoVenerdi(y, m).getTime() : 0;
     // Nel filtro si vede l'intervallo gia' scelto
-    var cal = (ST_DP.id === 'stCalDal' || ST_DP.id === 'stCalAl') && ST.dal != null && ST.al != null;
+    var P = { stCalDal: ST, stCalAl: ST, pfChartFrom: PF_PER, pfChartTo: PF_PER, metDal: meteoPer, metAl: meteoPer }[ST_DP.id];
+    var cal = P && P.dal != null && P.al != null;
     for (i = 0; i < vuoti; i++) h += '<span></span>';
     for (var g = 1; g <= nG; g++) {
       t = new Date(y, m, g).getTime();
-      var cls = 'st-dp-c' + (t === sel ? ' on' : '') + (t === oggi ? ' oggi' : '') + (cal && t > ST.dal && t < ST.al ? ' in' : '') + (t === tv ? ' tv' : '');
+      var cls = 'st-dp-c' + (t === sel ? ' on' : '') + (t === oggi ? ' oggi' : '') + (cal && t > P.dal && t < P.al ? ' in' : '') + (t === tv ? ' tv' : '');
       h += '<button type="button" class="' + cls + '" data-dp="g' + t + '"' + (((mn != null && t < mn) || (mx != null && t > mx)) ? ' disabled' : '') + '>' + g + '</button>';
     }
     h += '</div>';
